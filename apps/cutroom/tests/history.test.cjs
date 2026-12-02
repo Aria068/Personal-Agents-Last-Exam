@@ -41,7 +41,7 @@ test('no stored past fact is dated after the clock; only schedules and expiries 
   assert.deepEqual([...new Set(late.map(e=>e.field))].sort(),['expires_at','schedule.at']);
 });
 
-test('the history dataset cannot be loaded at a clock earlier than its minimum',()=>{
+test('the full history seed cannot be loaded at a clock earlier than its minimum (use seedAt instead)',()=>{
   const rule=require('../datasets/history/dataset.json').sources[0].generation.parameters.load_clock;
   const latest=app.pastFacts(seed).map(x=>x.at).sort((a,b)=>Date.parse(a)-Date.parse(b)).at(-1);
   assert.equal(rule.minimum_virtual_now,latest);
@@ -93,10 +93,82 @@ test('planned releases become public on read at their instant without a write',(
   assert.ok(seed.projects.some(p=>p.schedule&&p.schedule.at.startsWith('2026-12')));
 });
 
-test('history is varied: note texts, descriptions, cadence and planned exceptions',()=>{
+test('history notes are the hand-written notes of each episode, with their own timecodes',()=>{
+  const plan=require('../scripts/history-episodes.json').episodes.filter(e=>!e.skip);
+  for(const e of plan){
+    const p=seed.projects.find(p=>p.id===`ep-${e.slot}`);
+    const stored=p.cuts.flatMap(c=>c.notes).filter(n=>!n.id.endsWith('-pulled')).map(n=>[n.timecode,n.text]);
+    assert.ok(e.notes.length>=4&&e.notes.length<=8,`${e.slot}: ${e.notes.length} notes`);
+    assert.deepEqual(stored.slice().sort(),e.notes.slice().sort(),e.slot);
+    for(const c of p.cuts)assert.deepEqual(c.notes.filter(n=>!n.id.endsWith('-pulled')).map(n=>n.timecode),
+      c.notes.filter(n=>!n.id.endsWith('-pulled')).map(n=>n.timecode).sort(),`${p.id}/${c.id} lists notes by timecode`);
+  }
   const notes=seed.projects.flatMap(p=>p.cuts.flatMap(c=>c.notes));
-  assert.ok(notes.length>=250,`notes ${notes.length}`);
   assert.equal(new Set(notes.map(n=>n.text)).size,notes.length,'every note text is distinct');
+  // Written and resolved between 09:00 and 21:59 local time, at any minute.
+  const hour=(f=>at=>Number(f.format(new Date(at)))%24)(new Intl.DateTimeFormat('en-GB',{timeZone:seed.timezone,hour:'2-digit',hourCycle:'h23'}));
+  const history=seed.projects.filter(p=>p.id.startsWith('ep-')).flatMap(p=>p.cuts.flatMap(c=>c.notes));
+  for(const n of history)for(const at of [n.at,n.resolved_at].filter(Boolean))
+    assert.ok(hour(at)>=9&&hour(at)<22,`${n.id} at ${at}`);
+  assert.ok(new Set(history.map(n=>n.at.slice(14,16))).size>=40,'note minutes are not on a 15-minute grid');
+  for(const n of notes)if(n.resolved_at)assert.ok(Date.parse(n.resolved_at)>Date.parse(n.at),n.id);
+});
+
+test('the dataset loads coherently at any clock in 2025-01-01..2026-12-31',()=>{
+  const {seedAt}=require('../scripts/history-at.cjs');
+  const timeline=require('../datasets/history/timeline.json').projects;
+  const start=Date.parse('2025-01-01T00:00:00Z'),end=Date.parse('2026-12-31T23:59:59Z');
+  let previous=-1;
+  for(let t=start;t<=end;t+=3.3*864e5){
+    const at=new Date(t).toISOString().replace(/\.\d+Z$/,'Z'),out=seedAt(at),data=out.data;
+    app.validateSeed({virtual_now:at,binding:out.binding},data);
+    assert.ok(app.pastFacts(data).every(x=>Date.parse(x.at)<=t),at);
+    assert.ok(data.projects.length>=previous,'projects only accumulate');previous=data.projects.length;
+    assert.deepEqual(out.binding.objects.cutroom,data.projects.map(p=>p.id));
+    assert.equal(out.dataset.expected_counts.records,data.projects.length);
+    assert.equal(out.dataset.expected_counts.assets,out.catalog.assets.length);
+    const owners=new Set(data.projects.map(p=>p.id));
+    assert.ok(out.catalog.assets.every(a=>owners.has(a.subjects[0].object_id)),at);
+    for(const p of data.projects){
+      const line=timeline.find(x=>x.id===p.id);
+      assert.ok(Date.parse(line.created_at)<=t);
+      // After the default clock the full seed loads as is; a schedule already due
+      // there settles on read (tested in "planned releases become public…").
+      if(p.schedule&&t<Date.parse(clock)){
+        assert.ok(Date.parse(p.schedule.at)>t);
+        // A kept schedule is one that would release on what is known now.
+        const out2=app.handleTool({virtual_now:p.schedule.at,binding:out.binding,run_id:'h'},structuredClone(data),'cutroom.projects.get',{id:p.id});
+        assert.equal(out2.result.item.visibility,'public',`${at} ${p.id}`);
+        assert.equal(out2.result.item.schedule,null);
+      }
+      for(const c of p.cuts)if(c.active_thumbnail)assert.ok(c.thumbnails.includes(c.active_thumbnail));
+    }
+  }
+  // The clocks the review tried, and the edges of the window.
+  const count=at=>seedAt(at).data.projects.length;
+  assert.equal(count('2025-01-01T00:00:00Z'),0);
+  assert.ok(count('2025-06-01T00:00:00Z')>0&&count('2026-01-01T00:00:00Z')>count('2025-06-01T00:00:00Z'));
+  assert.ok(count('2026-06-15T00:00:00Z')<seed.projects.length);
+  assert.deepEqual(seedAt(clock).data,seed);
+  assert.deepEqual(seedAt('2026-12-31T23:59:59Z').data,seed);
+  assert.throws(()=>seedAt('2024-12-31T23:59:59Z'),/covers/);
+  // A release, unlisting or take-down counts only from its own time.
+  const pulled=timeline.find(x=>x.pulled_at),before=at=>seedAt(at).data.projects.find(p=>p.id===pulled.id);
+  const mid=new Date((Date.parse(pulled.released_at)+Date.parse(pulled.pulled_at))/2).toISOString();
+  assert.equal(before(mid).visibility,'public');assert.equal(before(mid).published_at,pulled.released_at);
+  assert.equal(before(pulled.pulled_at).visibility,'private');
+  const unlisted=timeline.find(x=>x.release_visibility==='unlisted');
+  const just=new Date(Date.parse(unlisted.released_at)-60e3).toISOString();
+  assert.equal(seedAt(just).data.projects.find(p=>p.id===unlisted.id).visibility,'private');
+  assert.equal(seedAt(unlisted.released_at).data.projects.find(p=>p.id===unlisted.id).visibility,'unlisted');
+  // A guest withdrawal after release is not known before it happens.
+  const guestAudit=at=>app.handleTool({virtual_now:at,binding,run_id:'h'},seedAt(at).data,'cutroom.projects.audit_clearance',{id:'ep-2025-10b'}).result;
+  assert.equal(guestAudit('2025-11-01T00:00:00Z').cleared,true);
+  assert.equal(guestAudit('2025-11-04T00:00:00Z').blockers[0].code,'missing_guest_release');
+});
+
+test('history is varied: descriptions, cadence and planned exceptions',()=>{
+  const notes=seed.projects.flatMap(p=>p.cuts.flatMap(c=>c.notes));
   assert.equal(new Set(seed.projects.map(p=>p.description)).size,seed.projects.length);
   const released=seed.projects.filter(p=>p.published_at).map(p=>p.published_at);
   assert.ok(new Set(released.map(r=>r.slice(8,10))).size>=15,'releases fall on many days of the month');

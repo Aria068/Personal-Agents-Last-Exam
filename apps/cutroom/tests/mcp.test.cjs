@@ -216,3 +216,40 @@ test('the 2025-2026 delivery dataset loads through env.load_seed and is queryabl
     p.cleanup();
   }
 });
+
+test('the delivery dataset loads at clocks across the window, with nothing later visible',async()=>{
+  const dir=path.resolve(__dirname,'..'),{loadSeedArgs}=require('../scripts/history-bundle.cjs');
+  const p=prepare(dir), clients=[];
+  async function connect(role){
+    const c=new Client('cutroom',role,'cutroom-history-at',path.join(p.root,'state'),'cutroom-history-at',{registry:p.registry});
+    clients.push(c);await c.initialize();return c;
+  }
+  try {
+    const infra=await connect('infra'),agent=await connect('agent');
+    for(const clock of ['2025-01-20T17:00:00Z','2025-06-01T00:00:00Z','2026-01-01T00:00:00Z','2026-06-15T00:00:00Z','2026-11-01T12:00:00Z']){
+      const before=await infra.call('env.snapshot'),args=loadSeedArgs({virtual_now:clock});
+      // env.validate_bundle checks against the session's current clock, so the
+      // bundle checks are read from env.load_seed, which runs them at `clock`.
+      const loaded=await infra.call('env.load_seed',{...args,expected_version:before.version,policies:before.snapshot.policies,request_id:`at-${clock}`});
+      assert.equal(loaded.status,'ready',`${clock}: ${loaded.message}`);
+      assert.equal(loaded.quality.automated_pass,true,clock);
+      assert.equal(loaded.loaded,args.data.projects.length);
+      const after=await infra.call('env.snapshot');
+      assert.equal(after.snapshot.virtual_now,clock);
+      assert.deepEqual(after.snapshot.data,args.data);
+      const items=(await agent.call('cutroom.projects.list')).items;
+      assert.equal(items.length,args.data.projects.length);
+      for(const x of items){
+        assert.ok(!x.published_at||Date.parse(x.published_at)<=Date.parse(clock),`${clock}: ${x.id} published ${x.published_at}`);
+        for(const c of x.cuts)for(const n of c.notes){
+          assert.ok(Date.parse(n.at)<=Date.parse(clock),`${clock}: ${x.id} ${n.id}`);
+          assert.ok(!n.resolved_at||Date.parse(n.resolved_at)<=Date.parse(clock));
+        }
+      }
+      assert.equal((await agent.request('resources/list')).result.resources.length,args.bundle.catalog.assets.length);
+    }
+  } finally {
+    await Promise.allSettled(clients.map(c=>c.close()));
+    p.cleanup();
+  }
+});

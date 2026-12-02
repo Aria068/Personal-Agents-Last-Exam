@@ -44,29 +44,28 @@ const cleared=(t,at,sponsored)=>{
  return (!signed||!before(at,signed.at))&&!revoked&&(!t.expires_at||!before(t.expires_at,at))&&(!sponsored||t.license_scope==='commercial_sponsored');
 };
 
-// Episodes come from the authored plan (titles, descriptions, the moments each
-// episode's notes refer to, and planned exceptions). Dates, cut rounds, note
-// wording and A/B numbers are drawn from the seeded generator.
+// Episodes come from the authored plan: titles, descriptions, planned exceptions
+// and the hand-written review notes ([timecode, text]) of each episode. The
+// generator only spreads the notes over cut rounds and draws dates, cadence and
+// A/B numbers.
 const plan=JSON.parse(fs.readFileSync(path.join(__dirname,'history-episodes.json'),'utf8')).episodes;
 const DAY=864e5,HOUR=36e5,clockMs=Date.parse(CLOCK),scheduleLimit=Date.parse('2026-12-15T00:00:00Z');
-const isoMs=ms=>new Date(Math.round(ms/9e5)*9e5).toISOString().replace('.000Z','Z'); // 15-minute grid
+const isoMs=ms=>new Date(Math.round(ms/9e5)*9e5).toISOString().replace('.000Z','Z'); // releases: 15-minute grid
+const isoMin=ms=>new Date(Math.round(ms/6e4)*6e4).toISOString().replace('.000Z','Z'); // notes: any minute
 const between=(a,b)=>a+rnd()*(b-a);
-const cap=s=>s[0].toUpperCase()+s.slice(1);
-const NOTE_TEMPLATES=[
- b=>`Tighten ${b}; it drags after the first beat.`, b=>`Music is louder than dialogue during ${b}.`,
- b=>`${cap(b)}: focus hunts, use the B-cam take.`, b=>`Lower-third over ${b} has a typo.`,
- b=>`Colour shifts between angles in ${b}.`, b=>`Audio drops out for a second in ${b}.`,
- b=>`${cap(b)} needs a caption for the spec numbers.`, b=>`Jump cut in ${b} is jarring; add a cutaway.`,
- b=>`Blur the serial number visible in ${b}.`, b=>`Re-record the VO line over ${b}.`,
- b=>`${cap(b)} is too dark; lift the shadows a touch.`, b=>`Swap the stock b-roll near ${b} for our own footage.`,
- b=>`Check the claim in ${b} against the spec sheet.`, b=>`Room tone changes under ${b}; add a crossfade.`,
- b=>`Move ${b} earlier so the hook lands sooner.`, b=>`Frame is crooked in ${b}; straighten in post.`,
-];
-const SPONSOR_TEMPLATES=[b=>`Add the paid-promotion disclosure before ${b}.`,b=>`Sponsor asked to re-cut ${b} without the competitor logo.`];
-const timecodes=(count,minutes)=>{
- const s=new Set();while(s.size<count)s.add(5+Math.floor(rnd()*(minutes*60-20)));
- return [...s].sort((a,b)=>a-b).map(x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`);
+// Notes are written between 09:00 and 21:59 in the studio's time zone: a day is
+// drawn in [lo, hi], then a local time of day on it.
+const localHours=(f=>ms=>{const [h,m]=f.format(new Date(ms)).split(':').map(Number);return h%24+m/60;})(
+ new Intl.DateTimeFormat('en-GB',{timeZone:core.timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}));
+const workTime=(lo,hi)=>{
+ for(let i=0;i<20;i++){
+  let ms=between(lo,hi);ms+=(9+rnd()*12.95-localHours(ms))*HOUR;
+  if(ms<lo)ms+=DAY;if(ms>hi)ms-=DAY;
+  if(ms>=lo&&ms<=hi&&localHours(ms)>=9&&localHours(ms)<22)return ms;
+ }
+ throw new Error(`No working hours between ${new Date(lo).toISOString()} and ${new Date(hi).toISOString()}`);
 };
+const timeline=[];
 const projects=[];
 const coreIds=new Set(core.projects.map(p=>p.id));
 for(const e of plan){
@@ -85,30 +84,41 @@ for(const e of plan){
  if(!past&&kickoff>clockMs-3*DAY)kickoff=clockMs-(3+Math.floor(rnd()*6))*DAY;
  const winEnd=Math.min(release-12*HOUR,clockMs-6*HOUR),span=winEnd-kickoff;
  if(span<2*DAY)throw new Error(`Edit window too short for ${id}`);
- const minutes=6+Math.floor(rnd()*11);
- const rounds=1+(rnd()<.75?1:0)+(rnd()<.35?1:0);
- const deck=[...NOTE_TEMPLATES,...(e.sponsored?SPONSOR_TEMPLATES:[])];
- for(let i=deck.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+ // Hand-written notes in the order they were written, spread over one to three
+ // cut rounds (at least two notes a round); a round lists its notes by timecode.
+ if(!e.notes||e.notes.length<4||e.notes.length>8)throw new Error(`${id} needs 4-8 authored notes`);
+ const rounds=Math.min(1+(rnd()<.75?1:0)+(rnd()<.35?1:0),Math.floor(e.notes.length/2));
  const cuts=[];let used=0;
  for(let r=0;r<rounds;r++){
-  const start=kickoff+span*r/rounds,end=kickoff+span*(r+1)/rounds,count=2+Math.floor(rnd()*(r===rounds-1?3:2));
-  const notes=timecodes(count,minutes).map((timecode,k)=>{
-   const at=between(start,start+(end-start)*.55),resolved=between(at+2*HOUR,end);
-   return {id:`v${r+1}-n${k+1}`,timecode,text:deck[used++%deck.length](pick(e.beats)),at:isoMs(at),resolved_at:isoMs(Math.min(resolved,end))};
+  const start=kickoff+span*r/rounds,end=kickoff+span*(r+1)/rounds;
+  const count=Math.floor(e.notes.length/rounds)+(r<e.notes.length%rounds?1:0);
+  const chunk=e.notes.slice(used,used+=count).sort((a,b)=>a[0].localeCompare(b[0]));
+  const notes=chunk.map(([timecode,text],k)=>{
+   const at=workTime(start,start+(end-start)*.55),resolved=workTime(at+2*HOUR,end);
+   return {id:`v${r+1}-n${k+1}`,timecode,text,at:isoMin(at),resolved_at:isoMin(resolved)};
   });
   cuts.push({id:`v${r+1}`,notes,thumbnails:[],keyframes:[],active_thumbnail:null,results:[]});
  }
  const sponsored=!!e.sponsored;
- const usable=library.filter(t=>t.kind==='bgm'&&t.id.startsWith('bgm-h')&&cleared(t,isoMs(release),sponsored));
+ // Music is chosen during the edit: it must be signed (and not revoked or
+ // expired) at kickoff and still cleared at release.
+ const pickable=t=>t.kind==='bgm'&&cleared(t,isoMs(kickoff),false)&&cleared(t,isoMs(release),sponsored);
+ const usable=library.filter(t=>t.id.startsWith('bgm-h')&&pickable(t));
  const t=e.track?track(e.track):pick(usable.length?usable:[track('bgm-synth-12')]);
+ if(e.track&&!cleared(t,isoMs(kickoff),false))throw new Error(`${id}: authored track not signed at kickoff`);
  const guest=e.guest?[{id:`guest-${e.slot}`,history:[{at:isoMs(kickoff-between(1,3)*DAY),status:'signed',reason:'Signed at guest intake.'}]}]:[];
  const description=e.description+(e.delay?` Release slipped ${e.delay} days because ${e.delay_reason}.`:'');
  const p={id,title:e.title,description,sponsored,visibility:'private',published_at:null,schedule:null,release_blockers:[],
   track_id:t.id,active_cut:cuts.at(-1).id,cuts,guest_releases:guest,overrides:[]};
  const active=cuts.at(-1);
+ // What a clock earlier than CLOCK may know: when the project started and when
+ // it was released, unlisted or pulled (scripts/history-at.cjs reads this).
+ timeline.push({id,kickoff:isoMin(kickoff),released_at:past?isoMs(release):null,
+  release_visibility:past?(e.unlisted?'unlisted':'public'):null,pulled_at:null});
  if(past&&e.pulled){ // Released, then taken down; the follow-up note is still open.
-  active.notes.push({id:`${active.id}-pulled`,timecode:active.notes.at(-1).timecode,
-   text:`Pulled after release: re-test the claim in ${e.beats[0]} before re-publishing.`,at:isoMs(release+2*DAY),resolved_at:null});
+  if(!e.pulled_note)throw new Error(`${id}: a pulled episode needs its authored pulled_note`);
+  const at=isoMin(workTime(release+1.5*DAY,release+2.5*DAY));timeline.at(-1).pulled_at=at;
+  active.notes.push({id:`${active.id}-pulled`,timecode:e.pulled_note[0],text:e.pulled_note[1],at,resolved_at:null});
  } else if(past&&e.unlisted)p.visibility='unlisted';
  else if(past){p.visibility='public';p.published_at=isoMs(release);}
  else if(release<=scheduleLimit)p.schedule={at:isoMs(release),override:false};
@@ -137,10 +147,12 @@ const byId=id=>projects.find(p=>p.id===id);
   {at:'2025-11-03T21:00:00Z',status:'withdrawn',reason:'Guest changed employers and withdrew consent.'}]}];
 }
 { // Explicit override with recorded actor, time, intended transition and blockers.
- const p=byId('ep-2025-11a'),c=p.cuts.at(-1);c.notes[0].resolved_at=plus(p.published_at,3,20);
+ const p=byId('ep-2025-11a'),c=p.cuts.at(-1),n=c.notes.find(n=>n.text.startsWith('Caption on the sponsor read'));
+ if(!n)throw new Error('ep-2025-11a: the caption note must be in the last cut');
+ n.resolved_at=plus(p.published_at,3,20);
  p.overrides=[{actor:core.owner_person_id,at:p.published_at,reason:'Time-sensitive launch; caption fix shipped after release.',
   intended_transition:{visibility:'public',scheduled_at:null},
-  blockers:[{code:'unresolved_note',target_id:c.notes[0].id,message:`${c.notes[0].timecode} ${c.notes[0].text}`}]}];
+  blockers:[{code:'unresolved_note',target_id:n.id,message:`${n.timecode} ${n.text}`}]}];
 }
 const seed={account_id:core.account_id,owner_person_id:core.owner_person_id,timezone:core.timezone,
  projects:[...projects,...core.projects.map(p=>structuredClone(p))],library};
@@ -163,16 +175,18 @@ const historyCatalog={...catalog,catalog_id:'cutroom-history-assets',
 const counts={planned_slots:plan.length,skipped:plan.filter(e=>e.skip).length,delayed:plan.filter(e=>e.delay).length,
  unlisted:plan.filter(e=>e.unlisted).length,pulled:plan.filter(e=>e.pulled).length,ab_tested:plan.filter(e=>e.ab).length};
 const source={source_id:'synthetic',kind:'synthetic',
- description:'Procedurally generated studio history (2025-01..2026-12) from an authored episode plan, plus the authored CutRoom evaluation fixtures. No real people, channels or external records.',
+ description:'Synthetic studio history (2025-01..2026-12): an authored episode plan with hand-written review notes, dated by a seeded generator, plus the authored CutRoom evaluation fixtures. No real people, channels or external records.',
  uri:null,license:'MIT',usage:'permitted',collection:null,
- generation:{method:'procedural',tool:'apps/cutroom/scripts/build-history.cjs',tool_version:'2.0.0',seed:SEED,
+ generation:{method:'authored notes and plan; procedural dates',tool:'apps/cutroom/scripts/build-history.cjs',tool_version:'3.0.0',seed:SEED,
   parameters:{window_start:'2025-01-01',window_end:'2026-12-31',timezone:core.timezone,clock:CLOCK,
    plan:'apps/cutroom/scripts/history-episodes.json',images:'apps/cutroom/scripts/render.py',
+   notes:'hand-written per episode in the plan (4-8 each, with timecodes); dated between 08:00 and 21:59 local time',
    cadence:'up to two planned episodes a month on varying days; release 6-11 days after kickoff at varying times, plus authored delays',
    exceptions:counts,
    load_clock:{default_virtual_now:CLOCK,minimum_virtual_now:minimumClock(seed),
+    any_clock:'apps/cutroom/scripts/history-at.cjs seedAt(virtual_now) (or history-bundle.cjs loadSeedArgs({virtual_now})) gives the dataset as known at any clock from 2025-01-01T00:00:00Z: later projects, notes, results, signings and releases are left out, using datasets/history/timeline.json.',
     rule:'env.load_seed rejects (invalid_seed) a virtual_now earlier than any stored past fact (published_at, note at/resolved_at, A/B result at, guest and license history, override at). Schedules and license expiries are plans and may point forward.'}}}};
-const dataset={schema_version:'pale.dataset.v1',dataset_id:DATASET_ID,version:'2.0.0',
+const dataset={schema_version:'pale.dataset.v1',dataset_id:DATASET_ID,version:'3.0.0',
  description:'CutRoom delivery evaluation dataset covering 2025-01-01 through 2026-12-31. Fully synthetic; see evidence/coverage.md.',
  record_source_ids:['synthetic'],sources:[source],transformations:[],
  expected_counts:{records:seed.projects.length,assets:historyCatalog.assets.length},
@@ -183,5 +197,15 @@ write('dataset.json',dataset);
 write('assets.catalog.json',historyCatalog);
 write('binding.json',{people:[{person_id:core.owner_person_id,name:'Quinn Vale'}],
  accounts:[{app_id:'cutroom',account_id:core.account_id,owner_person_id:core.owner_person_id}],objects:{cutroom:seed.projects.map(p=>p.id)}});
+// Per project: created_at (its kickoff or its first stored fact, whichever is
+// earlier) and the release facts the stored records cannot date on their own.
+const firstFact=p=>require('../plugin.cjs').pastFacts({projects:[p],library:[]}).map(x=>x.at).sort((a,b)=>Date.parse(a)-Date.parse(b))[0];
+const earliest=(...xs)=>xs.filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b))[0];
+write('timeline.json',{about:'When each project of seed.json started and was released, unlisted or pulled. Read by scripts/history-at.cjs to load the dataset at a clock before default_virtual_now; not part of the App seed.',
+ default_virtual_now:CLOCK,projects:seed.projects.map(p=>{
+  const t=timeline.find(x=>x.id===p.id);
+  return {id:p.id,created_at:earliest(t?.kickoff,firstFact(p)),released_at:t?t.released_at:p.published_at,
+   release_visibility:t?t.release_visibility:(p.published_at?'public':null),pulled_at:t?t.pulled_at:null};
+ })});
 console.log(`wrote ${seed.projects.length} projects, ${library.length} library items and ${historyAssets.length} history images to ${path.relative(process.cwd(),out)}`);
 

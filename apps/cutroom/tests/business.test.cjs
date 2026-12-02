@@ -121,8 +121,8 @@ test('a seed whose history is dated after the clock is rejected; plans may point
   app.validateSeed(ctx(initial),seed);
   assert.throws(()=>app.validateSeed({binding:ctx(initial).binding},seed),{code:'invalid_seed'});
   // The latest stored fact sets the earliest clock this seed can be loaded at.
-  assert.throws(()=>app.validateSeed(ctx('2026-08-13T17:59:59Z'),seed),{code:'invalid_seed',message:/ep19\/v1/});
-  app.validateSeed(ctx('2026-08-13T18:00:00Z'),seed);
+  assert.throws(()=>app.validateSeed(ctx('2026-08-28T19:24:59Z'),seed),{code:'invalid_seed',message:/ep19\/v1/});
+  app.validateSeed(ctx('2026-08-28T19:25:00Z'),seed);
   const late=(mutate,expected)=>{
     const copy=structuredClone(seed);mutate(copy);
     assert.throws(()=>app.validateSeed(ctx(initial),copy),{code:'invalid_seed',message:expected});

@@ -12,7 +12,7 @@
       "published_at": "2025-01-10T19:45:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h01",
+      "track_id": "bgm-synth-12",
       "active_cut": "v2",
       "cuts": [
         {
@@ -20,17 +20,31 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:57",
-              "text": "Blur the serial number visible in the stabilizer rattle demo.",
-              "at": "2025-01-02T22:15:00Z",
-              "resolved_at": "2025-01-03T20:30:00Z"
+              "timecode": "00:18",
+              "text": "Cold open runs 18 seconds before the keyboard appears; start on the first keycap coming off.",
+              "at": "2025-01-04T02:20:00Z",
+              "resolved_at": "2025-01-04T21:27:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "08:36",
-              "text": "Re-record the VO line over the switch-puller close-up.",
-              "at": "2025-01-03T12:00:00Z",
-              "resolved_at": "2025-01-04T23:15:00Z"
+              "timecode": "01:12",
+              "text": "Switch-puller close-up is soft: focus is on the desk mat behind it. Use the second take.",
+              "at": "2025-01-02T20:10:00Z",
+              "resolved_at": "2025-01-04T01:38:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "03:41",
+              "text": "Stabilizer rattle is barely audible on the lav. Lay in the shotgun track for this demo.",
+              "at": "2025-01-03T22:15:00Z",
+              "resolved_at": "2025-01-05T01:08:00Z"
+            },
+            {
+              "id": "v1-n4",
+              "timecode": "03:58",
+              "text": "Label which stabilizer is stock and which is lubed while both are on screen.",
+              "at": "2025-01-04T03:12:00Z",
+              "resolved_at": "2025-01-04T23:34:00Z"
             }
           ],
           "thumbnails": [],
@@ -43,17 +57,24 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "00:53",
-              "text": "Tighten the stabilizer rattle demo; it drags after the first beat.",
-              "at": "2025-01-08T02:15:00Z",
-              "resolved_at": "2025-01-09T11:15:00Z"
+              "timecode": "06:22",
+              "text": "Price comparison graphic still lists the board at $49; it is $54 now. Update it and add the date.",
+              "at": "2025-01-07T05:45:00Z",
+              "resolved_at": "2025-01-07T17:58:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "06:43",
-              "text": "Audio drops out for a second in the typing sound test.",
-              "at": "2025-01-07T12:45:00Z",
-              "resolved_at": "2025-01-07T19:45:00Z"
+              "timecode": "08:05",
+              "text": "Typing sound test has the music bed under it. Kill the music for the whole 20 seconds.",
+              "at": "2025-01-06T20:15:00Z",
+              "resolved_at": "2025-01-07T23:04:00Z"
+            },
+            {
+              "id": "v2-n3",
+              "timecode": "08:27",
+              "text": "Typing test ends on a hard cut to the outro; hold two seconds of room tone first.",
+              "at": "2025-01-06T20:59:00Z",
+              "resolved_at": "2025-01-07T02:55:00Z"
             }
           ],
           "thumbnails": [
@@ -65,15 +86,15 @@
           "results": [
             {
               "asset_id": "ep-2025-01a-thumb-a",
-              "ctr": 0.0376,
-              "retention": 0.514,
-              "at": "2025-01-17T22:00:00Z"
+              "ctr": 0.052,
+              "retention": 0.472,
+              "at": "2025-01-16T04:45:00Z"
             },
             {
               "asset_id": "ep-2025-01a-thumb-b",
-              "ctr": 0.0328,
-              "retention": 0.642,
-              "at": "2025-01-17T17:30:00Z"
+              "ctr": 0.0423,
+              "retention": 0.595,
+              "at": "2025-01-16T22:45:00Z"
             }
           ]
         }
@@ -87,28 +108,28 @@
       "description": "Four microphones under $100 recorded in the same untreated spare room, with blind listening clips.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2025-01-29T20:15:00Z",
+      "published_at": "2025-01-24T22:30:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h02",
-      "active_cut": "v2",
+      "active_cut": "v3",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "02:38",
-              "text": "Audio drops out for a second in the price lower-third.",
-              "at": "2025-01-20T21:00:00Z",
-              "resolved_at": "2025-01-22T16:30:00Z"
+              "timecode": "00:42",
+              "text": "Disclosure: the sponsor's mic needs the paid-partnership card in the first minute, not at 03:00.",
+              "at": "2025-01-19T00:13:00Z",
+              "resolved_at": "2025-01-20T00:17:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "03:44",
-              "text": "Blur the serial number visible in the desk-thump demo.",
-              "at": "2025-01-22T14:00:00Z",
-              "resolved_at": "2025-01-24T07:15:00Z"
+              "timecode": "01:05",
+              "text": "Price lower-third for mic 3 covers the mic itself; move it to the left third.",
+              "at": "2025-01-18T18:33:00Z",
+              "resolved_at": "2025-01-19T02:27:00Z"
             }
           ],
           "thumbnails": [],
@@ -121,24 +142,40 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "01:31",
-              "text": "The plosive test is too dark; lift the shadows a touch.",
-              "at": "2025-01-25T23:30:00Z",
-              "resolved_at": "2025-01-26T21:00:00Z"
+              "timecode": "02:31",
+              "text": "Blind clips are numbered 1-4 on screen but the VO calls them A-D. Pick one scheme.",
+              "at": "2025-01-20T20:23:00Z",
+              "resolved_at": "2025-01-21T18:40:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "04:29",
-              "text": "The blind A/B listening section needs a caption for the spec numbers.",
-              "at": "2025-01-25T11:00:00Z",
-              "resolved_at": "2025-01-29T04:15:00Z"
+              "timecode": "02:55",
+              "text": "Clip 2 in the blind section is about 3 dB louder than the others; loudness-match before the reveal.",
+              "at": "2025-01-20T19:44:00Z",
+              "resolved_at": "2025-01-21T18:56:00Z"
+            }
+          ],
+          "thumbnails": [],
+          "keyframes": [],
+          "active_thumbnail": null,
+          "results": []
+        },
+        {
+          "id": "v3",
+          "notes": [
+            {
+              "id": "v3-n1",
+              "timecode": "05:12",
+              "text": "Plosive test: the sponsor mic was recorded with its pop filter on and the others without. Reshoot or say so.",
+              "at": "2025-01-23T00:05:00Z",
+              "resolved_at": "2025-01-24T01:45:00Z"
             },
             {
-              "id": "v2-n3",
-              "timecode": "08:59",
-              "text": "Lower-third over the blind A/B listening section has a typo.",
-              "at": "2025-01-26T15:00:00Z",
-              "resolved_at": "2025-01-27T20:45:00Z"
+              "id": "v3-n2",
+              "timecode": "07:20",
+              "text": "Desk-thump demo clips on the thump; lower the gain on that sample, not the whole track.",
+              "at": "2025-01-22T22:05:00Z",
+              "resolved_at": "2025-01-23T18:41:00Z"
             }
           ],
           "thumbnails": [],
@@ -156,7 +193,7 @@
       "description": "Under-desk cable tray, labelled power strip and velcro ties; before and after in one afternoon.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2025-02-14T20:00:00Z",
+      "published_at": "2025-02-13T20:30:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h02",
@@ -167,24 +204,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "03:23",
-              "text": "Lower-third over the before/after wide has a typo.",
-              "at": "2025-02-05T13:00:00Z",
-              "resolved_at": "2025-02-07T05:15:00Z"
+              "timecode": "00:30",
+              "text": "Before wide was shot with the window blown out; use the overcast take from the same afternoon.",
+              "at": "2025-02-06T22:55:00Z",
+              "resolved_at": "2025-02-08T04:56:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "11:05",
-              "text": "Re-record the VO line over the velcro tie close-up.",
-              "at": "2025-02-06T15:15:00Z",
-              "resolved_at": "2025-02-06T19:15:00Z"
+              "timecode": "02:10",
+              "text": "Cable tray install: the drill drowns the VO. Duck it 8 dB and keep two hits for texture.",
+              "at": "2025-02-06T20:15:00Z",
+              "resolved_at": "2025-02-07T19:25:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "14:52",
-              "text": "Colour shifts between angles in the velcro tie close-up.",
-              "at": "2025-02-05T08:15:00Z",
-              "resolved_at": "2025-02-06T03:45:00Z"
+              "timecode": "02:44",
+              "text": "Show the screw length on screen; three comments on the last desk video asked what we used.",
+              "at": "2025-02-07T18:47:00Z",
+              "resolved_at": "2025-02-08T22:41:00Z"
             }
           ],
           "thumbnails": [],
@@ -197,31 +234,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "01:43",
-              "text": "Frame is crooked in the velcro tie close-up; straighten in post.",
-              "at": "2025-02-11T10:15:00Z",
-              "resolved_at": "2025-02-12T11:45:00Z"
+              "timecode": "03:52",
+              "text": "Velcro tie close-up runs 14 seconds with nothing new after the first wrap. Cut it to 5.",
+              "at": "2025-02-10T02:54:00Z",
+              "resolved_at": "2025-02-11T02:36:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "07:38",
-              "text": "The cable tray install: focus hunts, use the B-cam take.",
-              "at": "2025-02-11T05:15:00Z",
-              "resolved_at": "2025-02-13T02:45:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "13:19",
-              "text": "The velcro tie close-up needs a caption for the spec numbers.",
-              "at": "2025-02-10T22:45:00Z",
-              "resolved_at": "2025-02-12T08:30:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "15:04",
-              "text": "Blur the serial number visible in the velcro tie close-up.",
-              "at": "2025-02-09T11:45:00Z",
-              "resolved_at": "2025-02-10T08:45:00Z"
+              "timecode": "05:40",
+              "text": "After wide doesn't match the before framing because the tripod moved. Crop it to line up the desk edge.",
+              "at": "2025-02-11T05:44:00Z",
+              "resolved_at": "2025-02-12T20:29:00Z"
             }
           ],
           "thumbnails": [],
@@ -239,7 +262,7 @@
       "description": "A 1.3 kg carbon travel tripod tested on a windy pier and in carry-on luggage. Release slipped 5 days because the pier shoot was rained out.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2025-03-02T19:45:00Z",
+      "published_at": "2025-03-01T19:45:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h02",
@@ -250,24 +273,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "03:07",
-              "text": "Add the paid-promotion disclosure before the weight graphic.",
-              "at": "2025-02-15T21:30:00Z",
-              "resolved_at": "2025-02-16T08:45:00Z"
+              "timecode": "00:50",
+              "text": "Paid-promotion disclosure is missing from the intro; add the card before the first tripod shot.",
+              "at": "2025-02-17T17:48:00Z",
+              "resolved_at": "2025-02-18T17:31:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "05:30",
-              "text": "Re-record the VO line over the leg-lock close-up.",
-              "at": "2025-02-16T15:15:00Z",
-              "resolved_at": "2025-02-16T19:45:00Z"
+              "timecode": "01:22",
+              "text": "Leg-lock close-up: say how many turns each lock needs; the VO only says 'quickly'.",
+              "at": "2025-02-15T00:10:00Z",
+              "resolved_at": "2025-02-17T04:59:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "07:32",
-              "text": "Colour shifts between angles in the leg-lock close-up.",
-              "at": "2025-02-18T23:00:00Z",
-              "resolved_at": "2025-02-20T03:15:00Z"
+              "timecode": "02:40",
+              "text": "Weight graphic says 1.3 kg; the spec sheet says 1.33 kg with the plate. Show both numbers.",
+              "at": "2025-02-18T02:22:00Z",
+              "resolved_at": "2025-02-21T19:45:00Z"
             }
           ],
           "thumbnails": [],
@@ -280,31 +303,24 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "02:44",
-              "text": "Sponsor asked to re-cut the leg-lock close-up without the competitor logo.",
-              "at": "2025-02-24T21:15:00Z",
-              "resolved_at": "2025-02-25T23:15:00Z"
+              "timecode": "04:03",
+              "text": "Wind on the pier covers the VO. Replace it with the line re-recorded at the hotel.",
+              "at": "2025-02-25T00:35:00Z",
+              "resolved_at": "2025-02-26T18:37:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "03:16",
-              "text": "Music is louder than dialogue during the weight graphic.",
-              "at": "2025-02-24T10:30:00Z",
-              "resolved_at": "2025-02-28T11:30:00Z"
+              "timecode": "04:31",
+              "text": "We mention the weight hook in the centre column during the wind test but never show it.",
+              "at": "2025-02-25T17:29:00Z",
+              "resolved_at": "2025-02-28T23:43:00Z"
             },
             {
               "id": "v2-n3",
-              "timecode": "04:47",
-              "text": "Lower-third over the leg-lock close-up has a typo.",
-              "at": "2025-02-26T22:45:00Z",
-              "resolved_at": "2025-03-01T06:00:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "04:51",
-              "text": "The wind test on the pier: focus hunts, use the B-cam take.",
-              "at": "2025-02-26T15:00:00Z",
-              "resolved_at": "2025-02-27T17:45:00Z"
+              "timecode": "06:31",
+              "text": "Carry-on fit check: the boarding pass on the seat is readable. Blur it.",
+              "at": "2025-02-23T04:13:00Z",
+              "resolved_at": "2025-03-01T05:25:00Z"
             }
           ],
           "thumbnails": [],
@@ -322,10 +338,10 @@
       "description": "Balancing a phone gimbal, the three follow modes, and the walking shot most people get wrong.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2025-03-17T15:45:00Z",
+      "published_at": "2025-03-14T20:30:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h01",
+      "track_id": "bgm-h03",
       "active_cut": "v2",
       "cuts": [
         {
@@ -333,17 +349,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "12:13",
-              "text": "Audio drops out for a second in the app screen recording.",
-              "at": "2025-03-10T15:30:00Z",
-              "resolved_at": "2025-03-12T22:00:00Z"
+              "timecode": "00:12",
+              "text": "The hook promises 'the shot everyone gets wrong' but it doesn't appear until 04:20. Tease two seconds of it up front.",
+              "at": "2025-03-07T22:11:00Z",
+              "resolved_at": "2025-03-09T17:47:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "13:31",
-              "text": "Tighten the app screen recording; it drags after the first beat.",
-              "at": "2025-03-09T00:45:00Z",
-              "resolved_at": "2025-03-10T08:00:00Z"
+              "timecode": "01:04",
+              "text": "Balancing step: the phone is mounted camera-left while the VO says camera-right. Flip the clip or re-record the line.",
+              "at": "2025-03-07T02:08:00Z",
+              "resolved_at": "2025-03-09T17:15:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "02:35",
+              "text": "The three follow modes need a simple graphic; the hand gestures alone are hard to follow.",
+              "at": "2025-03-07T17:22:00Z",
+              "resolved_at": "2025-03-09T23:05:00Z"
             }
           ],
           "thumbnails": [],
@@ -356,24 +379,24 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "05:58",
-              "text": "Jump cut in the balancing step is jarring; add a cutaway.",
-              "at": "2025-03-13T17:30:00Z",
-              "resolved_at": "2025-03-14T13:00:00Z"
+              "timecode": "04:22",
+              "text": "Walking shot: label the 'wrong' and 'right' versions; they look alike on a phone screen.",
+              "at": "2025-03-11T19:27:00Z",
+              "resolved_at": "2025-03-13T19:58:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "06:40",
-              "text": "Lower-third over the walking shot has a typo.",
-              "at": "2025-03-13T06:45:00Z",
-              "resolved_at": "2025-03-15T00:45:00Z"
+              "timecode": "04:48",
+              "text": "Footsteps are louder than the VO during the walking shot. Pull the camera audio down.",
+              "at": "2025-03-11T20:30:00Z",
+              "resolved_at": "2025-03-14T03:25:00Z"
             },
             {
               "id": "v2-n3",
-              "timecode": "06:55",
-              "text": "Check the claim in the walking shot against the spec sheet.",
-              "at": "2025-03-12T23:30:00Z",
-              "resolved_at": "2025-03-14T19:00:00Z"
+              "timecode": "06:10",
+              "text": "App screen recording shows my notification banners; crop them or re-record with Do Not Disturb on.",
+              "at": "2025-03-12T03:56:00Z",
+              "resolved_at": "2025-03-12T16:06:00Z"
             }
           ],
           "thumbnails": [],
@@ -391,10 +414,10 @@
       "description": "Making a north-facing room usable for video in January with one clamp light and a shower curtain.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2025-03-29T21:45:00Z",
+      "published_at": "2025-04-02T16:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h02",
+      "track_id": "bgm-h01",
       "active_cut": "v2",
       "cuts": [
         {
@@ -402,17 +425,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "07:57",
-              "text": "Music is louder than dialogue during the clamp light setup.",
-              "at": "2025-03-24T16:45:00Z",
-              "resolved_at": "2025-03-26T14:30:00Z"
+              "timecode": "00:41",
+              "text": "Window-light comparison: label which half is 10 am and which is 3 pm.",
+              "at": "2025-03-25T21:09:00Z",
+              "resolved_at": "2025-03-28T01:10:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "10:09",
-              "text": "Lower-third over the clamp light setup has a typo.",
-              "at": "2025-03-25T07:00:00Z",
-              "resolved_at": "2025-03-26T08:15:00Z"
+              "timecode": "02:52",
+              "text": "Clamp light setup: say it's a 15 W LED bulb; someone will ask about heat next to a shower curtain.",
+              "at": "2025-03-25T16:43:00Z",
+              "resolved_at": "2025-03-27T18:59:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "03:30",
+              "text": "The shower curtain sways in the heater draft in this take; pick one where it hangs still.",
+              "at": "2025-03-25T16:02:00Z",
+              "resolved_at": "2025-03-28T19:34:00Z"
             }
           ],
           "thumbnails": [],
@@ -425,24 +455,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "03:09",
-              "text": "Re-record the VO line over the window-light comparison.",
-              "at": "2025-03-26T15:00:00Z",
-              "resolved_at": "2025-03-28T19:15:00Z"
+              "timecode": "04:31",
+              "text": "Colour temperature readout is too small to read on a phone. Punch in to 150%.",
+              "at": "2025-03-29T00:43:00Z",
+              "resolved_at": "2025-03-31T21:24:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "05:33",
-              "text": "The colour temperature readout: focus hunts, use the B-cam take.",
-              "at": "2025-03-26T21:00:00Z",
-              "resolved_at": "2025-03-28T14:00:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "13:13",
-              "text": "Room tone changes under the clamp light setup; add a crossfade.",
-              "at": "2025-03-28T00:00:00Z",
-              "resolved_at": "2025-03-28T20:30:00Z"
+              "timecode": "05:15",
+              "text": "The closing comparison should reuse the opening's face framing so the change is obvious.",
+              "at": "2025-03-30T20:29:00Z",
+              "resolved_at": "2025-03-31T18:25:00Z"
             }
           ],
           "thumbnails": [
@@ -454,15 +477,15 @@
           "results": [
             {
               "asset_id": "ep-2025-03b-thumb-a",
-              "ctr": 0.0403,
-              "retention": 0.365,
-              "at": "2025-04-03T14:15:00Z"
+              "ctr": 0.041,
+              "retention": 0.554,
+              "at": "2025-04-09T04:00:00Z"
             },
             {
               "asset_id": "ep-2025-03b-thumb-b",
-              "ctr": 0.0506,
-              "retention": 0.573,
-              "at": "2025-04-05T04:30:00Z"
+              "ctr": 0.0583,
+              "retention": 0.552,
+              "at": "2025-04-06T20:30:00Z"
             }
           ]
         }
@@ -476,35 +499,35 @@
       "description": "Calibrating an editing monitor with a colorimeter, and why the laptop screen still lies.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2025-04-14T20:00:00Z",
+      "published_at": "2025-04-17T20:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h04",
-      "active_cut": "v3",
+      "track_id": "bgm-h05",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:32",
-              "text": "Swap the stock b-roll near the before/after split for our own footage.",
-              "at": "2025-04-07T01:00:00Z",
-              "resolved_at": "2025-04-07T23:45:00Z"
+              "timecode": "00:25",
+              "text": "Intro says 'every monitor is wrong'; soften it to 'most uncalibrated monitors drift'.",
+              "at": "2025-04-11T04:51:00Z",
+              "resolved_at": "2025-04-13T02:18:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "00:49",
-              "text": "Music is louder than dialogue during the before/after split.",
-              "at": "2025-04-08T00:45:00Z",
-              "resolved_at": "2025-04-08T19:15:00Z"
+              "timecode": "01:32",
+              "text": "Colorimeter on screen: there's moiré from filming the monitor. Use the slightly defocused take.",
+              "at": "2025-04-10T21:40:00Z",
+              "resolved_at": "2025-04-13T01:30:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "08:45",
-              "text": "The colorimeter on screen is too dark; lift the shadows a touch.",
-              "at": "2025-04-07T07:30:00Z",
-              "resolved_at": "2025-04-08T21:15:00Z"
+              "timecode": "03:20",
+              "text": "Before/after split: a viewer on an uncalibrated screen won't see the real difference. Say that in the VO.",
+              "at": "2025-04-11T03:00:00Z",
+              "resolved_at": "2025-04-13T03:51:00Z"
             }
           ],
           "thumbnails": [],
@@ -517,47 +540,24 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "04:58",
-              "text": "Frame is crooked in the settings screen recording; straighten in post.",
-              "at": "2025-04-10T09:00:00Z",
-              "resolved_at": "2025-04-11T19:00:00Z"
+              "timecode": "03:45",
+              "text": "The split line drifts left during the push-in; lock it to the centre.",
+              "at": "2025-04-14T18:54:00Z",
+              "resolved_at": "2025-04-17T01:48:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "05:04",
-              "text": "Jump cut in the colorimeter on screen is jarring; add a cutaway.",
-              "at": "2025-04-10T11:30:00Z",
-              "resolved_at": "2025-04-10T15:45:00Z"
+              "timecode": "05:02",
+              "text": "Settings screen recording: the About panel shows the monitor's serial number. Blur it.",
+              "at": "2025-04-15T04:05:00Z",
+              "resolved_at": "2025-04-16T20:38:00Z"
             },
             {
               "id": "v2-n3",
-              "timecode": "05:19",
-              "text": "The settings screen recording needs a caption for the spec numbers.",
-              "at": "2025-04-09T12:45:00Z",
-              "resolved_at": "2025-04-10T12:15:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "02:35",
-              "text": "Colour shifts between angles in the colorimeter on screen.",
-              "at": "2025-04-11T22:15:00Z",
-              "resolved_at": "2025-04-12T23:15:00Z"
-            },
-            {
-              "id": "v3-n2",
-              "timecode": "04:10",
-              "text": "Check the claim in the settings screen recording against the spec sheet.",
-              "at": "2025-04-12T01:30:00Z",
-              "resolved_at": "2025-04-13T11:45:00Z"
+              "timecode": "06:10",
+              "text": "The laptop segment needs the measured delta-E, not just 'it's off'.",
+              "at": "2025-04-15T03:52:00Z",
+              "resolved_at": "2025-04-17T02:33:00Z"
             }
           ],
           "thumbnails": [],
@@ -575,7 +575,7 @@
       "description": "Nine days of shooting out of one 30-litre bag: what went in, what stayed home, what I missed.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2025-05-09T16:45:00Z",
+      "published_at": "2025-05-21T19:15:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h04",
@@ -586,24 +586,31 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "01:52",
-              "text": "The hotel desk setup: focus hunts, use the B-cam take.",
-              "at": "2025-05-02T20:00:00Z",
-              "resolved_at": "2025-05-04T00:00:00Z"
+              "timecode": "00:20",
+              "text": "The brand asked for the disclosure card before the packing shot; it currently comes after.",
+              "at": "2025-05-12T18:49:00Z",
+              "resolved_at": "2025-05-13T17:49:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "05:02",
-              "text": "The hotel desk setup is too dark; lift the shadows a touch.",
-              "at": "2025-05-03T20:00:00Z",
-              "resolved_at": "2025-05-05T08:00:00Z"
+              "timecode": "00:52",
+              "text": "Packing overhead: the speed ramp is too fast to see what goes in. Slow it to 4x and label the items.",
+              "at": "2025-05-12T22:17:00Z",
+              "resolved_at": "2025-05-13T21:29:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "07:30",
-              "text": "Add the paid-promotion disclosure before the hotel desk setup.",
-              "at": "2025-05-03T11:00:00Z",
-              "resolved_at": "2025-05-05T11:00:00Z"
+              "timecode": "02:21",
+              "text": "The scale reads 7.9 kg but the VO says 'under 7'. Fix the VO.",
+              "at": "2025-05-12T18:55:00Z",
+              "resolved_at": "2025-05-15T23:31:00Z"
+            },
+            {
+              "id": "v1-n4",
+              "timecode": "03:12",
+              "text": "Airport walk-and-talk: blur the faces of the people at the gate behind me.",
+              "at": "2025-05-12T17:00:00Z",
+              "resolved_at": "2025-05-16T02:38:00Z"
             }
           ],
           "thumbnails": [],
@@ -616,31 +623,24 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "03:30",
-              "text": "Jump cut in the hotel desk setup is jarring; add a cutaway.",
-              "at": "2025-05-06T13:30:00Z",
-              "resolved_at": "2025-05-08T06:45:00Z"
+              "timecode": "03:40",
+              "text": "A PA announcement masks one line of the walk-and-talk; cut that line.",
+              "at": "2025-05-18T22:11:00Z",
+              "resolved_at": "2025-05-21T00:38:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "04:29",
-              "text": "Move the airport walk-and-talk earlier so the hook lands sooner.",
-              "at": "2025-05-07T15:30:00Z",
-              "resolved_at": "2025-05-08T09:45:00Z"
+              "timecode": "06:42",
+              "text": "Hotel desk setup: the laptop shows a client's timeline. Replace the screen with our own project.",
+              "at": "2025-05-19T03:11:00Z",
+              "resolved_at": "2025-05-20T16:28:00Z"
             },
             {
               "id": "v2-n3",
-              "timecode": "04:33",
-              "text": "Blur the serial number visible in the weight scale shot.",
-              "at": "2025-05-06T02:00:00Z",
-              "resolved_at": "2025-05-08T01:15:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "07:17",
-              "text": "Frame is crooked in the airport walk-and-talk; straighten in post.",
-              "at": "2025-05-06T15:30:00Z",
-              "resolved_at": "2025-05-08T16:15:00Z"
+              "timecode": "07:30",
+              "text": "In 'what I missed', name the charger: it was the 100 W brick, not 'a charger'.",
+              "at": "2025-05-17T01:37:00Z",
+              "resolved_at": "2025-05-17T23:21:00Z"
             }
           ],
           "thumbnails": [
@@ -652,15 +652,15 @@
           "results": [
             {
               "asset_id": "ep-2025-05a-thumb-a",
-              "ctr": 0.0403,
-              "retention": 0.513,
-              "at": "2025-05-17T05:30:00Z"
+              "ctr": 0.0653,
+              "retention": 0.38,
+              "at": "2025-05-27T19:00:00Z"
             },
             {
               "asset_id": "ep-2025-05a-thumb-b",
-              "ctr": 0.0336,
-              "retention": 0.575,
-              "at": "2025-05-16T15:00:00Z"
+              "ctr": 0.0534,
+              "retention": 0.383,
+              "at": "2025-05-25T21:15:00Z"
             }
           ]
         }
@@ -674,65 +674,49 @@
       "description": "A weekly two-drive backup routine for project files, with a real restore test. Release slipped 3 days because a drive arrived late.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2025-05-28T19:00:00Z",
+      "published_at": "2025-06-03T19:45:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h03",
-      "active_cut": "v2",
+      "track_id": "bgm-h04",
+      "active_cut": "v1",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "01:46",
-              "text": "Tighten the drive label close-up; it drags after the first beat.",
-              "at": "2025-05-17T03:30:00Z",
-              "resolved_at": "2025-05-17T15:00:00Z"
+              "timecode": "01:12",
+              "text": "Finder screen recording shows real client folder names; rename the demo folders and re-record.",
+              "at": "2025-05-25T20:51:00Z",
+              "resolved_at": "2025-06-02T18:44:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "03:26",
-              "text": "Audio drops out for a second in the restore test.",
-              "at": "2025-05-17T09:30:00Z",
-              "resolved_at": "2025-05-20T07:45:00Z"
+              "timecode": "02:05",
+              "text": "Explain why two local drives rather than one drive plus cloud; the VO skips the reason.",
+              "at": "2025-05-21T02:05:00Z",
+              "resolved_at": "2025-05-23T18:13:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "07:03",
-              "text": "Re-record the VO line over the restore test.",
-              "at": "2025-05-16T06:00:00Z",
-              "resolved_at": "2025-05-19T23:45:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v2",
-          "notes": [
-            {
-              "id": "v2-n1",
-              "timecode": "04:25",
-              "text": "Blur the serial number visible in the restore test.",
-              "at": "2025-05-22T21:00:00Z",
-              "resolved_at": "2025-05-26T21:30:00Z"
+              "timecode": "03:02",
+              "text": "Drive label close-up: my handwriting is unreadable. Add the label text as an overlay.",
+              "at": "2025-05-26T03:41:00Z",
+              "resolved_at": "2025-06-02T23:30:00Z"
             },
             {
-              "id": "v2-n2",
-              "timecode": "04:29",
-              "text": "The Finder screen recording: focus hunts, use the B-cam take.",
-              "at": "2025-05-24T11:30:00Z",
-              "resolved_at": "2025-05-24T23:30:00Z"
+              "id": "v1-n4",
+              "timecode": "05:31",
+              "text": "Restore test is 40 seconds of progress bar; speed it up and keep the elapsed timer visible.",
+              "at": "2025-05-24T21:49:00Z",
+              "resolved_at": "2025-05-27T16:40:00Z"
             },
             {
-              "id": "v2-n3",
-              "timecode": "12:04",
-              "text": "Check the claim in the drive label close-up against the spec sheet.",
-              "at": "2025-05-24T12:45:00Z",
-              "resolved_at": "2025-05-25T18:45:00Z"
+              "id": "v1-n5",
+              "timecode": "06:15",
+              "text": "Give the restore result as numbers: files restored, time taken, errors.",
+              "at": "2025-05-24T01:39:00Z",
+              "resolved_at": "2025-06-01T00:30:00Z"
             }
           ],
           "thumbnails": [],
@@ -753,25 +737,62 @@
       "published_at": "2025-06-13T17:30:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h06",
-      "active_cut": "v1",
+      "track_id": "bgm-h01",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:14",
-              "text": "Blur the serial number visible in the whiteboard explanation.",
-              "at": "2025-06-05T08:15:00Z",
-              "resolved_at": "2025-06-06T18:00:00Z"
+              "timecode": "00:35",
+              "text": "Add the guest's name and role in a lower-third the first time she speaks.",
+              "at": "2025-06-03T00:36:00Z",
+              "resolved_at": "2025-06-04T01:01:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "01:55",
-              "text": "Check the claim in the chart close-up against the spec sheet.",
-              "at": "2025-06-07T11:45:00Z",
-              "resolved_at": "2025-06-09T13:00:00Z"
+              "timecode": "01:42",
+              "text": "Grading panel shot: her reference monitor shows another client's footage. Blur it.",
+              "at": "2025-06-03T16:34:00Z",
+              "resolved_at": "2025-06-04T18:29:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "02:31",
+              "text": "Chart close-up is slightly soft; the patches need to be sharp for the matching point to land.",
+              "at": "2025-06-03T19:29:00Z",
+              "resolved_at": "2025-06-06T19:14:00Z"
+            }
+          ],
+          "thumbnails": [],
+          "keyframes": [],
+          "active_thumbnail": null,
+          "results": []
+        },
+        {
+          "id": "v2",
+          "notes": [
+            {
+              "id": "v2-n1",
+              "timecode": "03:33",
+              "text": "Whiteboard explanation: blur the client names written in the top corner (guest's request).",
+              "at": "2025-06-09T17:05:00Z",
+              "resolved_at": "2025-06-10T23:49:00Z"
+            },
+            {
+              "id": "v2-n2",
+              "timecode": "05:12",
+              "text": "A/B camera split: keep 'A-cam' and 'B-cam' labels on screen for the whole comparison.",
+              "at": "2025-06-10T00:16:00Z",
+              "resolved_at": "2025-06-13T02:13:00Z"
+            },
+            {
+              "id": "v2-n3",
+              "timecode": "05:40",
+              "text": "Scopes in the split are too small to read; cut to the full-screen parade for five seconds.",
+              "at": "2025-06-09T23:16:00Z",
+              "resolved_at": "2025-06-11T16:29:00Z"
             }
           ],
           "thumbnails": [],
@@ -810,10 +831,10 @@
       "description": "Every item on the edit desk, what it cost, and the two I would not buy again.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2025-06-25T22:00:00Z",
+      "published_at": "2025-06-27T18:15:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h06",
+      "track_id": "bgm-h04",
       "active_cut": "v2",
       "cuts": [
         {
@@ -821,17 +842,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "02:44",
-              "text": "Audio drops out for a second in the plant shelf b-roll.",
-              "at": "2025-06-17T11:15:00Z",
-              "resolved_at": "2025-06-20T11:00:00Z"
+              "timecode": "00:15",
+              "text": "Open on the full desk wide instead of my face; this is a tour.",
+              "at": "2025-06-19T21:01:00Z",
+              "resolved_at": "2025-06-20T21:22:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "05:36",
-              "text": "Music is louder than dialogue during the monitor arm shot.",
-              "at": "2025-06-16T03:30:00Z",
-              "resolved_at": "2025-06-18T14:00:00Z"
+              "timecode": "01:02",
+              "text": "Monitor arm: show the price on screen like every other item.",
+              "at": "2025-06-20T04:55:00Z",
+              "resolved_at": "2025-06-22T03:23:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "02:01",
+              "text": "Drawer reveal: a prescription bottle is visible at the back of the drawer. Blur it or reshoot.",
+              "at": "2025-06-18T19:41:00Z",
+              "resolved_at": "2025-06-19T21:18:00Z"
             }
           ],
           "thumbnails": [],
@@ -844,24 +872,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "00:44",
-              "text": "Blur the serial number visible in the monitor arm shot.",
-              "at": "2025-06-22T13:45:00Z",
-              "resolved_at": "2025-06-24T22:45:00Z"
+              "timecode": "03:20",
+              "text": "The second 'would not buy again' item needs a reason; right now I just say 'meh'.",
+              "at": "2025-06-24T16:40:00Z",
+              "resolved_at": "2025-06-24T20:12:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "01:28",
-              "text": "Colour shifts between angles in the drawer reveal.",
-              "at": "2025-06-21T05:15:00Z",
-              "resolved_at": "2025-06-23T22:15:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "04:29",
-              "text": "The drawer reveal: focus hunts, use the B-cam take.",
-              "at": "2025-06-22T10:00:00Z",
-              "resolved_at": "2025-06-23T19:45:00Z"
+              "timecode": "04:31",
+              "text": "Plant shelf b-roll is overexposed; bring it down a stop.",
+              "at": "2025-06-23T21:19:00Z",
+              "resolved_at": "2025-06-24T18:30:00Z"
             }
           ],
           "thumbnails": [],
@@ -882,25 +903,32 @@
       "published_at": null,
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h02",
-      "active_cut": "v3",
+      "track_id": "bgm-h04",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "04:49",
-              "text": "Check the claim in the menu screen close-up against the spec sheet.",
-              "at": "2025-07-09T01:45:00Z",
-              "resolved_at": "2025-07-09T13:45:00Z"
+              "timecode": "00:10",
+              "text": "Sponsor disclosure card is on screen for 1.5 seconds; the contract says at least 3.",
+              "at": "2025-07-12T01:07:00Z",
+              "resolved_at": "2025-07-14T04:42:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "06:38",
-              "text": "Sponsor asked to re-cut the wind-noise test without the competitor logo.",
-              "at": "2025-07-08T06:45:00Z",
-              "resolved_at": "2025-07-09T13:30:00Z"
+              "timecode": "02:11",
+              "text": "Wind-noise test: the phone and recorder clips aren't level-matched. Match them at the start of each clip.",
+              "at": "2025-07-10T20:20:00Z",
+              "resolved_at": "2025-07-11T22:19:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "02:40",
+              "text": "In the traffic pass a truck horn clips the recorder sample. Use the second pass.",
+              "at": "2025-07-11T17:44:00Z",
+              "resolved_at": "2025-07-12T04:37:00Z"
             }
           ],
           "thumbnails": [],
@@ -913,54 +941,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "00:19",
-              "text": "Blur the serial number visible in the wind-noise test.",
-              "at": "2025-07-11T09:45:00Z",
-              "resolved_at": "2025-07-13T17:45:00Z"
+              "timecode": "03:42",
+              "text": "Menu screen close-up: glare hides the low-cut setting. Overlay the setting name.",
+              "at": "2025-07-15T16:58:00Z",
+              "resolved_at": "2025-07-18T04:23:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "05:47",
-              "text": "Audio drops out for a second in the wind-noise test.",
-              "at": "2025-07-12T15:00:00Z",
-              "resolved_at": "2025-07-12T20:45:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "06:35",
-              "text": "The menu screen close-up needs a caption for the spec numbers.",
-              "at": "2025-07-11T13:45:00Z",
-              "resolved_at": "2025-07-13T06:30:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "02:23",
-              "text": "Add the paid-promotion disclosure before the menu screen close-up.",
-              "at": "2025-07-15T06:15:00Z",
-              "resolved_at": "2025-07-15T14:00:00Z"
-            },
-            {
-              "id": "v3-n2",
-              "timecode": "02:59",
-              "text": "Re-record the VO line over the menu screen close-up.",
-              "at": "2025-07-15T13:45:00Z",
-              "resolved_at": "2025-07-16T09:30:00Z"
-            },
-            {
-              "id": "v3-n3",
-              "timecode": "05:15",
-              "text": "Music is louder than dialogue during the wind-noise test.",
-              "at": "2025-07-15T22:30:00Z",
-              "resolved_at": "2025-07-16T07:15:00Z"
+              "timecode": "04:50",
+              "text": "This is an unlisted sponsor preview; add a 'Draft for review' slate on the first frame.",
+              "at": "2025-07-15T16:55:00Z",
+              "resolved_at": "2025-07-17T02:06:00Z"
             }
           ],
           "thumbnails": [],
@@ -978,35 +969,72 @@
       "description": "Seven USB-C hubs tested for heat, card-reader speed and whether the HDMI port really does 4K60.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2025-07-26T16:00:00Z",
+      "published_at": "2025-07-22T17:30:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h02",
-      "active_cut": "v1",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:13",
-              "text": "Room tone changes under the port close-ups; add a crossfade.",
-              "at": "2025-07-18T21:45:00Z",
-              "resolved_at": "2025-07-21T10:15:00Z"
+              "timecode": "00:30",
+              "text": "Disclosure card has to say which hub is the sponsor's (hub 4).",
+              "at": "2025-07-17T21:01:00Z",
+              "resolved_at": "2025-07-19T04:16:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "04:01",
-              "text": "The speed test chart: focus hunts, use the B-cam take.",
-              "at": "2025-07-20T09:30:00Z",
-              "resolved_at": "2025-07-22T15:15:00Z"
+              "timecode": "01:01",
+              "text": "Port close-ups: add a callout naming each hub; seven hubs blur together.",
+              "at": "2025-07-17T21:07:00Z",
+              "resolved_at": "2025-07-19T02:47:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "07:37",
-              "text": "Frame is crooked in the port close-ups; straighten in post.",
-              "at": "2025-07-20T02:30:00Z",
-              "resolved_at": "2025-07-22T10:30:00Z"
+              "timecode": "03:21",
+              "text": "Thermal camera shot: the temperature scale is cut off on the right. Reframe so it shows.",
+              "at": "2025-07-17T20:15:00Z",
+              "resolved_at": "2025-07-19T02:14:00Z"
+            },
+            {
+              "id": "v1-n4",
+              "timecode": "03:55",
+              "text": "State the room temperature during the thermal test.",
+              "at": "2025-07-17T22:00:00Z",
+              "resolved_at": "2025-07-18T16:43:00Z"
+            }
+          ],
+          "thumbnails": [],
+          "keyframes": [],
+          "active_thumbnail": null,
+          "results": []
+        },
+        {
+          "id": "v2",
+          "notes": [
+            {
+              "id": "v2-n1",
+              "timecode": "05:02",
+              "text": "Speed test chart: the card-reader bars for hubs 2 and 5 are swapped compared with the results sheet.",
+              "at": "2025-07-20T00:46:00Z",
+              "resolved_at": "2025-07-21T02:14:00Z"
+            },
+            {
+              "id": "v2-n2",
+              "timecode": "06:41",
+              "text": "4K60 check: show the display's info panel reading 3840x2160 at 60 Hz instead of saying 'it worked'.",
+              "at": "2025-07-20T03:45:00Z",
+              "resolved_at": "2025-07-20T23:04:00Z"
+            },
+            {
+              "id": "v2-n3",
+              "timecode": "07:10",
+              "text": "Hub 6 failed the 4K60 check but the summary table marks it as a pass. Fix the table.",
+              "at": "2025-07-20T18:19:00Z",
+              "resolved_at": "2025-07-22T02:11:00Z"
             }
           ],
           "thumbnails": [
@@ -1014,19 +1042,19 @@
             "ep-2025-07b-thumb-b"
           ],
           "keyframes": [],
-          "active_thumbnail": "ep-2025-07b-thumb-a",
+          "active_thumbnail": "ep-2025-07b-thumb-b",
           "results": [
             {
               "asset_id": "ep-2025-07b-thumb-a",
-              "ctr": 0.0615,
-              "retention": 0.407,
-              "at": "2025-07-29T16:45:00Z"
+              "ctr": 0.0672,
+              "retention": 0.649,
+              "at": "2025-07-30T01:15:00Z"
             },
             {
               "asset_id": "ep-2025-07b-thumb-b",
-              "ctr": 0.056,
-              "retention": 0.559,
-              "at": "2025-08-01T09:15:00Z"
+              "ctr": 0.0712,
+              "retention": 0.414,
+              "at": "2025-07-29T08:15:00Z"
             }
           ]
         }
@@ -1040,10 +1068,10 @@
       "description": "From index cards to a shot list: the outline template behind every episode.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2025-08-14T21:45:00Z",
+      "published_at": "2025-08-19T19:15:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h03",
+      "track_id": "bgm-h05",
       "active_cut": "v2",
       "cuts": [
         {
@@ -1051,24 +1079,17 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:30",
-              "text": "Audio drops out for a second in the talking-head intro.",
-              "at": "2025-08-05T18:00:00Z",
-              "resolved_at": "2025-08-09T14:45:00Z"
+              "timecode": "00:05",
+              "text": "Talking-head intro: the striped shirt causes moiré. Use the take in the grey sweater.",
+              "at": "2025-08-11T20:27:00Z",
+              "resolved_at": "2025-08-13T18:33:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "01:49",
-              "text": "Blur the serial number visible in the index-card overhead.",
-              "at": "2025-08-05T18:45:00Z",
-              "resolved_at": "2025-08-06T00:00:00Z"
-            },
-            {
-              "id": "v1-n3",
-              "timecode": "02:24",
-              "text": "Tighten the talking-head intro; it drags after the first beat.",
-              "at": "2025-08-06T05:45:00Z",
-              "resolved_at": "2025-08-07T11:15:00Z"
+              "timecode": "00:52",
+              "text": "Index-card overhead: the cards are upside down for the viewer. Rotate the shot 180 degrees.",
+              "at": "2025-08-11T23:10:00Z",
+              "resolved_at": "2025-08-13T21:10:00Z"
             }
           ],
           "thumbnails": [],
@@ -1081,31 +1102,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "01:14",
-              "text": "Jump cut in the outline screen recording is jarring; add a cutaway.",
-              "at": "2025-08-11T10:30:00Z",
-              "resolved_at": "2025-08-11T20:15:00Z"
+              "timecode": "02:42",
+              "text": "Outline screen recording: the font is too small; zoom the document to 150% and re-record.",
+              "at": "2025-08-17T01:08:00Z",
+              "resolved_at": "2025-08-17T23:09:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "03:37",
-              "text": "Lower-third over the outline screen recording has a typo.",
-              "at": "2025-08-11T01:30:00Z",
-              "resolved_at": "2025-08-14T08:45:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "04:23",
-              "text": "Re-record the VO line over the outline screen recording.",
-              "at": "2025-08-11T00:45:00Z",
-              "resolved_at": "2025-08-12T21:30:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "05:36",
-              "text": "Check the claim in the index-card overhead against the spec sheet.",
-              "at": "2025-08-11T03:45:00Z",
-              "resolved_at": "2025-08-14T05:30:00Z"
+              "timecode": "03:50",
+              "text": "Mention the downloadable template and put the link in the description, not as a URL on screen.",
+              "at": "2025-08-14T23:55:00Z",
+              "resolved_at": "2025-08-15T22:01:00Z"
             }
           ],
           "thumbnails": [],
@@ -1134,24 +1141,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "01:54",
-              "text": "Frame is crooked in the blower demo; straighten in post.",
-              "at": "2025-08-19T15:15:00Z",
-              "resolved_at": "2025-08-23T07:45:00Z"
+              "timecode": "00:40",
+              "text": "Sponsor read runs 75 seconds; the brief caps it at 60. Trim the second product mention.",
+              "at": "2025-08-20T01:00:00Z",
+              "resolved_at": "2025-08-22T23:10:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "02:54",
-              "text": "Sponsor asked to re-cut the sponsor read without the competitor logo.",
-              "at": "2025-08-20T00:15:00Z",
-              "resolved_at": "2025-08-23T12:15:00Z"
+              "timecode": "01:22",
+              "text": "Blower demo: the dust is invisible on camera. Use the backlit take so the particles show.",
+              "at": "2025-08-19T20:27:00Z",
+              "resolved_at": "2025-08-23T20:31:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "07:44",
-              "text": "The sensor swab close-up needs a caption for the spec numbers.",
-              "at": "2025-08-19T00:00:00Z",
-              "resolved_at": "2025-08-20T12:00:00Z"
+              "timecode": "02:12",
+              "text": "Sensor swab close-up: add a card saying one swipe per swab, never reused; the VO says it too fast.",
+              "at": "2025-08-21T01:01:00Z",
+              "resolved_at": "2025-08-23T17:29:00Z"
             }
           ],
           "thumbnails": [],
@@ -1164,31 +1171,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "02:34",
-              "text": "Music is louder than dialogue during the sponsor read.",
-              "at": "2025-08-25T17:00:00Z",
-              "resolved_at": "2025-08-27T21:45:00Z"
+              "timecode": "02:50",
+              "text": "Put back the 'I was scared to touch this one' line on the third body; it was cut in the first pass.",
+              "at": "2025-08-25T02:20:00Z",
+              "resolved_at": "2025-08-26T22:08:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "03:31",
-              "text": "Room tone changes under the sponsor read; add a crossfade.",
-              "at": "2025-08-25T22:45:00Z",
-              "resolved_at": "2025-08-27T18:15:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "04:59",
-              "text": "Lower-third over the blower demo has a typo.",
-              "at": "2025-08-24T15:15:00Z",
-              "resolved_at": "2025-08-28T04:45:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "05:05",
-              "text": "Re-record the VO line over the blower demo.",
-              "at": "2025-08-25T18:30:00Z",
-              "resolved_at": "2025-08-28T09:30:00Z"
+              "timecode": "03:40",
+              "text": "The music swells over the before/after sensor image; keep it under the VO.",
+              "at": "2025-08-24T19:39:00Z",
+              "resolved_at": "2025-08-28T22:31:00Z"
             }
           ],
           "thumbnails": [],
@@ -1206,10 +1199,10 @@
       "description": "Handheld night b-roll in the rain: ISO limits, shutter choices and wet-street reflections.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2025-09-08T22:30:00Z",
+      "published_at": "2025-09-10T17:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h05",
+      "track_id": "bgm-h07",
       "active_cut": "v2",
       "cuts": [
         {
@@ -1217,24 +1210,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "02:35",
-              "text": "Blur the serial number visible in the tripod-free walk.",
-              "at": "2025-09-02T22:00:00Z",
-              "resolved_at": "2025-09-03T05:30:00Z"
+              "timecode": "00:31",
+              "text": "Rain reflection opener: a licence plate is readable in the puddle. Blur it.",
+              "at": "2025-09-01T20:32:00Z",
+              "resolved_at": "2025-09-05T00:46:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "05:15",
-              "text": "Swap the stock b-roll near the rain reflection shot for our own footage.",
-              "at": "2025-09-03T11:15:00Z",
-              "resolved_at": "2025-09-05T14:30:00Z"
+              "timecode": "02:22",
+              "text": "ISO comparison: label ISO 3200, 6400 and 12800 on screen; the VO order doesn't match the panels.",
+              "at": "2025-09-03T16:54:00Z",
+              "resolved_at": "2025-09-04T19:26:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "06:39",
-              "text": "Audio drops out for a second in the ISO comparison.",
-              "at": "2025-09-03T13:30:00Z",
-              "resolved_at": "2025-09-04T11:15:00Z"
+              "timecode": "02:50",
+              "text": "Noise differences won't survive compression; punch in 200% on the shadows.",
+              "at": "2025-09-02T16:14:00Z",
+              "resolved_at": "2025-09-04T18:11:00Z"
             }
           ],
           "thumbnails": [],
@@ -1247,31 +1240,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "00:46",
-              "text": "Room tone changes under the rain reflection shot; add a crossfade.",
-              "at": "2025-09-06T11:30:00Z",
-              "resolved_at": "2025-09-07T05:45:00Z"
+              "timecode": "04:02",
+              "text": "Tripod-free walk: footsteps and rain are louder than the VO. Pull camera audio down 6 dB.",
+              "at": "2025-09-07T03:50:00Z",
+              "resolved_at": "2025-09-08T03:29:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "01:43",
-              "text": "The rain reflection shot needs a caption for the spec numbers.",
-              "at": "2025-09-06T12:45:00Z",
-              "resolved_at": "2025-09-07T00:15:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "02:28",
-              "text": "Lower-third over the ISO comparison has a typo.",
-              "at": "2025-09-06T01:30:00Z",
-              "resolved_at": "2025-09-07T05:45:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "05:56",
-              "text": "Move the rain reflection shot earlier so the hook lands sooner.",
-              "at": "2025-09-06T18:30:00Z",
-              "resolved_at": "2025-09-08T01:45:00Z"
+              "timecode": "05:31",
+              "text": "Neon sign close-up flickers at 1/50; use the 1/60 take.",
+              "at": "2025-09-07T21:03:00Z",
+              "resolved_at": "2025-09-08T19:42:00Z"
             }
           ],
           "thumbnails": [
@@ -1279,19 +1258,19 @@
             "ep-2025-09a-thumb-b"
           ],
           "keyframes": [],
-          "active_thumbnail": "ep-2025-09a-thumb-b",
+          "active_thumbnail": "ep-2025-09a-thumb-a",
           "results": [
             {
               "asset_id": "ep-2025-09a-thumb-a",
-              "ctr": 0.0357,
-              "retention": 0.441,
-              "at": "2025-09-12T04:45:00Z"
+              "ctr": 0.0583,
+              "retention": 0.632,
+              "at": "2025-09-15T08:45:00Z"
             },
             {
               "asset_id": "ep-2025-09a-thumb-b",
-              "ctr": 0.0444,
-              "retention": 0.445,
-              "at": "2025-09-11T23:45:00Z"
+              "ctr": 0.0486,
+              "retention": 0.446,
+              "at": "2025-09-15T11:15:00Z"
             }
           ]
         }
@@ -1308,7 +1287,7 @@
       "published_at": null,
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h07",
+      "track_id": "bgm-h05",
       "active_cut": "v2",
       "cuts": [
         {
@@ -1316,24 +1295,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:38",
-              "text": "Check the claim in the export timer against the spec sheet.",
-              "at": "2025-09-22T14:45:00Z",
-              "resolved_at": "2025-09-23T04:45:00Z"
+              "timecode": "00:28",
+              "text": "The intro calls laptop B 'the one to avoid' before any data is shown. Move that to the verdict.",
+              "at": "2025-09-22T03:41:00Z",
+              "resolved_at": "2025-09-23T23:17:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "06:21",
-              "text": "Move the fan noise clip earlier so the hook lands sooner.",
-              "at": "2025-09-21T11:30:00Z",
-              "resolved_at": "2025-09-23T10:15:00Z"
+              "timecode": "01:42",
+              "text": "Thermal camera overlay: the colour scale has no units. Add °C.",
+              "at": "2025-09-20T19:38:00Z",
+              "resolved_at": "2025-09-23T16:39:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "13:27",
-              "text": "The fan noise clip needs a caption for the spec numbers.",
-              "at": "2025-09-22T14:00:00Z",
-              "resolved_at": "2025-09-23T08:30:00Z"
+              "timecode": "03:31",
+              "text": "Export timer: state the project length and codec; the time means nothing without them.",
+              "at": "2025-09-21T22:04:00Z",
+              "resolved_at": "2025-09-24T04:28:00Z"
             }
           ],
           "thumbnails": [],
@@ -1346,37 +1325,23 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "03:00",
-              "text": "Music is louder than dialogue during the fan noise clip.",
-              "at": "2025-09-25T10:15:00Z",
-              "resolved_at": "2025-09-26T02:00:00Z"
+              "timecode": "05:12",
+              "text": "Fan noise clip: add the meter's dB reading so viewers aren't judging through their own speakers.",
+              "at": "2025-09-25T18:02:00Z",
+              "resolved_at": "2025-09-27T22:04:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "05:07",
-              "text": "Audio drops out for a second in the thermal camera overlay.",
-              "at": "2025-09-25T04:45:00Z",
-              "resolved_at": "2025-09-25T23:45:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "10:54",
-              "text": "Colour shifts between angles in the export timer.",
-              "at": "2025-09-25T18:30:00Z",
-              "resolved_at": "2025-09-26T09:15:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "12:24",
-              "text": "Jump cut in the export timer is jarring; add a cutaway.",
-              "at": "2025-09-24T15:00:00Z",
-              "resolved_at": "2025-09-25T20:45:00Z"
+              "timecode": "06:00",
+              "text": "Verdict card rounds export times differently from the chart. Use one decimal everywhere.",
+              "at": "2025-09-25T19:12:00Z",
+              "resolved_at": "2025-09-28T17:31:00Z"
             },
             {
               "id": "v2-pulled",
-              "timecode": "12:24",
-              "text": "Pulled after release: re-test the claim in the thermal camera overlay before re-publishing.",
-              "at": "2025-09-29T18:30:00Z",
+              "timecode": "01:42",
+              "text": "Pulled after release: re-test the thermal overlay claim that laptop B throttles at 95 °C, this time with the lid open, before re-publishing.",
+              "at": "2025-10-01T23:10:00Z",
               "resolved_at": null
             }
           ],
@@ -1395,65 +1360,42 @@
       "description": "Keeping plants alive in a room with blackout curtains: grow lights and a watering log.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2025-10-18T17:00:00Z",
+      "published_at": "2025-10-13T18:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h02",
-      "active_cut": "v2",
+      "track_id": "bgm-h01",
+      "active_cut": "v1",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "09:22",
-              "text": "Jump cut in the grow-light setup is jarring; add a cutaway.",
-              "at": "2025-10-09T23:00:00Z",
-              "resolved_at": "2025-10-12T03:15:00Z"
+              "timecode": "01:02",
+              "text": "Grow-light setup: the purple cast makes my skin look odd. White-balance this segment.",
+              "at": "2025-10-05T01:47:00Z",
+              "resolved_at": "2025-10-12T17:24:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "13:04",
-              "text": "Frame is crooked in the shelf wide shot; straighten in post.",
-              "at": "2025-10-09T02:15:00Z",
-              "resolved_at": "2025-10-12T05:15:00Z"
+              "timecode": "01:40",
+              "text": "Mention the grow light's timer schedule: on at 8 am, off at 8 pm.",
+              "at": "2025-10-04T17:28:00Z",
+              "resolved_at": "2025-10-05T18:20:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "15:24",
-              "text": "Move the watering timelapse earlier so the hook lands sooner.",
-              "at": "2025-10-10T03:00:00Z",
-              "resolved_at": "2025-10-10T09:15:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v2",
-          "notes": [
-            {
-              "id": "v2-n1",
-              "timecode": "01:35",
-              "text": "Tighten the watering timelapse; it drags after the first beat.",
-              "at": "2025-10-14T20:45:00Z",
-              "resolved_at": "2025-10-16T14:30:00Z"
+              "timecode": "02:42",
+              "text": "Watering timelapse flickers; deflicker it or use the manual-exposure version.",
+              "at": "2025-10-06T04:08:00Z",
+              "resolved_at": "2025-10-08T02:12:00Z"
             },
             {
-              "id": "v2-n2",
-              "timecode": "04:29",
-              "text": "Colour shifts between angles in the watering timelapse.",
-              "at": "2025-10-14T13:45:00Z",
-              "resolved_at": "2025-10-15T03:15:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "05:53",
-              "text": "Music is louder than dialogue during the grow-light setup.",
-              "at": "2025-10-15T15:15:00Z",
-              "resolved_at": "2025-10-16T02:15:00Z"
+              "id": "v1-n4",
+              "timecode": "04:12",
+              "text": "Shelf wide shot: the blackout curtain is half open, which contradicts the premise.",
+              "at": "2025-10-04T18:59:00Z",
+              "resolved_at": "2025-10-07T19:36:00Z"
             }
           ],
           "thumbnails": [],
@@ -1475,24 +1417,31 @@
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h03",
-      "active_cut": "v3",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "03:56",
-              "text": "The lighting change needs a caption for the spec numbers.",
-              "at": "2025-10-19T09:15:00Z",
-              "resolved_at": "2025-10-21T08:30:00Z"
+              "timecode": "00:20",
+              "text": "Add the guest's channel name to his lower-third, as he asked.",
+              "at": "2025-10-19T01:09:00Z",
+              "resolved_at": "2025-10-19T18:33:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "05:18",
-              "text": "Tighten the lighting change; it drags after the first beat.",
-              "at": "2025-10-19T15:00:00Z",
-              "resolved_at": "2025-10-20T05:30:00Z"
+              "timecode": "01:31",
+              "text": "Side-by-side split: the webcam side is at 1080p and the camera side at 4K. Scale both to 1080p.",
+              "at": "2025-10-19T00:25:00Z",
+              "resolved_at": "2025-10-20T04:44:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "03:02",
+              "text": "Capture card demo: his stream key is visible in the OBS settings. Blur it.",
+              "at": "2025-10-21T01:24:00Z",
+              "resolved_at": "2025-10-21T21:53:00Z"
             }
           ],
           "thumbnails": [],
@@ -1505,40 +1454,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "00:40",
-              "text": "Jump cut in the lighting change is jarring; add a cutaway.",
-              "at": "2025-10-22T05:15:00Z",
-              "resolved_at": "2025-10-24T03:30:00Z"
+              "timecode": "03:30",
+              "text": "Give the capture card's measured latency; he only says 'basically zero'.",
+              "at": "2025-10-23T21:33:00Z",
+              "resolved_at": "2025-10-24T22:52:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "03:33",
-              "text": "Music is louder than dialogue during the lighting change.",
-              "at": "2025-10-23T00:45:00Z",
-              "resolved_at": "2025-10-24T18:00:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "05:17",
-              "text": "The guest's capture card demo is too dark; lift the shadows a touch.",
-              "at": "2025-10-26T07:30:00Z",
-              "resolved_at": "2025-10-27T10:00:00Z"
-            },
-            {
-              "id": "v3-n2",
-              "timecode": "11:13",
-              "text": "Frame is crooked in the lighting change; straighten in post.",
-              "at": "2025-10-25T09:00:00Z",
-              "resolved_at": "2025-10-28T04:00:00Z"
+              "timecode": "04:42",
+              "text": "Lighting change: note on screen what changed (ring light off, key light on).",
+              "at": "2025-10-25T16:28:00Z",
+              "resolved_at": "2025-10-27T17:38:00Z"
             }
           ],
           "thumbnails": [],
@@ -1572,28 +1498,35 @@
       "description": "How a sponsor read is drafted, approved and timed, using this channel's last three as examples.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2025-11-16T15:00:00Z",
+      "published_at": "2025-11-09T16:15:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h03",
-      "active_cut": "v3",
+      "track_id": "bgm-h07",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:20",
-              "text": "Lower-third over the caption on the sponsor read has a typo.",
-              "at": "2025-11-08T03:15:00Z",
-              "resolved_at": "2025-11-09T21:00:00Z"
+              "timecode": "00:15",
+              "text": "Disclosure card still uses last year's wording; switch to the current 'Paid partnership' template.",
+              "at": "2025-11-05T03:02:00Z",
+              "resolved_at": "2025-11-05T21:11:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "04:35",
-              "text": "Room tone changes under the caption on the sponsor read; add a crossfade.",
-              "at": "2025-11-07T21:00:00Z",
-              "resolved_at": "2025-11-08T08:45:00Z"
+              "timecode": "00:48",
+              "text": "Name the three example reads by month on screen so viewers can find them.",
+              "at": "2025-11-04T00:13:00Z",
+              "resolved_at": "2025-11-04T20:52:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "03:12",
+              "text": "Teleprompter shot: my eyes visibly track left to right. Use the take with the prompter further back.",
+              "at": "2025-11-05T01:46:00Z",
+              "resolved_at": "2025-11-05T17:22:00Z"
             }
           ],
           "thumbnails": [],
@@ -1606,61 +1539,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "03:45",
-              "text": "Jump cut in the disclosure card is jarring; add a cutaway.",
-              "at": "2025-11-10T18:30:00Z",
-              "resolved_at": "2025-11-11T20:45:00Z"
+              "timecode": "01:52",
+              "text": "Caption on the sponsor read misspells the product name; fix before publishing.",
+              "at": "2025-11-06T21:35:00Z",
+              "resolved_at": "2025-11-12T20:00:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "05:55",
-              "text": "Move the teleprompter shot earlier so the hook lands sooner.",
-              "at": "2025-11-10T13:00:00Z",
-              "resolved_at": "2025-11-12T12:30:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "07:37",
-              "text": "Colour shifts between angles in the disclosure card.",
-              "at": "2025-11-11T09:00:00Z",
-              "resolved_at": "2025-11-12T08:00:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "02:30",
-              "text": "Sponsor asked to re-cut the caption on the sponsor read without the competitor logo.",
-              "at": "2025-11-14T18:30:00Z",
-              "resolved_at": "2025-11-19T20:00:00Z"
-            },
-            {
-              "id": "v3-n2",
-              "timecode": "03:04",
-              "text": "Check the claim in the teleprompter shot against the spec sheet.",
-              "at": "2025-11-13T20:00:00Z",
-              "resolved_at": "2025-11-14T15:00:00Z"
-            },
-            {
-              "id": "v3-n3",
-              "timecode": "07:13",
-              "text": "Blur the serial number visible in the disclosure card.",
-              "at": "2025-11-13T15:00:00Z",
-              "resolved_at": "2025-11-15T22:45:00Z"
-            },
-            {
-              "id": "v3-n4",
-              "timecode": "07:18",
-              "text": "Swap the stock b-roll near the teleprompter shot for our own footage.",
-              "at": "2025-11-13T17:45:00Z",
-              "resolved_at": "2025-11-14T09:30:00Z"
+              "timecode": "04:05",
+              "text": "The approval timeline graphic says 5 days; our real average was 8. Correct it.",
+              "at": "2025-11-06T20:13:00Z",
+              "resolved_at": "2025-11-07T20:34:00Z"
             }
           ],
           "thumbnails": [],
@@ -1673,7 +1562,7 @@
       "overrides": [
         {
           "actor": "person-editor",
-          "at": "2025-11-16T15:00:00Z",
+          "at": "2025-11-09T16:15:00Z",
           "reason": "Time-sensitive launch; caption fix shipped after release.",
           "intended_transition": {
             "visibility": "public",
@@ -1682,8 +1571,8 @@
           "blockers": [
             {
               "code": "unresolved_note",
-              "target_id": "v3-n1",
-              "message": "02:30 Sponsor asked to re-cut the caption on the sponsor read without the competitor logo."
+              "target_id": "v2-n1",
+              "message": "01:52 Caption on the sponsor read misspells the product name; fix before publishing."
             }
           ]
         }
@@ -1695,58 +1584,49 @@
       "description": "A labelling scheme for archive drives, and the spreadsheet that finds any project in a minute.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2025-11-26T22:30:00Z",
+      "published_at": "2025-12-03T19:00:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h02",
-      "active_cut": "v2",
+      "active_cut": "v1",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "04:12",
-              "text": "Audio drops out for a second in the drive shelf wide.",
-              "at": "2025-11-18T02:15:00Z",
-              "resolved_at": "2025-11-21T18:00:00Z"
+              "timecode": "00:42",
+              "text": "Label printer close-up cuts away before the label prints. Hold until the finished label is out.",
+              "at": "2025-11-28T00:15:00Z",
+              "resolved_at": "2025-12-03T00:53:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "11:07",
-              "text": "Blur the serial number visible in the spreadsheet screen recording.",
-              "at": "2025-11-18T04:45:00Z",
-              "resolved_at": "2025-11-22T02:30:00Z"
+              "timecode": "02:12",
+              "text": "Drive shelf wide: two drives have no labels, which undercuts the point. Reshoot after labelling them.",
+              "at": "2025-11-28T03:13:00Z",
+              "resolved_at": "2025-12-02T20:41:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "13:05",
-              "text": "Re-record the VO line over the spreadsheet screen recording.",
-              "at": "2025-11-19T09:15:00Z",
-              "resolved_at": "2025-11-19T17:30:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v2",
-          "notes": [
-            {
-              "id": "v2-n1",
-              "timecode": "03:55",
-              "text": "The label printer close-up: focus hunts, use the B-cam take.",
-              "at": "2025-11-23T15:15:00Z",
-              "resolved_at": "2025-11-23T19:30:00Z"
+              "timecode": "03:42",
+              "text": "Spreadsheet screen recording shows real client names in column B. Replace with sample data.",
+              "at": "2025-11-27T03:48:00Z",
+              "resolved_at": "2025-11-30T22:54:00Z"
             },
             {
-              "id": "v2-n2",
-              "timecode": "03:57",
-              "text": "Move the spreadsheet screen recording earlier so the hook lands sooner.",
-              "at": "2025-11-23T01:45:00Z",
-              "resolved_at": "2025-11-25T20:30:00Z"
+              "id": "v1-n4",
+              "timecode": "04:20",
+              "text": "Prove 'under a minute' with an on-screen timer during the search.",
+              "at": "2025-11-25T04:16:00Z",
+              "resolved_at": "2025-11-25T21:25:00Z"
+            },
+            {
+              "id": "v1-n5",
+              "timecode": "05:00",
+              "text": "End card should point to the SSD backup episode, not the generic playlist.",
+              "at": "2025-11-24T22:10:00Z",
+              "resolved_at": "2025-11-28T02:25:00Z"
             }
           ],
           "thumbnails": [
@@ -1754,19 +1634,19 @@
             "ep-2025-11b-thumb-b"
           ],
           "keyframes": [],
-          "active_thumbnail": "ep-2025-11b-thumb-a",
+          "active_thumbnail": "ep-2025-11b-thumb-b",
           "results": [
             {
               "asset_id": "ep-2025-11b-thumb-a",
-              "ctr": 0.0633,
-              "retention": 0.461,
-              "at": "2025-11-30T12:00:00Z"
+              "ctr": 0.0419,
+              "retention": 0.377,
+              "at": "2025-12-07T09:45:00Z"
             },
             {
               "asset_id": "ep-2025-11b-thumb-b",
-              "ctr": 0.0542,
-              "retention": 0.489,
-              "at": "2025-11-30T23:30:00Z"
+              "ctr": 0.0543,
+              "retention": 0.407,
+              "at": "2025-12-06T19:45:00Z"
             }
           ]
         }
@@ -1780,28 +1660,35 @@
       "description": "Twelve gifts under $60 for someone who edits video, tested for a month before the list.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2025-12-11T16:15:00Z",
+      "published_at": "2025-12-10T20:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h02",
-      "active_cut": "v3",
+      "track_id": "bgm-h08",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "04:19",
-              "text": "Lower-third over the price lower-thirds has a typo.",
-              "at": "2025-12-01T20:30:00Z",
-              "resolved_at": "2025-12-04T05:30:00Z"
+              "timecode": "00:08",
+              "text": "Disclosure: two of the twelve items came from the sponsor, and the card has to say which two.",
+              "at": "2025-12-04T17:29:00Z",
+              "resolved_at": "2025-12-06T00:03:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "07:19",
-              "text": "Room tone changes under the product table wide; add a crossfade.",
-              "at": "2025-12-03T06:45:00Z",
-              "resolved_at": "2025-12-04T17:00:00Z"
+              "timecode": "00:31",
+              "text": "Product table wide: number the items 1-12 on screen to match the description.",
+              "at": "2025-12-03T22:57:00Z",
+              "resolved_at": "2025-12-05T03:48:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "01:33",
+              "text": "Price lower-thirds: item 5 shows $64 in a guide titled 'under $60'. Drop it or retitle.",
+              "at": "2025-12-04T01:01:00Z",
+              "resolved_at": "2025-12-04T18:34:00Z"
             }
           ],
           "thumbnails": [],
@@ -1814,40 +1701,24 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "08:52",
-              "text": "Sponsor asked to re-cut the unboxing close-up without the competitor logo.",
-              "at": "2025-12-05T00:30:00Z",
-              "resolved_at": "2025-12-07T03:30:00Z"
+              "timecode": "02:40",
+              "text": "Say how long each item was used; the title promises a month of testing.",
+              "at": "2025-12-08T04:41:00Z",
+              "resolved_at": "2025-12-09T01:48:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "09:37",
-              "text": "Audio drops out for a second in the product table wide.",
-              "at": "2025-12-05T05:30:00Z",
-              "resolved_at": "2025-12-06T01:45:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "02:58",
-              "text": "Colour shifts between angles in the product table wide.",
-              "at": "2025-12-08T14:15:00Z",
-              "resolved_at": "2025-12-08T16:30:00Z"
+              "timecode": "03:22",
+              "text": "Unboxing close-up: the shipping label with my address is visible. Blur it.",
+              "at": "2025-12-08T18:28:00Z",
+              "resolved_at": "2025-12-10T04:24:00Z"
             },
             {
-              "id": "v3-n2",
-              "timecode": "04:23",
-              "text": "Check the claim in the stocking-stuffer round against the spec sheet.",
-              "at": "2025-12-09T13:45:00Z",
-              "resolved_at": "2025-12-10T10:45:00Z"
+              "id": "v2-n3",
+              "timecode": "06:02",
+              "text": "Stocking-stuffer round is rushed: four items in 20 seconds. Give each at least 8.",
+              "at": "2025-12-07T20:59:00Z",
+              "resolved_at": "2025-12-08T21:32:00Z"
             }
           ],
           "thumbnails": [],
@@ -1865,7 +1736,7 @@
       "description": "Four bi-colour LED panels measured for CRI, flicker and how they render skin.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2026-01-21T21:00:00Z",
+      "published_at": "2026-01-16T19:00:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h07",
@@ -1876,17 +1747,45 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "02:47",
-              "text": "Frame is crooked in the skin-tone test; straighten in post.",
-              "at": "2026-01-13T05:15:00Z",
-              "resolved_at": "2026-01-18T20:00:00Z"
+              "timecode": "00:22",
+              "text": "Panel C is the sponsor's; disclose it before the CRI results, not at the end.",
+              "at": "2026-01-12T02:51:00Z",
+              "resolved_at": "2026-01-15T19:39:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "03:20",
-              "text": "Colour shifts between angles in the battery runtime chart.",
-              "at": "2026-01-11T17:00:00Z",
-              "resolved_at": "2026-01-15T15:30:00Z"
+              "timecode": "01:22",
+              "text": "CRI meter readout: show R9 next to Ra; R9 is the number people ask about.",
+              "at": "2026-01-11T18:28:00Z",
+              "resolved_at": "2026-01-14T00:07:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "03:02",
+              "text": "Skin-tone test: the panels weren't all set to 5600 K. Note it on screen or reshoot.",
+              "at": "2026-01-12T21:53:00Z",
+              "resolved_at": "2026-01-15T00:00:00Z"
+            },
+            {
+              "id": "v1-n4",
+              "timecode": "04:41",
+              "text": "Flicker test at 1/1000: panel B's banding only shows at full size. Punch in.",
+              "at": "2026-01-12T00:33:00Z",
+              "resolved_at": "2026-01-15T17:32:00Z"
+            },
+            {
+              "id": "v1-n5",
+              "timecode": "06:12",
+              "text": "Battery runtime chart: the y-axis starts at 40 minutes, which exaggerates the gap. Start it at zero.",
+              "at": "2026-01-11T21:48:00Z",
+              "resolved_at": "2026-01-12T23:37:00Z"
+            },
+            {
+              "id": "v1-n6",
+              "timecode": "06:50",
+              "text": "The verdict lists the sponsor's panel first; order the panels by score.",
+              "at": "2026-01-11T01:23:00Z",
+              "resolved_at": "2026-01-12T03:08:00Z"
             }
           ],
           "thumbnails": [
@@ -1898,15 +1797,15 @@
           "results": [
             {
               "asset_id": "ep-2026-01a-thumb-a",
-              "ctr": 0.0389,
-              "retention": 0.43,
-              "at": "2026-01-27T13:15:00Z"
+              "ctr": 0.0414,
+              "retention": 0.646,
+              "at": "2026-01-23T08:15:00Z"
             },
             {
               "asset_id": "ep-2026-01a-thumb-b",
-              "ctr": 0.0303,
+              "ctr": 0.0376,
               "retention": 0.503,
-              "at": "2026-01-29T09:00:00Z"
+              "at": "2026-01-24T04:30:00Z"
             }
           ]
         }
@@ -1920,10 +1819,10 @@
       "description": "Gain staging a two-channel interface for a podcast, from the first cable to the first recording.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-01-28T16:45:00Z",
+      "published_at": "2026-01-26T22:30:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h03",
+      "track_id": "bgm-h07",
       "active_cut": "v2",
       "cuts": [
         {
@@ -1931,24 +1830,17 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "03:21",
-              "text": "The latency test is too dark; lift the shadows a touch.",
-              "at": "2026-01-20T02:15:00Z",
-              "resolved_at": "2026-01-21T01:45:00Z"
+              "timecode": "00:52",
+              "text": "Cable patch close-up shows a TRS jack going into input 1, but the VO says XLR. Use the XLR take.",
+              "at": "2026-01-20T19:27:00Z",
+              "resolved_at": "2026-01-22T04:01:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "09:33",
-              "text": "Re-record the VO line over the cable patch close-up.",
-              "at": "2026-01-19T21:00:00Z",
-              "resolved_at": "2026-01-20T11:00:00Z"
-            },
-            {
-              "id": "v1-n3",
-              "timecode": "11:41",
-              "text": "Blur the serial number visible in the latency test.",
-              "at": "2026-01-19T23:30:00Z",
-              "resolved_at": "2026-01-21T03:15:00Z"
+              "timecode": "01:32",
+              "text": "Gain staging screen recording: the meter is tiny. Zoom in on it during the level check.",
+              "at": "2026-01-19T22:51:00Z",
+              "resolved_at": "2026-01-22T05:24:00Z"
             }
           ],
           "thumbnails": [],
@@ -1961,31 +1853,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "01:35",
-              "text": "Audio drops out for a second in the latency test.",
-              "at": "2026-01-23T06:00:00Z",
-              "resolved_at": "2026-01-25T07:30:00Z"
+              "timecode": "02:30",
+              "text": "Give the target peak as a number (around -12 dBFS) instead of 'somewhere in the yellow'.",
+              "at": "2026-01-22T20:46:00Z",
+              "resolved_at": "2026-01-24T03:50:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "02:12",
-              "text": "Room tone changes under the latency test; add a crossfade.",
-              "at": "2026-01-23T04:15:00Z",
-              "resolved_at": "2026-01-25T08:30:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "04:32",
-              "text": "The latency test needs a caption for the spec numbers.",
-              "at": "2026-01-24T07:45:00Z",
-              "resolved_at": "2026-01-27T18:00:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "13:43",
-              "text": "Swap the stock b-roll near the cable patch close-up for our own footage.",
-              "at": "2026-01-25T00:00:00Z",
-              "resolved_at": "2026-01-26T02:15:00Z"
+              "timecode": "04:02",
+              "text": "Latency test: explain the loopback measurement and show the 5.8 ms result.",
+              "at": "2026-01-23T21:37:00Z",
+              "resolved_at": "2026-01-24T23:43:00Z"
             }
           ],
           "thumbnails": [],
@@ -2003,65 +1881,49 @@
       "description": "Macro product shots on a kitchen table with a turntable, a diffuser and a borrowed lens. Release slipped 7 days because the macro lens went back for repair.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-02-18T16:15:00Z",
+      "published_at": "2026-02-23T20:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h09",
-      "active_cut": "v2",
+      "track_id": "bgm-h03",
+      "active_cut": "v1",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:09",
-              "text": "Tighten the turntable shot; it drags after the first beat.",
-              "at": "2026-02-07T11:00:00Z",
-              "resolved_at": "2026-02-10T17:00:00Z"
+              "timecode": "00:15",
+              "text": "Mention that the borrowed macro lens went in for repair; it explains why the episode is late.",
+              "at": "2026-02-13T02:49:00Z",
+              "resolved_at": "2026-02-17T19:04:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "01:24",
-              "text": "Move the diffusion before/after earlier so the hook lands sooner.",
-              "at": "2026-02-06T23:45:00Z",
-              "resolved_at": "2026-02-08T07:30:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v2",
-          "notes": [
-            {
-              "id": "v2-n1",
-              "timecode": "06:04",
-              "text": "Re-record the VO line over the diffusion before/after.",
-              "at": "2026-02-13T07:30:00Z",
-              "resolved_at": "2026-02-16T10:30:00Z"
+              "timecode": "01:12",
+              "text": "Macro focus pull overshoots and comes back; trim the hunt.",
+              "at": "2026-02-11T19:49:00Z",
+              "resolved_at": "2026-02-13T05:05:00Z"
             },
             {
-              "id": "v2-n2",
-              "timecode": "07:12",
-              "text": "Colour shifts between angles in the macro focus pull.",
-              "at": "2026-02-12T12:45:00Z",
-              "resolved_at": "2026-02-14T00:30:00Z"
+              "id": "v1-n3",
+              "timecode": "02:42",
+              "text": "Turntable shot stutters every quarter turn; use the take on the slower motor setting.",
+              "at": "2026-02-13T19:01:00Z",
+              "resolved_at": "2026-02-16T00:54:00Z"
             },
             {
-              "id": "v2-n3",
-              "timecode": "12:54",
-              "text": "Jump cut in the macro focus pull is jarring; add a cutaway.",
-              "at": "2026-02-13T13:30:00Z",
-              "resolved_at": "2026-02-13T22:45:00Z"
+              "id": "v1-n4",
+              "timecode": "03:10",
+              "text": "The watch on the turntable reflects me holding the phone. Reshoot, or call it out as what not to do.",
+              "at": "2026-02-15T20:51:00Z",
+              "resolved_at": "2026-02-20T02:06:00Z"
             },
             {
-              "id": "v2-n4",
-              "timecode": "13:29",
-              "text": "Lower-third over the diffusion before/after has a typo.",
-              "at": "2026-02-13T05:00:00Z",
-              "resolved_at": "2026-02-15T23:00:00Z"
+              "id": "v1-n5",
+              "timecode": "04:02",
+              "text": "Diffusion before/after: match exposure between the halves so only the diffusion differs.",
+              "at": "2026-02-09T04:29:00Z",
+              "resolved_at": "2026-02-22T17:01:00Z"
             }
           ],
           "thumbnails": [],
@@ -2079,58 +1941,42 @@
       "description": "A six-hour window timelapse, intervalometer settings, and stopping the lens from fogging.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-02-23T16:45:00Z",
+      "published_at": "2026-03-03T21:45:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h01",
-      "active_cut": "v2",
+      "track_id": "bgm-h09",
+      "active_cut": "v1",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "01:21",
-              "text": "Swap the stock b-roll near the window timelapse for our own footage.",
-              "at": "2026-02-18T15:00:00Z",
-              "resolved_at": "2026-02-18T22:00:00Z"
+              "timecode": "00:21",
+              "text": "Window timelapse opener jumps in exposure every few seconds. Deflicker it.",
+              "at": "2026-02-24T05:46:00Z",
+              "resolved_at": "2026-03-01T18:01:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "11:54",
-              "text": "Frame is crooked in the window timelapse; straighten in post.",
-              "at": "2026-02-17T21:00:00Z",
-              "resolved_at": "2026-02-19T06:30:00Z"
+              "timecode": "02:02",
+              "text": "Intervalometer menu: list the settings on screen (one frame every 5 s, 4,320 frames).",
+              "at": "2026-02-22T01:33:00Z",
+              "resolved_at": "2026-02-26T05:55:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "14:13",
-              "text": "Blur the serial number visible in the window timelapse.",
-              "at": "2026-02-17T20:30:00Z",
-              "resolved_at": "2026-02-19T18:15:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v2",
-          "notes": [
-            {
-              "id": "v2-n1",
-              "timecode": "09:48",
-              "text": "The intervalometer menu: focus hunts, use the B-cam take.",
-              "at": "2026-02-21T04:15:00Z",
-              "resolved_at": "2026-02-22T18:15:00Z"
+              "timecode": "03:31",
+              "text": "Lens fog shot: show the hand-warmer fix in the same frame as the fog clearing.",
+              "at": "2026-02-22T23:24:00Z",
+              "resolved_at": "2026-02-26T23:05:00Z"
             },
             {
-              "id": "v2-n2",
-              "timecode": "13:09",
-              "text": "Tighten the lens fog shot; it drags after the first beat.",
-              "at": "2026-02-21T16:45:00Z",
-              "resolved_at": "2026-02-22T20:45:00Z"
+              "id": "v1-n4",
+              "timecode": "04:20",
+              "text": "Add a clock overlay to the final timelapse so it reads as six hours.",
+              "at": "2026-02-25T21:38:00Z",
+              "resolved_at": "2026-02-26T18:22:00Z"
             }
           ],
           "thumbnails": [],
@@ -2148,10 +1994,10 @@
       "description": "A $90 tablet teleprompter for a month: eye-line, reading speed and whether viewers noticed.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-03-18T17:00:00Z",
+      "published_at": "2026-03-16T16:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h09",
+      "track_id": "bgm-h07",
       "active_cut": "v2",
       "cuts": [
         {
@@ -2159,17 +2005,17 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "02:03",
-              "text": "Blur the serial number visible in the reading-speed test.",
-              "at": "2026-03-09T23:00:00Z",
-              "resolved_at": "2026-03-10T15:15:00Z"
+              "timecode": "00:42",
+              "text": "Eye-line comparison: label the 'prompter' and 'no prompter' sides.",
+              "at": "2026-03-09T01:39:00Z",
+              "resolved_at": "2026-03-11T18:11:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "09:19",
-              "text": "Swap the stock b-roll near the app screen recording for our own footage.",
-              "at": "2026-03-09T22:45:00Z",
-              "resolved_at": "2026-03-10T12:30:00Z"
+              "timecode": "02:31",
+              "text": "App screen recording shows the full script for next week's episode. Load a dummy script.",
+              "at": "2026-03-08T19:05:00Z",
+              "resolved_at": "2026-03-09T16:41:00Z"
             }
           ],
           "thumbnails": [],
@@ -2182,24 +2028,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "04:10",
-              "text": "Re-record the VO line over the app screen recording.",
-              "at": "2026-03-13T23:30:00Z",
-              "resolved_at": "2026-03-17T06:00:00Z"
+              "timecode": "04:12",
+              "text": "Reading-speed test: give the words-per-minute figure for each speed setting.",
+              "at": "2026-03-13T20:08:00Z",
+              "resolved_at": "2026-03-13T22:41:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "05:59",
-              "text": "Move the reading-speed test earlier so the hook lands sooner.",
-              "at": "2026-03-15T07:30:00Z",
-              "resolved_at": "2026-03-15T11:00:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "07:36",
-              "text": "Jump cut in the eye-line comparison is jarring; add a cutaway.",
-              "at": "2026-03-13T18:30:00Z",
-              "resolved_at": "2026-03-16T09:30:00Z"
+              "timecode": "05:00",
+              "text": "'80% didn't notice' needs the sample size: 80% of how many viewers?",
+              "at": "2026-03-14T02:33:00Z",
+              "resolved_at": "2026-03-14T20:55:00Z"
             }
           ],
           "thumbnails": [],
@@ -2217,28 +2056,35 @@
       "description": "Is a $30 slider usable for product reveals? Wobble, noise and a fix with two clamps.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2026-03-25T19:45:00Z",
+      "published_at": "2026-04-03T19:30:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h08",
-      "active_cut": "v3",
+      "track_id": "bgm-h09",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "11:07",
-              "text": "Tighten the product reveal move; it drags after the first beat.",
-              "at": "2026-03-16T17:00:00Z",
-              "resolved_at": "2026-03-16T21:45:00Z"
+              "timecode": "00:18",
+              "text": "Disclosure: the sponsor sent the clamps, not the slider. Say exactly that on the card.",
+              "at": "2026-03-23T19:02:00Z",
+              "resolved_at": "2026-03-24T22:24:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "11:15",
-              "text": "The slider wobble close-up needs a caption for the spec numbers.",
-              "at": "2026-03-15T16:00:00Z",
-              "resolved_at": "2026-03-17T08:15:00Z"
+              "timecode": "01:12",
+              "text": "Slider wobble close-up: add a grid overlay so the wobble can be measured.",
+              "at": "2026-03-25T01:15:00Z",
+              "resolved_at": "2026-03-28T20:20:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "01:50",
+              "text": "The squeak is the point of the noise test; don't put music under it.",
+              "at": "2026-03-24T21:20:00Z",
+              "resolved_at": "2026-03-28T04:42:00Z"
             }
           ],
           "thumbnails": [],
@@ -2251,40 +2097,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "09:44",
-              "text": "Blur the serial number visible in the slider wobble close-up.",
-              "at": "2026-03-19T05:30:00Z",
-              "resolved_at": "2026-03-21T10:00:00Z"
+              "timecode": "03:02",
+              "text": "Product reveal move: use the same product and framing before and after the clamp fix.",
+              "at": "2026-03-30T16:31:00Z",
+              "resolved_at": "2026-04-02T20:48:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "11:34",
-              "text": "Jump cut in the slider wobble close-up is jarring; add a cutaway.",
-              "at": "2026-03-18T18:15:00Z",
-              "resolved_at": "2026-03-21T09:30:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "11:19",
-              "text": "Swap the stock b-roll near the parallax shot for our own footage.",
-              "at": "2026-03-23T11:00:00Z",
-              "resolved_at": "2026-03-24T10:00:00Z"
-            },
-            {
-              "id": "v3-n2",
-              "timecode": "15:21",
-              "text": "Frame is crooked in the slider wobble close-up; straighten in post.",
-              "at": "2026-03-22T01:00:00Z",
-              "resolved_at": "2026-03-24T00:15:00Z"
+              "timecode": "04:22",
+              "text": "Parallax shot: the VO calls the foreground plant sharp, but it is soft for the whole move. Fix the line.",
+              "at": "2026-03-29T20:37:00Z",
+              "resolved_at": "2026-04-02T01:48:00Z"
             }
           ],
           "thumbnails": [
@@ -2292,19 +2115,19 @@
             "ep-2026-03b-thumb-b"
           ],
           "keyframes": [],
-          "active_thumbnail": "ep-2026-03b-thumb-b",
+          "active_thumbnail": "ep-2026-03b-thumb-a",
           "results": [
             {
               "asset_id": "ep-2026-03b-thumb-a",
-              "ctr": 0.0455,
-              "retention": 0.517,
-              "at": "2026-03-29T08:00:00Z"
+              "ctr": 0.0473,
+              "retention": 0.555,
+              "at": "2026-04-11T17:00:00Z"
             },
             {
               "asset_id": "ep-2026-03b-thumb-b",
-              "ctr": 0.0592,
-              "retention": 0.592,
-              "at": "2026-03-29T23:15:00Z"
+              "ctr": 0.0463,
+              "retention": 0.621,
+              "at": "2026-04-10T18:30:00Z"
             }
           ]
         }
@@ -2318,10 +2141,10 @@
       "description": "Exporting twenty vertical shorts from one timeline with presets and burned-in captions.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-04-08T19:30:00Z",
+      "published_at": "2026-04-13T20:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h09",
+      "track_id": "bgm-h08",
       "active_cut": "v2",
       "cuts": [
         {
@@ -2329,24 +2152,17 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "03:59",
-              "text": "Re-record the VO line over the export queue screen recording.",
-              "at": "2026-04-04T06:15:00Z",
-              "resolved_at": "2026-04-04T17:30:00Z"
+              "timecode": "01:42",
+              "text": "Export queue screen recording shows 19 items while the VO says twenty. Add the missing one or fix the VO.",
+              "at": "2026-04-05T00:13:00Z",
+              "resolved_at": "2026-04-05T21:50:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "08:10",
-              "text": "Jump cut in the 9:16 crop preview is jarring; add a cutaway.",
-              "at": "2026-04-02T22:00:00Z",
-              "resolved_at": "2026-04-03T16:00:00Z"
-            },
-            {
-              "id": "v1-n3",
-              "timecode": "08:29",
-              "text": "Swap the stock b-roll near the caption burn-in for our own footage.",
-              "at": "2026-04-03T16:30:00Z",
-              "resolved_at": "2026-04-04T23:30:00Z"
+              "timecode": "02:52",
+              "text": "9:16 crop preview: the title-safe guide is invisible on a phone. Thicken the overlay.",
+              "at": "2026-04-05T03:08:00Z",
+              "resolved_at": "2026-04-08T02:30:00Z"
             }
           ],
           "thumbnails": [],
@@ -2359,31 +2175,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "02:18",
-              "text": "The export queue screen recording: focus hunts, use the B-cam take.",
-              "at": "2026-04-06T21:30:00Z",
-              "resolved_at": "2026-04-07T18:15:00Z"
+              "timecode": "04:02",
+              "text": "Caption burn-in: on two of the shorts the captions sit under the platform buttons. Move them up 10%.",
+              "at": "2026-04-09T00:40:00Z",
+              "resolved_at": "2026-04-10T16:19:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "02:20",
-              "text": "Move the 9:16 crop preview earlier so the hook lands sooner.",
-              "at": "2026-04-06T19:30:00Z",
-              "resolved_at": "2026-04-07T19:30:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "02:50",
-              "text": "Music is louder than dialogue during the export queue screen recording.",
-              "at": "2026-04-07T00:00:00Z",
-              "resolved_at": "2026-04-07T08:15:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "05:39",
-              "text": "Frame is crooked in the 9:16 crop preview; straighten in post.",
-              "at": "2026-04-06T11:45:00Z",
-              "resolved_at": "2026-04-07T17:15:00Z"
+              "timecode": "04:40",
+              "text": "Show the total export time for the whole batch.",
+              "at": "2026-04-11T00:44:00Z",
+              "resolved_at": "2026-04-12T20:06:00Z"
             }
           ],
           "thumbnails": [],
@@ -2405,54 +2207,45 @@
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h03",
-      "active_cut": "v2",
+      "active_cut": "v1",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "02:35",
-              "text": "Music is louder than dialogue during the before/after audio.",
-              "at": "2026-04-23T00:00:00Z",
-              "resolved_at": "2026-04-25T12:30:00Z"
+              "timecode": "00:05",
+              "text": "This goes to the sponsor unlisted; add a 'Draft for sponsor review' slate.",
+              "at": "2026-04-27T04:08:00Z",
+              "resolved_at": "2026-04-28T04:33:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "05:30",
-              "text": "Move the clap test earlier so the hook lands sooner.",
-              "at": "2026-04-22T01:15:00Z",
-              "resolved_at": "2026-04-22T09:45:00Z"
+              "timecode": "00:31",
+              "text": "Clap test: show the bare-room decay as a waveform, not just the sound.",
+              "at": "2026-04-27T23:25:00Z",
+              "resolved_at": "2026-05-04T23:42:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "05:44",
-              "text": "Jump cut in the clap test is jarring; add a cutaway.",
-              "at": "2026-04-20T22:45:00Z",
-              "resolved_at": "2026-04-23T18:30:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v2",
-          "notes": [
-            {
-              "id": "v2-n1",
-              "timecode": "05:24",
-              "text": "Swap the stock b-roll near the clap test for our own footage.",
-              "at": "2026-04-27T22:15:00Z",
-              "resolved_at": "2026-04-28T12:45:00Z"
+              "timecode": "02:02",
+              "text": "Blanket fort: say how many blankets and what they cost; the sponsor's panels are compared on price.",
+              "at": "2026-04-29T21:39:00Z",
+              "resolved_at": "2026-05-02T17:30:00Z"
             },
             {
-              "id": "v2-n2",
-              "timecode": "05:40",
-              "text": "Audio drops out for a second in the before/after audio.",
-              "at": "2026-04-28T18:45:00Z",
-              "resolved_at": "2026-04-30T05:45:00Z"
+              "id": "v1-n4",
+              "timecode": "03:42",
+              "text": "Before/after audio: use the same sentence in both clips; right now they are two different lines.",
+              "at": "2026-04-26T01:05:00Z",
+              "resolved_at": "2026-05-01T22:29:00Z"
+            },
+            {
+              "id": "v1-n5",
+              "timecode": "04:30",
+              "text": "Repeat the disclosure card before the panel recommendation.",
+              "at": "2026-04-24T21:56:00Z",
+              "resolved_at": "2026-04-29T19:39:00Z"
             }
           ],
           "thumbnails": [],
@@ -2470,35 +2263,35 @@
       "description": "Power stations, V-mounts and USB-C banks: what actually kept a ten-hour shoot running.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2026-05-19T21:15:00Z",
+      "published_at": "2026-05-13T18:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h07",
-      "active_cut": "v3",
+      "track_id": "bgm-h03",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "03:04",
-              "text": "Music is louder than dialogue during the runtime chart.",
-              "at": "2026-05-12T10:15:00Z",
-              "resolved_at": "2026-05-13T11:15:00Z"
+              "timecode": "00:20",
+              "text": "The power station is the sponsored item; the disclosure goes before its first readout.",
+              "at": "2026-05-05T19:53:00Z",
+              "resolved_at": "2026-05-06T23:37:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "13:06",
-              "text": "Room tone changes under the V-mount close-up; add a crossfade.",
-              "at": "2026-05-12T10:00:00Z",
-              "resolved_at": "2026-05-13T04:15:00Z"
+              "timecode": "01:22",
+              "text": "Power station readout shows watts in, not watts out. Use the output screen.",
+              "at": "2026-05-06T18:55:00Z",
+              "resolved_at": "2026-05-07T18:02:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "14:36",
-              "text": "The V-mount close-up: focus hunts, use the B-cam take.",
-              "at": "2026-05-12T09:15:00Z",
-              "resolved_at": "2026-05-13T12:45:00Z"
+              "timecode": "02:42",
+              "text": "V-mount close-up: show the 98 Wh printed on the battery for the airline point.",
+              "at": "2026-05-06T19:32:00Z",
+              "resolved_at": "2026-05-09T02:01:00Z"
             }
           ],
           "thumbnails": [],
@@ -2511,61 +2304,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "06:29",
-              "text": "Lower-third over the power station readout has a typo.",
-              "at": "2026-05-15T15:00:00Z",
-              "resolved_at": "2026-05-16T03:45:00Z"
+              "timecode": "03:30",
+              "text": "The ten-hour shoot montage has a client's logo on the backdrop. Blur it.",
+              "at": "2026-05-10T22:09:00Z",
+              "resolved_at": "2026-05-11T21:32:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "07:15",
-              "text": "Blur the serial number visible in the power station readout.",
-              "at": "2026-05-14T23:45:00Z",
-              "resolved_at": "2026-05-16T00:45:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "13:43",
-              "text": "Re-record the VO line over the power station readout.",
-              "at": "2026-05-14T18:45:00Z",
-              "resolved_at": "2026-05-16T03:45:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "00:39",
-              "text": "Jump cut in the V-mount close-up is jarring; add a cutaway.",
-              "at": "2026-05-18T03:15:00Z",
-              "resolved_at": "2026-05-18T23:30:00Z"
-            },
-            {
-              "id": "v3-n2",
-              "timecode": "05:40",
-              "text": "Move the V-mount close-up earlier so the hook lands sooner.",
-              "at": "2026-05-17T20:15:00Z",
-              "resolved_at": "2026-05-18T02:00:00Z"
-            },
-            {
-              "id": "v3-n3",
-              "timecode": "07:26",
-              "text": "Colour shifts between angles in the power station readout.",
-              "at": "2026-05-17T17:00:00Z",
-              "resolved_at": "2026-05-19T01:30:00Z"
-            },
-            {
-              "id": "v3-n4",
-              "timecode": "14:37",
-              "text": "Add the paid-promotion disclosure before the runtime chart.",
-              "at": "2026-05-17T04:00:00Z",
-              "resolved_at": "2026-05-18T06:30:00Z"
+              "timecode": "04:31",
+              "text": "Runtime chart labels the USB-C bank in mAh and the others in Wh. Convert it to Wh.",
+              "at": "2026-05-11T03:54:00Z",
+              "resolved_at": "2026-05-11T22:45:00Z"
             }
           ],
           "thumbnails": [
@@ -2573,19 +2322,19 @@
             "ep-2026-05a-thumb-b"
           ],
           "keyframes": [],
-          "active_thumbnail": "ep-2026-05a-thumb-b",
+          "active_thumbnail": "ep-2026-05a-thumb-a",
           "results": [
             {
               "asset_id": "ep-2026-05a-thumb-a",
-              "ctr": 0.0282,
-              "retention": 0.4,
-              "at": "2026-05-26T05:00:00Z"
+              "ctr": 0.0336,
+              "retention": 0.449,
+              "at": "2026-05-18T23:45:00Z"
             },
             {
               "asset_id": "ep-2026-05a-thumb-b",
-              "ctr": 0.0371,
-              "retention": 0.568,
-              "at": "2026-05-25T18:45:00Z"
+              "ctr": 0.0331,
+              "retention": 0.584,
+              "at": "2026-05-21T03:00:00Z"
             }
           ]
         }
@@ -2599,10 +2348,10 @@
       "description": "The two-hour routine that resets every bag, lens and cable after a busy month.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-06-03T15:00:00Z",
+      "published_at": "2026-05-26T17:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h01",
+      "track_id": "bgm-h05",
       "active_cut": "v2",
       "cuts": [
         {
@@ -2610,24 +2359,17 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:21",
-              "text": "Audio drops out for a second in the bag shake-out.",
-              "at": "2026-05-25T12:45:00Z",
-              "resolved_at": "2026-05-26T02:00:00Z"
+              "timecode": "00:52",
+              "text": "Lens cloth close-up: say the cleaning fluid goes on the cloth, not on the lens.",
+              "at": "2026-05-22T00:31:00Z",
+              "resolved_at": "2026-05-23T04:22:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "00:50",
-              "text": "Room tone changes under the cable coil shot; add a crossfade.",
-              "at": "2026-05-26T05:00:00Z",
-              "resolved_at": "2026-05-29T02:15:00Z"
-            },
-            {
-              "id": "v1-n3",
-              "timecode": "05:15",
-              "text": "The lens cloth close-up is too dark; lift the shadows a touch.",
-              "at": "2026-05-26T11:15:00Z",
-              "resolved_at": "2026-05-28T19:45:00Z"
+              "timecode": "02:12",
+              "text": "Bag shake-out is shot from too far to see the debris; use the overhead angle.",
+              "at": "2026-05-21T04:22:00Z",
+              "resolved_at": "2026-05-22T01:15:00Z"
             }
           ],
           "thumbnails": [],
@@ -2640,24 +2382,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "00:57",
-              "text": "Blur the serial number visible in the cable coil shot.",
-              "at": "2026-05-29T21:00:00Z",
-              "resolved_at": "2026-05-31T07:00:00Z"
+              "timecode": "03:32",
+              "text": "Cable coil shot: show the over-under technique slowly once; at full speed nobody can learn it.",
+              "at": "2026-05-24T22:45:00Z",
+              "resolved_at": "2026-05-25T04:34:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "04:16",
-              "text": "Re-record the VO line over the cable coil shot.",
-              "at": "2026-05-30T23:00:00Z",
-              "resolved_at": "2026-05-31T09:45:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "07:53",
-              "text": "Jump cut in the bag shake-out is jarring; add a cutaway.",
-              "at": "2026-05-29T15:00:00Z",
-              "resolved_at": "2026-06-01T18:45:00Z"
+              "timecode": "04:10",
+              "text": "Show the reset checklist on screen for three seconds and link the printable version.",
+              "at": "2026-05-24T18:38:00Z",
+              "resolved_at": "2026-05-25T19:09:00Z"
             }
           ],
           "thumbnails": [],
@@ -2675,95 +2410,56 @@
       "description": "Lighting a sit-down interview with a guest gaffer: key, fill, eye-light and practicals.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-06-15T15:45:00Z",
+      "published_at": "2026-06-15T20:00:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h09",
-      "active_cut": "v3",
+      "active_cut": "v1",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "07:47",
-              "text": "The key light placement needs a caption for the spec numbers.",
-              "at": "2026-06-08T00:45:00Z",
-              "resolved_at": "2026-06-09T05:15:00Z"
+              "timecode": "00:30",
+              "text": "Spell the guest gaffer's surname in her lower-third as it is on the release form.",
+              "at": "2026-06-07T18:07:00Z",
+              "resolved_at": "2026-06-12T17:58:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "09:04",
-              "text": "The guest's eye-light is too dark; lift the shadows a touch.",
-              "at": "2026-06-07T17:45:00Z",
-              "resolved_at": "2026-06-07T21:45:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v2",
-          "notes": [
-            {
-              "id": "v2-n1",
-              "timecode": "03:56",
-              "text": "Frame is crooked in the key light placement; straighten in post.",
-              "at": "2026-06-10T15:15:00Z",
-              "resolved_at": "2026-06-12T04:30:00Z"
+              "timecode": "01:12",
+              "text": "Key light placement: add a top-down diagram; the wide doesn't show the distances.",
+              "at": "2026-06-10T22:03:00Z",
+              "resolved_at": "2026-06-13T23:54:00Z"
             },
             {
-              "id": "v2-n2",
-              "timecode": "04:11",
-              "text": "Check the claim in the guest's eye-light against the spec sheet.",
-              "at": "2026-06-10T20:15:00Z",
-              "resolved_at": "2026-06-11T15:00:00Z"
+              "id": "v1-n3",
+              "timecode": "02:42",
+              "text": "Guest's eye-light: the catchlight shows in only one eye in the close-up. Use take 3.",
+              "at": "2026-06-10T19:26:00Z",
+              "resolved_at": "2026-06-12T04:27:00Z"
             },
             {
-              "id": "v2-n3",
-              "timecode": "05:35",
-              "text": "Jump cut in the background practicals is jarring; add a cutaway.",
-              "at": "2026-06-10T12:45:00Z",
-              "resolved_at": "2026-06-11T04:30:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "04:38",
-              "text": "Tighten the background practicals; it drags after the first beat.",
-              "at": "2026-06-13T11:15:00Z",
-              "resolved_at": "2026-06-14T07:15:00Z"
+              "id": "v1-n4",
+              "timecode": "03:52",
+              "text": "Background practicals: the table lamp is clipping. Pull the highlight down in the grade.",
+              "at": "2026-06-10T17:24:00Z",
+              "resolved_at": "2026-06-14T18:57:00Z"
             },
             {
-              "id": "v3-n2",
-              "timecode": "04:46",
-              "text": "Audio drops out for a second in the two-camera wide.",
-              "at": "2026-06-13T17:00:00Z",
-              "resolved_at": "2026-06-14T16:00:00Z"
+              "id": "v1-n5",
+              "timecode": "05:22",
+              "text": "Two-camera wide: the B-cam light stand is in frame on the right. Crop it out.",
+              "at": "2026-06-07T22:45:00Z",
+              "resolved_at": "2026-06-10T01:21:00Z"
             },
             {
-              "id": "v3-n3",
-              "timecode": "05:18",
-              "text": "Room tone changes under the key light placement; add a crossfade.",
-              "at": "2026-06-13T16:15:00Z",
-              "resolved_at": "2026-06-15T00:00:00Z"
-            },
-            {
-              "id": "v3-n4",
-              "timecode": "09:15",
-              "text": "Swap the stock b-roll near the two-camera wide for our own footage.",
-              "at": "2026-06-12T16:30:00Z",
-              "resolved_at": "2026-06-13T02:00:00Z"
+              "id": "v1-n6",
+              "timecode": "05:50",
+              "text": "In the two-camera wide the subject's mic cable crosses his shirt. Cut to the close-up for that line.",
+              "at": "2026-06-07T17:22:00Z",
+              "resolved_at": "2026-06-08T17:11:00Z"
             }
           ],
           "thumbnails": [],
@@ -2777,7 +2473,7 @@
           "id": "guest-2026-06a",
           "history": [
             {
-              "at": "2026-06-05T09:30:00Z",
+              "at": "2026-06-05T19:45:00Z",
               "status": "signed",
               "reason": "Signed at guest intake."
             }
@@ -2792,10 +2488,10 @@
       "description": "The day a project drive started clicking, what was recovered, and the backup plan since. Release slipped 4 days because the recovery lab report came late.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-07-08T16:00:00Z",
+      "published_at": "2026-07-06T20:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h10",
+      "track_id": "bgm-h08",
       "active_cut": "v2",
       "cuts": [
         {
@@ -2803,24 +2499,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:21",
-              "text": "Room tone changes under the backup diagram; add a crossfade.",
-              "at": "2026-06-28T16:30:00Z",
-              "resolved_at": "2026-07-01T01:00:00Z"
+              "timecode": "00:11",
+              "text": "Clicking-drive audio: add a waveform so viewers watching on mute see the clicks.",
+              "at": "2026-06-26T22:04:00Z",
+              "resolved_at": "2026-06-30T04:01:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "00:49",
-              "text": "The clicking-drive audio: focus hunts, use the B-cam take.",
-              "at": "2026-06-26T18:00:00Z",
-              "resolved_at": "2026-06-28T06:45:00Z"
+              "timecode": "01:30",
+              "text": "Say what the recovery lab charged; it is the first question people will ask.",
+              "at": "2026-06-27T19:38:00Z",
+              "resolved_at": "2026-06-29T20:29:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "05:42",
-              "text": "Music is louder than dialogue during the clicking-drive audio.",
-              "at": "2026-06-28T21:45:00Z",
-              "resolved_at": "2026-06-30T13:30:00Z"
+              "timecode": "02:32",
+              "text": "Recovery screen recording lists client project names. Blur the file list.",
+              "at": "2026-06-27T18:58:00Z",
+              "resolved_at": "2026-06-28T20:20:00Z"
             }
           ],
           "thumbnails": [],
@@ -2833,31 +2529,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "01:20",
-              "text": "Lower-third over the clicking-drive audio has a typo.",
-              "at": "2026-07-02T14:00:00Z",
-              "resolved_at": "2026-07-03T21:00:00Z"
+              "timecode": "03:40",
+              "text": "The VO says 1,214 files were recovered; the lab report says 1,241. Check which is right.",
+              "at": "2026-07-01T22:35:00Z",
+              "resolved_at": "2026-07-03T03:59:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "02:23",
-              "text": "Tighten the clicking-drive audio; it drags after the first beat.",
-              "at": "2026-07-02T22:30:00Z",
-              "resolved_at": "2026-07-06T17:45:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "03:46",
-              "text": "Audio drops out for a second in the backup diagram.",
-              "at": "2026-07-04T18:45:00Z",
-              "resolved_at": "2026-07-06T14:00:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "04:00",
-              "text": "Frame is crooked in the backup diagram; straighten in post.",
-              "at": "2026-07-04T04:00:00Z",
-              "resolved_at": "2026-07-05T01:15:00Z"
+              "timecode": "04:22",
+              "text": "Backup diagram shows two copies but the new plan in the VO has three. Add the offsite drive.",
+              "at": "2026-07-02T19:32:00Z",
+              "resolved_at": "2026-07-03T21:14:00Z"
             }
           ],
           "thumbnails": [],
@@ -2875,72 +2557,49 @@
       "description": "Three large desk mats tested for mouse glide, spills and how they look on camera.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2026-07-11T16:00:00Z",
+      "published_at": "2026-07-13T22:30:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h08",
-      "active_cut": "v2",
+      "track_id": "bgm-h03",
+      "active_cut": "v1",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "02:03",
-              "text": "Add the paid-promotion disclosure before the mouse glide test.",
-              "at": "2026-07-03T08:15:00Z",
-              "resolved_at": "2026-07-03T23:45:00Z"
+              "timecode": "00:15",
+              "text": "Mat B is the sponsor's; name it on the disclosure card.",
+              "at": "2026-07-07T17:11:00Z",
+              "resolved_at": "2026-07-11T20:31:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "04:08",
-              "text": "Blur the serial number visible in the mouse glide test.",
-              "at": "2026-07-03T04:00:00Z",
-              "resolved_at": "2026-07-05T07:15:00Z"
+              "timecode": "01:32",
+              "text": "Mouse glide test: use the same mouse and the same DPI on all three mats.",
+              "at": "2026-07-05T17:08:00Z",
+              "resolved_at": "2026-07-09T01:50:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "07:31",
-              "text": "The overhead desk shot needs a caption for the spec numbers.",
-              "at": "2026-07-01T19:45:00Z",
-              "resolved_at": "2026-07-02T00:45:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v2",
-          "notes": [
-            {
-              "id": "v2-n1",
-              "timecode": "05:46",
-              "text": "Sponsor asked to re-cut the mouse glide test without the competitor logo.",
-              "at": "2026-07-07T03:30:00Z",
-              "resolved_at": "2026-07-09T10:30:00Z"
+              "timecode": "03:02",
+              "text": "Spill test: show each mat again ten minutes later; whether it stains is the point.",
+              "at": "2026-07-05T16:20:00Z",
+              "resolved_at": "2026-07-13T00:35:00Z"
             },
             {
-              "id": "v2-n2",
-              "timecode": "08:40",
-              "text": "Colour shifts between angles in the spill test.",
-              "at": "2026-07-09T00:45:00Z",
-              "resolved_at": "2026-07-10T23:15:00Z"
+              "id": "v1-n4",
+              "timecode": "04:22",
+              "text": "Overhead desk shot: the three mats look the same colour on camera. Add the colour names.",
+              "at": "2026-07-09T00:21:00Z",
+              "resolved_at": "2026-07-10T00:57:00Z"
             },
             {
-              "id": "v2-n3",
-              "timecode": "13:14",
-              "text": "Room tone changes under the mouse glide test; add a crossfade.",
-              "at": "2026-07-06T20:15:00Z",
-              "resolved_at": "2026-07-08T12:45:00Z"
-            },
-            {
-              "id": "v2-n4",
-              "timecode": "13:23",
-              "text": "Move the overhead desk shot earlier so the hook lands sooner.",
-              "at": "2026-07-08T20:00:00Z",
-              "resolved_at": "2026-07-11T00:45:00Z"
+              "id": "v1-n5",
+              "timecode": "04:50",
+              "text": "Say each mat's price in the verdict.",
+              "at": "2026-07-09T03:30:00Z",
+              "resolved_at": "2026-07-12T19:39:00Z"
             }
           ],
           "thumbnails": [],
@@ -2958,35 +2617,35 @@
       "description": "Five clip-on wireless mics tested for range, clothing rustle and dropouts in a busy café.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2026-08-03T21:00:00Z",
+      "published_at": "2026-08-04T21:30:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h09",
-      "active_cut": "v3",
+      "track_id": "bgm-h08",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:20",
-              "text": "Move the receiver menu close-up earlier so the hook lands sooner.",
-              "at": "2026-07-25T20:00:00Z",
-              "resolved_at": "2026-07-27T17:15:00Z"
+              "timecode": "00:25",
+              "text": "Mic 2 is the sponsor's; put the paid-partnership card before the range walk.",
+              "at": "2026-07-24T19:24:00Z",
+              "resolved_at": "2026-07-26T00:05:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "03:44",
-              "text": "Jump cut in the range walk is jarring; add a cutaway.",
-              "at": "2026-07-25T22:00:00Z",
-              "resolved_at": "2026-07-26T18:15:00Z"
+              "timecode": "01:22",
+              "text": "Range walk: add a distance counter on screen (10 m, 20 m, 30 m).",
+              "at": "2026-07-24T19:50:00Z",
+              "resolved_at": "2026-07-27T02:38:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "08:29",
-              "text": "The clothing-rustle test: focus hunts, use the B-cam take.",
-              "at": "2026-07-25T00:30:00Z",
-              "resolved_at": "2026-07-26T14:30:00Z"
+              "timecode": "02:12",
+              "text": "Receiver menu close-up: show the gain setting used for each of the five mics.",
+              "at": "2026-07-26T20:32:00Z",
+              "resolved_at": "2026-07-29T20:47:00Z"
             }
           ],
           "thumbnails": [],
@@ -2999,54 +2658,24 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "04:38",
-              "text": "Blur the serial number visible in the range walk.",
-              "at": "2026-07-28T15:45:00Z",
-              "resolved_at": "2026-07-30T09:15:00Z"
+              "timecode": "03:02",
+              "text": "Clothing-rustle test: mic 4 was clipped to a jacket while the others were on the shirt. Redo mic 4.",
+              "at": "2026-07-30T17:16:00Z",
+              "resolved_at": "2026-08-01T18:43:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "04:58",
-              "text": "Music is louder than dialogue during the clothing-rustle test.",
-              "at": "2026-07-28T22:30:00Z",
-              "resolved_at": "2026-07-29T17:45:00Z"
+              "timecode": "04:42",
+              "text": "Café dropout clip: blur the faces of the customers at the counter.",
+              "at": "2026-07-31T00:28:00Z",
+              "resolved_at": "2026-08-03T01:50:00Z"
             },
             {
               "id": "v2-n3",
-              "timecode": "06:33",
-              "text": "Re-record the VO line over the range walk.",
-              "at": "2026-07-29T00:30:00Z",
-              "resolved_at": "2026-07-30T03:00:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "02:58",
-              "text": "Frame is crooked in the café dropout clip; straighten in post.",
-              "at": "2026-08-01T14:45:00Z",
-              "resolved_at": "2026-08-02T04:30:00Z"
-            },
-            {
-              "id": "v3-n2",
-              "timecode": "09:19",
-              "text": "Sponsor asked to re-cut the clothing-rustle test without the competitor logo.",
-              "at": "2026-07-31T04:30:00Z",
-              "resolved_at": "2026-08-02T07:15:00Z"
-            },
-            {
-              "id": "v3-n3",
-              "timecode": "09:41",
-              "text": "Swap the stock b-roll near the clothing-rustle test for our own footage.",
-              "at": "2026-08-01T00:15:00Z",
-              "resolved_at": "2026-08-02T21:45:00Z"
+              "timecode": "05:10",
+              "text": "The café's background music may be copyrighted; duck it hard or replace the segment.",
+              "at": "2026-07-30T21:27:00Z",
+              "resolved_at": "2026-08-02T00:58:00Z"
             }
           ],
           "thumbnails": [
@@ -3054,19 +2683,19 @@
             "ep-2026-07b-thumb-b"
           ],
           "keyframes": [],
-          "active_thumbnail": "ep-2026-07b-thumb-b",
+          "active_thumbnail": "ep-2026-07b-thumb-a",
           "results": [
             {
               "asset_id": "ep-2026-07b-thumb-a",
-              "ctr": 0.0266,
-              "retention": 0.385,
-              "at": "2026-08-08T09:45:00Z"
+              "ctr": 0.0637,
+              "retention": 0.557,
+              "at": "2026-08-09T20:45:00Z"
             },
             {
               "asset_id": "ep-2026-07b-thumb-b",
-              "ctr": 0.0329,
-              "retention": 0.618,
-              "at": "2026-08-11T16:00:00Z"
+              "ctr": 0.0572,
+              "retention": 0.531,
+              "at": "2026-08-08T03:00:00Z"
             }
           ]
         }
@@ -3080,7 +2709,7 @@
       "description": "The checklist, the cases and the car-loading order for a two-day location shoot.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-08-17T18:45:00Z",
+      "published_at": "2026-08-21T17:00:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h09",
@@ -3091,24 +2720,17 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "02:14",
-              "text": "Move the case foam close-up earlier so the hook lands sooner.",
-              "at": "2026-08-12T04:15:00Z",
-              "resolved_at": "2026-08-13T07:45:00Z"
+              "timecode": "00:42",
+              "text": "Checklist overhead: the list is hard to read; add it as an overlay.",
+              "at": "2026-08-10T21:48:00Z",
+              "resolved_at": "2026-08-13T16:34:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "02:43",
-              "text": "Audio drops out for a second in the case foam close-up.",
-              "at": "2026-08-11T15:45:00Z",
-              "resolved_at": "2026-08-11T22:45:00Z"
-            },
-            {
-              "id": "v1-n3",
-              "timecode": "06:27",
-              "text": "The checklist overhead is too dark; lift the shadows a touch.",
-              "at": "2026-08-10T23:15:00Z",
-              "resolved_at": "2026-08-11T23:00:00Z"
+              "timecode": "02:02",
+              "text": "Case foam close-up: show the gimbal cut-out the VO mentions.",
+              "at": "2026-08-12T21:09:00Z",
+              "resolved_at": "2026-08-13T01:55:00Z"
             }
           ],
           "thumbnails": [],
@@ -3121,17 +2743,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "04:34",
-              "text": "The case foam close-up needs a caption for the spec numbers.",
-              "at": "2026-08-15T18:45:00Z",
-              "resolved_at": "2026-08-16T02:30:00Z"
+              "timecode": "03:32",
+              "text": "Car loading shot: my licence plate is visible. Blur it.",
+              "at": "2026-08-17T03:03:00Z",
+              "resolved_at": "2026-08-20T17:05:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "05:27",
-              "text": "Colour shifts between angles in the car loading shot.",
-              "at": "2026-08-14T12:00:00Z",
-              "resolved_at": "2026-08-16T02:15:00Z"
+              "timecode": "04:10",
+              "text": "Number the cases on screen in the order they go into the car.",
+              "at": "2026-08-17T02:40:00Z",
+              "resolved_at": "2026-08-20T16:41:00Z"
             }
           ],
           "thumbnails": [],
@@ -3149,35 +2771,35 @@
       "description": "A vlog kit that fits in a jacket pocket, tested on a full day out with no bag.",
       "sponsored": true,
       "visibility": "public",
-      "published_at": "2026-09-08T18:00:00Z",
+      "published_at": "2026-09-13T15:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h08",
-      "active_cut": "v3",
+      "track_id": "bgm-h03",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "03:58",
-              "text": "Re-record the VO line over the handheld walk.",
-              "at": "2026-09-02T19:00:00Z",
-              "resolved_at": "2026-09-03T17:45:00Z"
+              "timecode": "00:15",
+              "text": "The pocket camera was provided by the sponsor; add the disclosure card before the pocket test.",
+              "at": "2026-09-07T17:14:00Z",
+              "resolved_at": "2026-09-09T22:43:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "05:29",
-              "text": "Jump cut in the pocket test is jarring; add a cutaway.",
-              "at": "2026-09-02T00:45:00Z",
-              "resolved_at": "2026-09-03T06:15:00Z"
+              "timecode": "00:52",
+              "text": "Pocket test: show each item going into the jacket one at a time.",
+              "at": "2026-09-08T16:31:00Z",
+              "resolved_at": "2026-09-09T21:59:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "07:08",
-              "text": "The kit weight graphic needs a caption for the spec numbers.",
-              "at": "2026-09-02T10:00:00Z",
-              "resolved_at": "2026-09-02T17:15:00Z"
+              "timecode": "01:42",
+              "text": "The kit weight graphic totals 612 g, but the title card says 'under 500 g'. Fix the title card.",
+              "at": "2026-09-09T03:41:00Z",
+              "resolved_at": "2026-09-09T20:58:00Z"
             }
           ],
           "thumbnails": [],
@@ -3190,47 +2812,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "03:13",
-              "text": "Check the claim in the kit weight graphic against the spec sheet.",
-              "at": "2026-09-04T21:30:00Z",
-              "resolved_at": "2026-09-05T10:00:00Z"
+              "timecode": "02:32",
+              "text": "Handheld walk: wind noise on the built-in mic. Use the take with the windscreen.",
+              "at": "2026-09-11T02:09:00Z",
+              "resolved_at": "2026-09-11T18:45:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "06:57",
-              "text": "Lower-third over the pocket test has a typo.",
-              "at": "2026-09-04T22:00:00Z",
-              "resolved_at": "2026-09-05T21:45:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "01:59",
-              "text": "The kit weight graphic is too dark; lift the shadows a touch.",
-              "at": "2026-09-06T08:45:00Z",
-              "resolved_at": "2026-09-06T13:30:00Z"
-            },
-            {
-              "id": "v3-n2",
-              "timecode": "02:06",
-              "text": "Sponsor asked to re-cut the handheld walk without the competitor logo.",
-              "at": "2026-09-07T00:15:00Z",
-              "resolved_at": "2026-09-07T08:45:00Z"
-            },
-            {
-              "id": "v3-n3",
-              "timecode": "04:28",
-              "text": "Move the pocket test earlier so the hook lands sooner.",
-              "at": "2026-09-06T08:15:00Z",
-              "resolved_at": "2026-09-08T00:15:00Z"
+              "timecode": "03:20",
+              "text": "Handheld walk: the person on the bench is recognisable. Blur them.",
+              "at": "2026-09-11T03:12:00Z",
+              "resolved_at": "2026-09-11T20:53:00Z"
             }
           ],
           "thumbnails": [
@@ -3238,19 +2830,19 @@
             "ep-2026-09a-thumb-b"
           ],
           "keyframes": [],
-          "active_thumbnail": "ep-2026-09a-thumb-a",
+          "active_thumbnail": "ep-2026-09a-thumb-b",
           "results": [
             {
               "asset_id": "ep-2026-09a-thumb-a",
-              "ctr": 0.0426,
-              "retention": 0.598,
-              "at": "2026-09-11T20:15:00Z"
+              "ctr": 0.0515,
+              "retention": 0.643,
+              "at": "2026-09-18T12:00:00Z"
             },
             {
               "asset_id": "ep-2026-09a-thumb-b",
-              "ctr": 0.0384,
-              "retention": 0.578,
-              "at": "2026-09-13T05:45:00Z"
+              "ctr": 0.0528,
+              "retention": 0.375,
+              "at": "2026-09-21T07:15:00Z"
             }
           ]
         }
@@ -3264,10 +2856,10 @@
       "description": "Auto-transcribe, correct, style and export captions for long videos and shorts. Release slipped 6 days because the caption style was redone after viewer feedback.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-10-11T17:00:00Z",
+      "published_at": "2026-10-03T17:00:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h09",
+      "track_id": "bgm-h05",
       "active_cut": "v2",
       "cuts": [
         {
@@ -3275,17 +2867,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "01:20",
-              "text": "Lower-third over the export settings has a typo.",
-              "at": "2026-09-27T17:45:00Z",
-              "resolved_at": "2026-09-28T06:30:00Z"
+              "timecode": "01:22",
+              "text": "Subtitle editor screen recording: the transcript still has a misspelled guest name, in a captions video. Fix it.",
+              "at": "2026-09-20T00:53:00Z",
+              "resolved_at": "2026-09-21T18:05:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "03:12",
-              "text": "Check the claim in the subtitle editor screen recording against the spec sheet.",
-              "at": "2026-09-28T21:00:00Z",
-              "resolved_at": "2026-09-29T02:00:00Z"
+              "timecode": "02:10",
+              "text": "Give the auto-transcription's accuracy as a number before the correction pass.",
+              "at": "2026-09-20T04:50:00Z",
+              "resolved_at": "2026-09-22T20:00:00Z"
+            },
+            {
+              "id": "v1-n3",
+              "timecode": "03:02",
+              "text": "Caption style comparison: viewers said the old style was too thin, so show the new style first.",
+              "at": "2026-09-18T22:56:00Z",
+              "resolved_at": "2026-09-19T22:37:00Z"
             }
           ],
           "thumbnails": [],
@@ -3298,17 +2897,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "01:59",
-              "text": "Jump cut in the caption style comparison is jarring; add a cutaway.",
-              "at": "2026-10-03T06:00:00Z",
-              "resolved_at": "2026-10-04T03:00:00Z"
+              "timecode": "03:40",
+              "text": "Put the shorts and long-form caption styles side by side.",
+              "at": "2026-09-28T19:49:00Z",
+              "resolved_at": "2026-10-02T23:43:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "02:28",
-              "text": "Move the caption style comparison earlier so the hook lands sooner.",
-              "at": "2026-10-03T06:30:00Z",
-              "resolved_at": "2026-10-05T19:30:00Z"
+              "timecode": "04:32",
+              "text": "Export settings: show the SRT sidecar option too; right now only burn-in is shown.",
+              "at": "2026-09-28T18:23:00Z",
+              "resolved_at": "2026-10-03T03:21:00Z"
             }
           ],
           "thumbnails": [],
@@ -3326,10 +2925,10 @@
       "description": "Sketching thumbnails before shooting, and checking them at phone size before anything else.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-10-09T18:00:00Z",
+      "published_at": "2026-10-16T16:15:00Z",
       "schedule": null,
       "release_blockers": [],
-      "track_id": "bgm-h08",
+      "track_id": "bgm-h01",
       "active_cut": "v2",
       "cuts": [
         {
@@ -3337,24 +2936,17 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:19",
-              "text": "Lower-third over the sketchbook overhead has a typo.",
-              "at": "2026-10-03T13:30:00Z",
-              "resolved_at": "2026-10-04T08:30:00Z"
+              "timecode": "00:42",
+              "text": "Sketchbook overhead: the page curls. Flatten it under the glass sheet.",
+              "at": "2026-10-10T21:19:00Z",
+              "resolved_at": "2026-10-11T22:50:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "00:22",
-              "text": "Jump cut in the A/B result chart is jarring; add a cutaway.",
-              "at": "2026-10-03T00:00:00Z",
-              "resolved_at": "2026-10-03T22:15:00Z"
-            },
-            {
-              "id": "v1-n3",
-              "timecode": "05:49",
-              "text": "The mobile preview needs a caption for the spec numbers.",
-              "at": "2026-10-03T09:15:00Z",
-              "resolved_at": "2026-10-03T16:15:00Z"
+              "timecode": "02:22",
+              "text": "Mobile preview: show the thumbnail at real feed size on the phone, not zoomed in.",
+              "at": "2026-10-11T02:29:00Z",
+              "resolved_at": "2026-10-12T19:42:00Z"
             }
           ],
           "thumbnails": [],
@@ -3367,24 +2959,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "03:18",
-              "text": "Tighten the sketchbook overhead; it drags after the first beat.",
-              "at": "2026-10-06T23:00:00Z",
-              "resolved_at": "2026-10-07T12:15:00Z"
+              "timecode": "04:02",
+              "text": "A/B result chart: the CTR difference is 0.4 points; don't call it 'huge'.",
+              "at": "2026-10-14T02:16:00Z",
+              "resolved_at": "2026-10-15T00:22:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "03:47",
-              "text": "Frame is crooked in the sketchbook overhead; straighten in post.",
-              "at": "2026-10-06T06:45:00Z",
-              "resolved_at": "2026-10-06T11:00:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "05:46",
-              "text": "Room tone changes under the sketchbook overhead; add a crossfade.",
-              "at": "2026-10-06T00:45:00Z",
-              "resolved_at": "2026-10-08T18:00:00Z"
+              "timecode": "04:40",
+              "text": "Add the number of impressions behind each A/B result.",
+              "at": "2026-10-14T20:03:00Z",
+              "resolved_at": "2026-10-16T01:05:00Z"
             }
           ],
           "thumbnails": [],
@@ -3402,7 +2987,7 @@
       "description": "Eight switches measured with a decibel meter for anyone who records voice-over at the desk.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-10-23T21:30:00Z",
+      "published_at": "2026-10-28T21:00:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h09",
@@ -3413,24 +2998,24 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "00:17",
-              "text": "Tighten the switch close-up; it drags after the first beat.",
-              "at": "2026-10-17T02:45:00Z",
-              "resolved_at": "2026-10-17T12:15:00Z"
+              "timecode": "00:42",
+              "text": "Switch close-up: name each switch on screen as it appears.",
+              "at": "2026-10-19T16:56:00Z",
+              "resolved_at": "2026-10-22T00:56:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "06:38",
-              "text": "Jump cut in the typing test is jarring; add a cutaway.",
-              "at": "2026-10-15T16:30:00Z",
-              "resolved_at": "2026-10-17T21:45:00Z"
+              "timecode": "01:12",
+              "text": "Decibel meter readout: state the meter's distance from the keyboard (30 cm).",
+              "at": "2026-10-18T21:31:00Z",
+              "resolved_at": "2026-10-21T21:49:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "12:39",
-              "text": "The typing test: focus hunts, use the B-cam take.",
-              "at": "2026-10-17T05:15:00Z",
-              "resolved_at": "2026-10-18T03:45:00Z"
+              "timecode": "01:50",
+              "text": "The readings table leaves out the room's noise floor. Add it as the first row.",
+              "at": "2026-10-21T04:14:00Z",
+              "resolved_at": "2026-10-22T20:15:00Z"
             }
           ],
           "thumbnails": [],
@@ -3443,17 +3028,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "01:56",
-              "text": "Music is louder than dialogue during the decibel meter readout.",
-              "at": "2026-10-20T08:30:00Z",
-              "resolved_at": "2026-10-21T20:00:00Z"
+              "timecode": "03:32",
+              "text": "Typing test: type the same sentence on all eight switches.",
+              "at": "2026-10-24T20:11:00Z",
+              "resolved_at": "2026-10-25T17:24:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "05:32",
-              "text": "Check the claim in the switch close-up against the spec sheet.",
-              "at": "2026-10-19T21:00:00Z",
-              "resolved_at": "2026-10-21T07:15:00Z"
+              "timecode": "04:20",
+              "text": "The verdict ranks switches 3 and 6 in the opposite order from the table.",
+              "at": "2026-10-23T18:49:00Z",
+              "resolved_at": "2026-10-24T22:44:00Z"
             }
           ],
           "thumbnails": [
@@ -3465,15 +3050,15 @@
           "results": [
             {
               "asset_id": "ep-2026-10b-thumb-a",
-              "ctr": 0.0537,
-              "retention": 0.431,
-              "at": "2026-10-29T10:00:00Z"
+              "ctr": 0.034,
+              "retention": 0.588,
+              "at": "2026-11-02T20:00:00Z"
             },
             {
               "asset_id": "ep-2026-10b-thumb-b",
-              "ctr": 0.0689,
-              "retention": 0.639,
-              "at": "2026-10-28T08:45:00Z"
+              "ctr": 0.0422,
+              "retention": 0.622,
+              "at": "2026-11-05T20:45:00Z"
             }
           ]
         }
@@ -3487,35 +3072,28 @@
       "description": "What a LUT does and does not do, with scopes, on footage from two cameras.",
       "sponsored": false,
       "visibility": "public",
-      "published_at": "2026-11-17T22:30:00Z",
+      "published_at": "2026-11-18T17:00:00Z",
       "schedule": null,
       "release_blockers": [],
       "track_id": "bgm-h10",
-      "active_cut": "v3",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "03:20",
-              "text": "Audio drops out for a second in the scopes screen recording.",
-              "at": "2026-11-08T21:30:00Z",
-              "resolved_at": "2026-11-10T08:30:00Z"
+              "timecode": "00:52",
+              "text": "LUT before/after: name the LUT; 'a popular one' isn't enough.",
+              "at": "2026-11-10T05:04:00Z",
+              "resolved_at": "2026-11-12T18:54:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "07:15",
-              "text": "Colour shifts between angles in the LUT before/after.",
-              "at": "2026-11-09T20:45:00Z",
-              "resolved_at": "2026-11-10T08:30:00Z"
-            },
-            {
-              "id": "v1-n3",
-              "timecode": "07:40",
-              "text": "Blur the serial number visible in the scopes screen recording.",
-              "at": "2026-11-09T15:45:00Z",
-              "resolved_at": "2026-11-10T22:00:00Z"
+              "timecode": "02:32",
+              "text": "Scopes screen recording: the waveform is too small. Full-screen it for the explanation.",
+              "at": "2026-11-09T18:16:00Z",
+              "resolved_at": "2026-11-13T03:34:00Z"
             }
           ],
           "thumbnails": [],
@@ -3528,47 +3106,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "02:19",
-              "text": "Music is louder than dialogue during the LUT before/after.",
-              "at": "2026-11-12T17:00:00Z",
-              "resolved_at": "2026-11-14T05:45:00Z"
+              "timecode": "03:10",
+              "text": "Restore the line explaining that a LUT is not a grade; it was cut in the first pass.",
+              "at": "2026-11-15T01:06:00Z",
+              "resolved_at": "2026-11-16T04:51:00Z"
             },
             {
               "id": "v2-n2",
-              "timecode": "03:48",
-              "text": "Frame is crooked in the LUT before/after; straighten in post.",
-              "at": "2026-11-12T09:45:00Z",
-              "resolved_at": "2026-11-13T06:45:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "08:56",
-              "text": "Re-record the VO line over the skin-tone check.",
-              "at": "2026-11-12T13:00:00Z",
-              "resolved_at": "2026-11-14T11:00:00Z"
-            }
-          ],
-          "thumbnails": [],
-          "keyframes": [],
-          "active_thumbnail": null,
-          "results": []
-        },
-        {
-          "id": "v3",
-          "notes": [
-            {
-              "id": "v3-n1",
-              "timecode": "01:44",
-              "text": "Move the LUT before/after earlier so the hook lands sooner.",
-              "at": "2026-11-15T08:45:00Z",
-              "resolved_at": "2026-11-16T05:45:00Z"
-            },
-            {
-              "id": "v3-n2",
-              "timecode": "07:17",
-              "text": "Jump cut in the scopes screen recording is jarring; add a cutaway.",
-              "at": "2026-11-15T23:00:00Z",
-              "resolved_at": "2026-11-17T05:00:00Z"
+              "timecode": "04:02",
+              "text": "Skin-tone check: the B-cam footage is still magenta after the LUT. Fix it or say so.",
+              "at": "2026-11-15T23:45:00Z",
+              "resolved_at": "2026-11-17T05:09:00Z"
             }
           ],
           "thumbnails": [],
@@ -3592,39 +3140,55 @@
         "override": false
       },
       "release_blockers": [],
-      "track_id": "bgm-h03",
-      "active_cut": "v1",
+      "track_id": "bgm-h08",
+      "active_cut": "v2",
       "cuts": [
         {
           "id": "v1",
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "05:43",
-              "text": "Room tone changes under the shoulder walk; add a crossfade.",
-              "at": "2026-11-13T02:30:00Z",
-              "resolved_at": "2026-11-17T05:15:00Z"
+              "timecode": "00:18",
+              "text": "Strap E is the sponsor's; disclosure card before the first close-up.",
+              "at": "2026-11-12T20:53:00Z",
+              "resolved_at": "2026-11-13T19:43:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "07:28",
-              "text": "Blur the serial number visible in the quick-release close-up.",
-              "at": "2026-11-11T14:15:00Z",
-              "resolved_at": "2026-11-11T22:30:00Z"
+              "timecode": "01:02",
+              "text": "Quick-release close-up: show the release under load, not only on the table.",
+              "at": "2026-11-11T17:52:00Z",
+              "resolved_at": "2026-11-11T23:15:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "08:41",
-              "text": "Jump cut in the quick-release close-up is jarring; add a cutaway.",
-              "at": "2026-11-11T16:00:00Z",
-              "resolved_at": "2026-11-18T09:00:00Z"
+              "timecode": "02:22",
+              "text": "Shoulder walk: state the camera weight used for the comfort test.",
+              "at": "2026-11-12T03:02:00Z",
+              "resolved_at": "2026-11-14T21:04:00Z"
+            }
+          ],
+          "thumbnails": [],
+          "keyframes": [],
+          "active_thumbnail": null,
+          "results": []
+        },
+        {
+          "id": "v2",
+          "notes": [
+            {
+              "id": "v2-n1",
+              "timecode": "03:12",
+              "text": "Strap comparison table: add a price column.",
+              "at": "2026-11-16T03:50:00Z",
+              "resolved_at": "2026-11-16T19:06:00Z"
             },
             {
-              "id": "v1-n4",
-              "timecode": "09:25",
-              "text": "Music is louder than dialogue during the shoulder walk.",
-              "at": "2026-11-15T06:30:00Z",
-              "resolved_at": "2026-11-19T08:15:00Z"
+              "id": "v2-n2",
+              "timecode": "03:40",
+              "text": "The table rounds weights to whole grams but the VO quotes decimals. Match them.",
+              "at": "2026-11-17T04:10:00Z",
+              "resolved_at": "2026-11-19T03:20:00Z"
             }
           ],
           "thumbnails": [],
@@ -3648,7 +3212,7 @@
         "override": false
       },
       "release_blockers": [],
-      "track_id": "bgm-h01",
+      "track_id": "bgm-h08",
       "active_cut": "v1",
       "cuts": [
         {
@@ -3656,31 +3220,31 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "04:39",
-              "text": "Lower-third over the calendar screen recording has a typo.",
-              "at": "2026-11-13T18:45:00Z",
-              "resolved_at": "2026-11-19T07:15:00Z"
+              "timecode": "00:42",
+              "text": "Whiteboard plan: glare across the left third. Reshoot with the key light moved.",
+              "at": "2026-11-11T03:57:00Z",
+              "resolved_at": "2026-11-18T21:40:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "05:58",
-              "text": "Frame is crooked in the episode cards overhead; straighten in post.",
-              "at": "2026-11-14T13:15:00Z",
-              "resolved_at": "2026-11-16T19:15:00Z"
+              "timecode": "02:22",
+              "text": "Calendar screen recording shows personal appointments. Record the work calendar only.",
+              "at": "2026-11-13T19:44:00Z",
+              "resolved_at": "2026-11-18T05:09:00Z"
             },
             {
               "id": "v1-n3",
-              "timecode": "11:15",
-              "text": "Re-record the VO line over the whiteboard plan.",
-              "at": "2026-11-15T01:00:00Z",
-              "resolved_at": "2026-11-18T21:15:00Z"
+              "timecode": "03:52",
+              "text": "Episode cards overhead: two cards carry the same episode number.",
+              "at": "2026-11-11T02:37:00Z",
+              "resolved_at": "2026-11-15T20:59:00Z"
             },
             {
               "id": "v1-n4",
-              "timecode": "14:47",
-              "text": "Blur the serial number visible in the episode cards overhead.",
-              "at": "2026-11-13T02:15:00Z",
-              "resolved_at": "2026-11-15T16:30:00Z"
+              "timecode": "04:30",
+              "text": "End on the series name; the current last frame is the calendar.",
+              "at": "2026-11-13T05:30:00Z",
+              "resolved_at": "2026-11-17T18:08:00Z"
             }
           ],
           "thumbnails": [],
@@ -3709,24 +3273,17 @@
           "notes": [
             {
               "id": "v1-n1",
-              "timecode": "04:56",
-              "text": "Blur the serial number visible in the thank-you end card.",
-              "at": "2026-11-14T06:15:00Z",
-              "resolved_at": "2026-11-14T15:15:00Z"
+              "timecode": "00:06",
+              "text": "Montage open includes a clip from the pulled laptop thermals episode. Take it out.",
+              "at": "2026-11-12T23:48:00Z",
+              "resolved_at": "2026-11-13T18:04:00Z"
             },
             {
               "id": "v1-n2",
-              "timecode": "06:23",
-              "text": "Jump cut in the montage open is jarring; add a cutaway.",
-              "at": "2026-11-14T08:30:00Z",
-              "resolved_at": "2026-11-15T14:00:00Z"
-            },
-            {
-              "id": "v1-n3",
-              "timecode": "10:22",
-              "text": "Re-record the VO line over the montage open.",
-              "at": "2026-11-14T05:30:00Z",
-              "resolved_at": "2026-11-15T04:45:00Z"
+              "timecode": "01:42",
+              "text": "Stats graphic: views and watch hours use different date ranges. Use the calendar year for both.",
+              "at": "2026-11-13T18:45:00Z",
+              "resolved_at": "2026-11-14T01:35:00Z"
             }
           ],
           "thumbnails": [],
@@ -3739,24 +3296,17 @@
           "notes": [
             {
               "id": "v2-n1",
-              "timecode": "09:15",
-              "text": "Swap the stock b-roll near the montage open for our own footage.",
-              "at": "2026-11-16T08:30:00Z",
+              "timecode": "03:00",
+              "text": "In 'the ones that did not work', add the A/B numbers for the thumbnails we got wrong.",
+              "at": "2026-11-17T23:12:00Z",
               "resolved_at": null
             },
             {
               "id": "v2-n2",
-              "timecode": "09:36",
-              "text": "Tighten the montage open; it drags after the first beat.",
-              "at": "2026-11-16T18:00:00Z",
-              "resolved_at": "2026-11-18T11:45:00Z"
-            },
-            {
-              "id": "v2-n3",
-              "timecode": "12:30",
-              "text": "The stats graphic needs a caption for the spec numbers.",
-              "at": "2026-11-17T11:45:00Z",
-              "resolved_at": "2026-11-18T14:45:00Z"
+              "timecode": "06:32",
+              "text": "Thank-you end card: spell every guest's name as it is on their release form.",
+              "at": "2026-11-17T02:54:00Z",
+              "resolved_at": "2026-11-18T19:07:00Z"
             }
           ],
           "thumbnails": [],
@@ -3795,22 +3345,22 @@
               "id": "benchmark",
               "timecode": "04:12",
               "text": "Wrong benchmark graphic.",
-              "at": "2026-03-13T18:00:00Z",
+              "at": "2026-03-10T17:42:00Z",
               "resolved_at": null
             },
             {
               "id": "screen",
               "timecode": "08:45",
               "text": "Review the screen content.",
-              "at": "2026-03-13T18:00:00Z",
+              "at": "2026-03-11T20:05:00Z",
               "resolved_at": null
             },
             {
               "id": "intro",
               "timecode": "00:11",
               "text": "Tighten the intro.",
-              "at": "2026-03-13T18:00:00Z",
-              "resolved_at": "2026-03-13T18:00:00Z"
+              "at": "2026-03-09T22:18:00Z",
+              "resolved_at": "2026-03-10T18:51:00Z"
             }
           ],
           "thumbnails": [
@@ -3825,9 +3375,9 @@
           "results": [
             {
               "asset_id": "thumb-a",
-              "ctr": 0.035,
-              "retention": 0.47,
-              "at": "2026-03-13T18:00:00Z"
+              "ctr": 0.0412,
+              "retention": 0.468,
+              "at": "2026-03-27T21:10:00Z"
             }
           ]
         }
@@ -3837,7 +3387,7 @@
           "id": "guest-ep14",
           "history": [
             {
-              "at": "2026-03-13T18:00:00Z",
+              "at": "2026-03-06T19:20:00Z",
               "status": "signed",
               "reason": "Signed in studio intake."
             }
@@ -3865,22 +3415,22 @@
               "id": "open",
               "timecode": "00:12",
               "text": "Cold open lingers on the ungraded clip; cut to the reveal sooner.",
-              "at": "2026-04-13T18:00:00Z",
-              "resolved_at": "2026-04-13T18:00:00Z"
+              "at": "2026-04-06T21:12:00Z",
+              "resolved_at": "2026-04-07T17:05:00Z"
             },
             {
               "id": "skin",
               "timecode": "03:20",
               "text": "Skin tones go green on the B-cam shot after the LUT.",
-              "at": "2026-04-13T18:00:00Z",
-              "resolved_at": "2026-04-13T18:00:00Z"
+              "at": "2026-04-07T16:33:00Z",
+              "resolved_at": "2026-04-09T22:47:00Z"
             },
             {
               "id": "vo",
               "timecode": "05:48",
               "text": "Voice-over is quieter than the screen recording audio.",
-              "at": "2026-04-13T18:00:00Z",
-              "resolved_at": "2026-04-13T18:00:00Z"
+              "at": "2026-04-08T18:26:00Z",
+              "resolved_at": "2026-04-08T23:58:00Z"
             }
           ],
           "thumbnails": [
@@ -3895,9 +3445,9 @@
           "results": [
             {
               "asset_id": "ep15-thumb-a",
-              "ctr": 0.038000000000000006,
-              "retention": 0.49,
-              "at": "2026-04-13T18:00:00Z"
+              "ctr": 0.0368,
+              "retention": 0.521,
+              "at": "2026-04-24T20:40:00Z"
             }
           ]
         }
@@ -3924,22 +3474,22 @@
               "id": "overhead",
               "timecode": "01:48",
               "text": "Packing overhead is soft; the tripod leg locks are out of focus.",
-              "at": "2026-05-13T18:00:00Z",
-              "resolved_at": "2026-05-13T18:00:00Z"
+              "at": "2026-05-19T23:04:00Z",
+              "resolved_at": "2026-05-21T17:36:00Z"
             },
             {
               "id": "weight",
               "timecode": "04:05",
               "text": "Weight graphic says 6.8 kg but the scale shot reads 7.2 kg.",
-              "at": "2026-05-13T18:00:00Z",
-              "resolved_at": "2026-05-13T18:00:00Z"
+              "at": "2026-05-18T17:51:00Z",
+              "resolved_at": "2026-05-20T19:12:00Z"
             },
             {
               "id": "endcard",
               "timecode": "09:30",
               "text": "End card links to last year's kit video.",
-              "at": "2026-05-13T18:00:00Z",
-              "resolved_at": "2026-05-13T18:00:00Z"
+              "at": "2026-05-20T20:29:00Z",
+              "resolved_at": "2026-05-22T16:44:00Z"
             }
           ],
           "thumbnails": [
@@ -3954,9 +3504,9 @@
           "results": [
             {
               "asset_id": "ep16-thumb-a",
-              "ctr": 0.041,
-              "retention": 0.51,
-              "at": "2026-05-13T18:00:00Z"
+              "ctr": 0.0453,
+              "retention": 0.437,
+              "at": "2026-06-02T18:15:00Z"
             }
           ]
         }
@@ -3983,22 +3533,22 @@
               "id": "price",
               "timecode": "02:15",
               "text": "Clamp light price lower-third is missing the currency.",
-              "at": "2026-06-13T18:00:00Z",
-              "resolved_at": "2026-06-13T18:00:00Z"
+              "at": "2026-06-09T16:57:00Z",
+              "resolved_at": "2026-06-11T21:20:00Z"
             },
             {
               "id": "glasses",
               "timecode": "05:02",
               "text": "Softbox reflection shows in the presenter's glasses; tilt the key light.",
-              "at": "2026-06-13T18:00:00Z",
-              "resolved_at": "2026-06-13T18:00:00Z"
+              "at": "2026-06-08T18:10:00Z",
+              "resolved_at": "2026-06-08T22:39:00Z"
             },
             {
               "id": "flicker",
               "timecode": "07:40",
               "text": "LED flicker visible at 1/100 shutter in the second demo.",
-              "at": "2026-06-13T18:00:00Z",
-              "resolved_at": "2026-06-13T18:00:00Z"
+              "at": "2026-06-10T23:45:00Z",
+              "resolved_at": "2026-06-12T17:02:00Z"
             }
           ],
           "thumbnails": [
@@ -4013,9 +3563,9 @@
           "results": [
             {
               "asset_id": "ep17-thumb-a",
-              "ctr": 0.044000000000000004,
-              "retention": 0.53,
-              "at": "2026-06-13T18:00:00Z"
+              "ctr": 0.0329,
+              "retention": 0.552,
+              "at": "2026-06-29T19:55:00Z"
             }
           ]
         }
@@ -4042,22 +3592,22 @@
               "id": "meter",
               "timecode": "02:41",
               "text": "Level meter graphic hits red at the peak; redraw it at -6 dBFS.",
-              "at": "2026-07-13T18:00:00Z",
-              "resolved_at": "2026-07-13T18:00:00Z"
+              "at": "2026-07-21T20:16:00Z",
+              "resolved_at": "2026-07-23T18:08:00Z"
             },
             {
               "id": "hum",
               "timecode": "04:58",
               "text": "Ground-loop hum under the interface demo.",
-              "at": "2026-07-13T18:00:00Z",
-              "resolved_at": "2026-07-13T18:00:00Z"
+              "at": "2026-07-20T17:24:00Z",
+              "resolved_at": "2026-07-21T16:49:00Z"
             },
             {
               "id": "arm",
               "timecode": "08:12",
               "text": "Boom arm creak is audible when it swings into frame.",
-              "at": "2026-07-13T18:00:00Z",
-              "resolved_at": "2026-07-13T18:00:00Z"
+              "at": "2026-07-22T21:37:00Z",
+              "resolved_at": "2026-07-24T20:13:00Z"
             }
           ],
           "thumbnails": [
@@ -4072,9 +3622,9 @@
           "results": [
             {
               "asset_id": "ep18-thumb-a",
-              "ctr": 0.047,
-              "retention": 0.5499999999999999,
-              "at": "2026-07-13T18:00:00Z"
+              "ctr": 0.0397,
+              "retention": 0.489,
+              "at": "2026-08-07T22:05:00Z"
             }
           ]
         }
@@ -4101,22 +3651,22 @@
               "id": "shake",
               "timecode": "01:30",
               "text": "Handheld shake on the platform shot; stabilise or replace it.",
-              "at": "2026-08-13T18:00:00Z",
-              "resolved_at": "2026-08-13T18:00:00Z"
+              "at": "2026-08-11T16:22:00Z",
+              "resolved_at": "2026-08-11T23:06:00Z"
             },
             {
               "id": "glare",
               "timecode": "06:17",
               "text": "Window glare hides the timeline on the laptop screen; use the other take.",
-              "at": "2026-08-13T18:00:00Z",
-              "resolved_at": "2026-08-13T18:00:00Z"
+              "at": "2026-08-12T19:48:00Z",
+              "resolved_at": "2026-08-14T17:31:00Z"
             },
             {
               "id": "wifi",
               "timecode": "10:05",
               "text": "The train Wi-Fi speed claim needs an on-screen source.",
-              "at": "2026-08-13T18:00:00Z",
-              "resolved_at": "2026-08-13T18:00:00Z"
+              "at": "2026-08-13T22:54:00Z",
+              "resolved_at": "2026-08-15T18:40:00Z"
             }
           ],
           "thumbnails": [
@@ -4131,9 +3681,9 @@
           "results": [
             {
               "asset_id": "ep19-thumb-a",
-              "ctr": 0.05,
-              "retention": 0.57,
-              "at": "2026-08-13T18:00:00Z"
+              "ctr": 0.0436,
+              "retention": 0.507,
+              "at": "2026-08-28T19:25:00Z"
             }
           ]
         }

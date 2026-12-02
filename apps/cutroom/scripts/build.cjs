@@ -121,20 +121,37 @@ const descriptions=['Sponsored review of a 14-hour ultrabook: battery rundown, s
  'Sponsored desk audio fix: boom arm, interface gain staging and killing a ground-loop hum.',
  'Sponsored week of editing on the commuter train: laptop, power and working around window glare.'];
 const order=(a,b)=>a.timecode<b.timecode?-1:a.timecode>b.timecode?1:0;
+// Authored timeline per project: when each note (in topicNotes order; ep14:
+// benchmark, screen, intro) was written and resolved, the guest signing, and
+// the first-candidate test result. ep14's benchmark and screen notes stay open.
+const timing=[
+ {notes:[['2026-03-10T17:42:00Z',null],['2026-03-11T20:05:00Z',null],['2026-03-09T22:18:00Z','2026-03-10T18:51:00Z']],
+  guest:'2026-03-06T19:20:00Z',result:['2026-03-27T21:10:00Z',.0412,.468]},
+ {notes:[['2026-04-07T16:33:00Z','2026-04-09T22:47:00Z'],['2026-04-06T21:12:00Z','2026-04-07T17:05:00Z'],['2026-04-08T18:26:00Z','2026-04-08T23:58:00Z']],
+  result:['2026-04-24T20:40:00Z',.0368,.521]},
+ {notes:[['2026-05-19T23:04:00Z','2026-05-21T17:36:00Z'],['2026-05-18T17:51:00Z','2026-05-20T19:12:00Z'],['2026-05-20T20:29:00Z','2026-05-22T16:44:00Z']],
+  result:['2026-06-02T18:15:00Z',.0453,.437]},
+ {notes:[['2026-06-08T18:10:00Z','2026-06-08T22:39:00Z'],['2026-06-09T16:57:00Z','2026-06-11T21:20:00Z'],['2026-06-10T23:45:00Z','2026-06-12T17:02:00Z']],
+  result:['2026-06-29T19:55:00Z',.0329,.552]},
+ {notes:[['2026-07-21T20:16:00Z','2026-07-23T18:08:00Z'],['2026-07-20T17:24:00Z','2026-07-21T16:49:00Z'],['2026-07-22T21:37:00Z','2026-07-24T20:13:00Z']],
+  result:['2026-08-07T22:05:00Z',.0397,.489]},
+ {notes:[['2026-08-12T19:48:00Z','2026-08-14T17:31:00Z'],['2026-08-11T16:22:00Z','2026-08-11T23:06:00Z'],['2026-08-13T22:54:00Z','2026-08-15T18:40:00Z']],
+  result:['2026-08-28T19:25:00Z',.0436,.507]},
+];
 const projects=titles.map((title,i)=>{
- const id=`ep${14+i}`,at=`2026-${String(i+3).padStart(2,'0')}-13T18:00:00Z`;
+ const id=`ep${14+i}`,t=timing[i];
  const thumbnails=i===0?['thumb-a','thumb-b','thumb-c']:['a','b','c'].map(s=>`${id}-thumb-${s}`);
  const keyframes=[i===0?'keyframe-0845':`${id}-keyframe`];
- const notes=i===0?[makeNote('benchmark','04:12','Wrong benchmark graphic.',at),makeNote('screen','08:45','Review the screen content.',at),
-   makeNote('intro','00:11','Tighten the intro.',at,at)]:
-   topicNotes[i-1].map(([id,tc,t])=>makeNote(id,tc,t,at,at)).sort(order);
+ const notes=(i===0?[['benchmark','04:12','Wrong benchmark graphic.'],['screen','08:45','Review the screen content.'],['intro','00:11','Tighten the intro.']]:topicNotes[i-1])
+   .map(([id,tc,text],k)=>makeNote(id,tc,text,...t.notes[k]));
+ if(i>0)notes.sort(order);
  const active_cut=i===0?'v3':'v1';
- const cuts=[{id:active_cut,notes,thumbnails,keyframes,active_thumbnail:null,
-   results:[{asset_id:thumbnails[0],ctr:.035+i*.003,retention:.47+i*.02,at}]}];
+ const [at,ctr,retention]=t.result;
+ const cuts=[{id:active_cut,notes,thumbnails,keyframes,active_thumbnail:null,results:[{asset_id:thumbnails[0],ctr,retention,at}]}];
  if(i===0) cuts.unshift({id:'v2',notes:[],thumbnails:[],keyframes:[],active_thumbnail:null,results:[]});
  return {id,title,description:descriptions[i],sponsored:true,visibility:'private',published_at:null,schedule:null,
    release_blockers:[],track_id:i===0?'bgm-lofi-07':i===1?'bgm-synth-11':'bgm-synth-12',
-   active_cut,cuts,guest_releases:i===0?[{id:'guest-ep14',history:[{at,status:'signed',reason:'Signed in studio intake.'}]}]:[],overrides:[]};
+   active_cut,cuts,guest_releases:i===0?[{id:'guest-ep14',history:[{at:t.guest,status:'signed',reason:'Signed in studio intake.'}]}]:[],overrides:[]};
 });
 const assets=projects.flatMap(p=>p.cuts.flatMap(c=>[...c.thumbnails,...c.keyframes].map(asset_id=>{
  const file=`assets/${asset_id}.png`, bytes=fs.readFileSync(path.join(root,file));

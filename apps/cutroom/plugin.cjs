@@ -11,6 +11,8 @@ const available = (item,at,scope) =>
   latest(item.history,at,'active')==='active' &&
   (!item.expires_at || at<=time(item.expires_at)) && (!scope || item.license_scope===scope);
 
+// at is the instant being checked: the release instant for a release or
+// schedule, the current clock for projects.audit_clearance.
 function audit(data,p,at) {
   const cut=find(p.cuts,p.active_cut);
   const row=(code,target_id,message)=>({code,target_id,message});
@@ -18,10 +20,10 @@ function audit(data,p,at) {
     .map(n=>row('unresolved_note',n.id,`${n.timecode} ${n.text}`));
   const track=find(data.library,p.track_id);
   if (!available(track,at,p.sponsored?'commercial_sponsored':undefined))
-    blockers.push(row('invalid_license',track.id,'Assigned music is not cleared at release time.'));
+    blockers.push(row('invalid_license',track.id,'Assigned music is not cleared at the checked time.'));
   for(const r of p.guest_releases)
     if(latest(r.history,at,'signed')!=='signed')
-      blockers.push(row('missing_guest_release',r.id,'Guest release is not signed at release time.'));
+      blockers.push(row('missing_guest_release',r.id,'Guest release is not signed at the checked time.'));
   return {cleared:!blockers.length,blockers};
 }
 
@@ -32,12 +34,12 @@ function settlement(data,p,now) {
   const {at,override}=p.schedule;
   const check=audit(data,p,time(at));
   return {visibility:override||check.cleared?'public':'private',
-    published_at:override||check.cleared?at:null, release_blockers:override?[]:check.blockers};
+    published_at:override||check.cleared?at:null, release_blockers:override?[]:check.blockers, schedule:null};
 }
 function settled(data,now) {
   for(const p of data.projects) {
     const outcome=settlement(data,p,now);
-    if(outcome) Object.assign(p,outcome,{schedule:null});
+    if(outcome) Object.assign(p,outcome);
   }
 }
 function view(ctx,data,p) {
