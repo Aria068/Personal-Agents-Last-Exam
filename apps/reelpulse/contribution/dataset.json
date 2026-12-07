@@ -9,32 +9,32 @@
   "sources": [
     {
       "source_id": "synthetic-records",
-      "description": "Authored synthetic creator records and discussions.",
+      "description": "Synthetic creator records: hand-written posts, sponsorships and comments, assembled with stable IDs and dates by the build script.",
       "kind": "synthetic",
       "uri": null,
       "license": "MIT",
       "usage": "permitted",
       "collection": null,
       "generation": {
-        "method": "manual",
-        "tool": "ReelPulse fixture authoring",
-        "tool_version": "1.0.0",
+        "method": "authored, assembled by script",
+        "tool": "apps/reelpulse/scripts/build-fixtures.cjs",
+        "tool_version": "2.0.0",
         "seed": null,
         "parameters": {}
       }
     },
     {
       "source_id": "synthetic-media",
-      "description": "Original code-drawn PNGs with invented subjects and readable test cues.",
+      "description": "Original illustrated PNGs drawn from code with invented subjects and readable text cues: 19 by scripts/render.py, and hike-slide-02 from scripts/hike-slide-02.svg.",
       "kind": "synthetic",
       "uri": null,
       "license": "MIT",
       "usage": "permitted",
       "collection": null,
       "generation": {
-        "method": "procedural",
-        "tool": "ReelPulse fixture authoring",
-        "tool_version": "1.0.0",
+        "method": "procedural (SVG rendered with CairoSVG)",
+        "tool": "apps/reelpulse/scripts/render.py; apps/reelpulse/scripts/hike-slide-02.svg",
+        "tool_version": "2.0.0",
         "seed": null,
         "parameters": {}
       }

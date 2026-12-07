@@ -45,18 +45,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Carousel still"
+        "alt_text": "Illustrated carousel slide: sunrise over a ridge with a trail in the foreground. Title text: TRAILHEAD SUNRISE, RIDGE OVERLOOK, SLIDE 1 OF 3."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1055,
-        "sha256": "8ca42ce9cfd5ecbd5fd763866dc698f210ef32add5124c19f95b27f4beedd77e"
+        "bytes": 15384,
+        "sha256": "84fc446c4fc3fa30b184b964a9615c792aec2e2a6dde8460051c8bacca850a0b"
       }
     },
     {
@@ -100,7 +100,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Carousel still"
+        "alt_text": "Illustrated carousel slide: a stop on the weekend route, with a person by a building on a green hillside under a blue sky."
       },
       "media": {
         "image": {
@@ -155,18 +155,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Carousel still"
+        "alt_text": "Illustrated carousel slide: a red thermos and a pour-over dripper on a rock below mountains. Title text: SUMMIT THERMOS, POUR OVER STOP, SLIDE 3 OF 3."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1008,
-        "sha256": "97f3be55966dbaadc2fa168878485e556ecf6c1197c8eb3511716aaeae1b5ef6"
+        "bytes": 14347,
+        "sha256": "833993316f81ee5b3914d189319f72a5300c4175324ce54219cdb5285c84276a"
       }
     },
     {
@@ -210,18 +210,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated reel cover: a black burr grinder on a kitchen counter by a window, with a cup of coffee. Title text: ROASTCRAFT PRO, BURR GRINDER, SPONSORED REEL."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1028,
-        "sha256": "27905aa20312c57e6ae240942da409db27ab8504f51f71fb1cbef84e1ab6fe06"
+        "bytes": 12186,
+        "sha256": "15ae2702aa53e6bfb4c11c1189baa6e1ce5414bbc885fec624dc38aa787a7916"
       }
     },
     {
@@ -265,18 +265,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated reel frame: close-up of a grinder dial pointing at 14. Title text: DIAL SETTING 14, ESPRESSO FINE, PROMO ROAST15."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1049,
-        "sha256": "acd1e818ecdd17abb6582470b574f74a8495114e4a74ff5b548bde419bbded70"
+        "bytes": 19837,
+        "sha256": "8bb7b75ae494bc3c50377f4a50afe9e3e54b2562ff2a0f1cba04d507dd25f094"
       }
     },
     {
@@ -320,18 +320,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Carousel still"
+        "alt_text": "Illustrated carousel slide: an oat milk carton and a latte with microfoam art on a counter. Title text: OAT MILK TEXTURE, MICROFOAM GUIDE, DRAFT CAROUSEL."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1045,
-        "sha256": "7e1e6b63d328d535c03af98acc4e969dfb0ae3c5a1c67a0b20e17dce0c205e81"
+        "bytes": 12371,
+        "sha256": "3abf91d19820e2773d1b000f9d1c40581970dff76177436dbe8f21a3c12ef534"
       }
     },
     {
@@ -375,18 +375,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Carousel still"
+        "alt_text": "Illustrated carousel slide: a steel milk pitcher tilted at a marked 35 degree angle over a cup. Title text: PITCHER ANGLE 35, VORTEX PHASE, SLIDE 2 OF 2."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1030,
-        "sha256": "81c57680a0d2a93062cb944c79b894adea89f04fd4ec2a00e146a230cc2c0609"
+        "bytes": 14472,
+        "sha256": "055ed1726d8b81d834d2e2e8e7da97d87893fb07e2f7ec7c86f62b00241ae5b1"
       }
     },
     {
@@ -430,18 +430,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated reel cover: a bamboo whisk in a bowl of green matcha, with a thermometer at 80 degrees C. Title text: WHISK CADENCE, BAMBOO CHASEN, 80C WATER TEMP."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1046,
-        "sha256": "44ab9208772b1fe6d5ee9ce8be1a02f51e21c5cb4762e5f0f8490a8dade42af4"
+        "bytes": 16694,
+        "sha256": "67b35bf699d10564105a17eb1672bfb3071d80c6adcf0508d5ebb7b710891e3e"
       }
     },
     {
@@ -485,18 +485,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated carousel slide: a burr grinder beside a scale reading 0.0 g. Title text: TUE 09:00 SLOT, GRINDER SETUP 1, ZERO RETENTION."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1085,
-        "sha256": "c973dea6adcfaab1f798a813a045eb403ddf4420b68489b288fc5bf54367a839"
+        "bytes": 11361,
+        "sha256": "91bf332d47c74bb68058161ac3c2771ad410706a9b4d9e9956a74a1134605485"
       }
     },
     {
@@ -540,18 +540,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated carousel slide: two grinder burrs side by side, one slightly tilted, under a dashed guide line. Title text: TUE 09:00 SLOT, GRINDER SETUP 2, BURR ALIGNMENT."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1072,
-        "sha256": "acba6ab14eaa6c513211872a29b9a42ab1bfcb9bc8f4dfe6ea3709e59442fefe"
+        "bytes": 17967,
+        "sha256": "a77a14cebbdb38292eeeca46655f08f63fc4c01a333c608cc8343c0581868b45"
       }
     },
     {
@@ -595,18 +595,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated carousel slide: a grinder with grounds scattered by its cup and a small spray bottle. Title text: TUE 09:00 SLOT, GRINDER SETUP 3, STATIC CONTROL."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1066,
-        "sha256": "c77419efe095f13637ec978a5868e0aa278a3e8302a845529d2432c97f4078a8"
+        "bytes": 12157,
+        "sha256": "7240ff7b59da36cdacb751df8ea4ad06bee830af2050359694e610b62f49595a"
       }
     },
     {
@@ -650,18 +650,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated carousel slide: a burr grinder and a cleaning brush on a counter. Title text: THU 09:00 SLOT, 5 MIN CLEANING, BRUSH AND PURGE."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1062,
-        "sha256": "0b020011d80a2ed2fb83973a3599640def73ec06a999d3e2796d754056ed0050"
+        "bytes": 11440,
+        "sha256": "3543caffc99ce5181a59996ad8e0a515bcf38143816028f0569c786cc35d1301"
       }
     },
     {
@@ -705,18 +705,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated carousel slide: water running from a tap onto a rubber gasket ring. Title text: THU 09:00 SLOT, 5 MIN CLEANING, GASKET RINSE."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1052,
-        "sha256": "6a80e6f54f1097f58895a86147f145d096d52c45d5bf2811db9337b832f7e7c3"
+        "bytes": 10690,
+        "sha256": "b1d6d060e3ac1f768c3316113d8e5f685e6683958d07c34380d944a7ca2efce5"
       }
     },
     {
@@ -760,18 +760,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated carousel slide: a clear grinder hopper and a cleaning cloth. Title text: THU 09:00 SLOT, 5 MIN CLEANING, HOPPER WIPE."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1018,
-        "sha256": "f7c23d6f048700d75611b360daed8ec8dcd59b3b2e5f4c5b10c97e182352b22c"
+        "bytes": 9892,
+        "sha256": "4c89c327c921359941fc7cf70853bec2d9d5468cf25b242213fc5408f9075aa6"
       }
     },
     {
@@ -815,18 +815,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated carousel slide: a covered cup on a dark purple background with a large ?! mark. Title text: SAT 18:00 SLOT, MYSTERY REVEAL 1, SHOCKING BREW."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1070,
-        "sha256": "d51cca915acaa3bdaf8c58ef3d20c70527da864ebe28a364fba68058ebfa195f"
+        "bytes": 15981,
+        "sha256": "50c23e709e465cbe5e55073337a48f134961c6773aaf44e8ce9b320b2eac9492"
       }
     },
     {
@@ -870,18 +870,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated carousel slide: a closed cardboard box on a dark purple background with an arrow. Title text: SAT 18:00 SLOT, MYSTERY REVEAL 2, SECRET BEAN BOX."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1083,
-        "sha256": "aeebf3d8de5480e62889516d0f64c17aecd209c38748124f09035006c2268be4"
+        "bytes": 14099,
+        "sha256": "386a05b275efff0774a25fb1542ca66eef006b4ee2eb5be50def60ed40c1866b"
       }
     },
     {
@@ -925,18 +925,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Carousel still"
+        "alt_text": "Illustrated carousel slide: a glass of water, a water drop and a test strip with coloured pads. Title text: MON 12:00 SLOT, WATER CHEMISTRY, GH AND KH GUIDE."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1082,
-        "sha256": "c3bfa2ae7a0e3a863e621aa78f7a9ea71fdffbb15ce2d4489b7c01757b892019"
+        "bytes": 10595,
+        "sha256": "e140a2140b10f860246a276a9f02ef4c476672fee1b928a5166590d7dc3cbfb7"
       }
     },
     {
@@ -980,18 +980,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Carousel still"
+        "alt_text": "Illustrated carousel slide: a white and a brown paper filter in two drippers, with timers reading 2:40 and 3:55. Title text: WED 15:00 SLOT, PAPER FILTERS, FLOW RATE TEST."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1032,
-        "sha256": "f40a5796179f7bcf47094fc9ee72a75b28f04202347ef5f8ad2cd84003fa9c76"
+        "bytes": 12732,
+        "sha256": "7392928b2abe3fd5fa0cd5576af66807e0fc402f658935ffdfcc03a88e616d6e"
       }
     },
     {
@@ -1035,18 +1035,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated reel frame: an espresso shot from a bottomless portafilter, with a side spray circled in red. Title text: FRI 11:00 SLOT, BOTTOMLESS SHOT, CHANNELING FIX."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1029,
-        "sha256": "f101c0896fa25fd5552e8bbaa8de5c69d4ac9a5f8208d0ae887bf36250b445a5"
+        "bytes": 15035,
+        "sha256": "2b42127fc2c234d19f1da6c8141721522e12a13e5422c5fdd7a751824186e85c"
       }
     },
     {
@@ -1090,18 +1090,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Reel still"
+        "alt_text": "Illustrated reel cover: a vacuum coffee canister on a shelf with bubbles rising from its valve. Title text: SUN 10:00 SLOT, VACUUM CANISTER, DEGASSING TEST."
       },
       "media": {
         "image": {
-          "width": 320,
-          "height": 180
+          "width": 480,
+          "height": 270
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 1078,
-        "sha256": "901c8675b8e5b1370c83136b799c65d9760172c96761883fa5c310f0f83ba132"
+        "bytes": 11341,
+        "sha256": "48642757a79bcfd053c3110e32e5560822272e6c47b97b3ca6cd9af8ec357daa"
       }
     }
   ],

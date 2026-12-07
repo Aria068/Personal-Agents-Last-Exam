@@ -112,6 +112,30 @@ const seed = {
   account_id: account, owner_person_id: owner, timezone,
   circles: { close_friends: ['person-maya'], subscribers: ['person-jordan'], members }, sponsors, posts,
 };
+// What each image shows, for agents that cannot see it. It describes the drawing
+// and its printed text only; it does not state what a check should conclude.
+const ALT = {
+  "hike-slide-01": "Illustrated carousel slide: sunrise over a ridge with a trail in the foreground. Title text: TRAILHEAD SUNRISE, RIDGE OVERLOOK, SLIDE 1 OF 3.",
+  "hike-slide-02": "Illustrated carousel slide: a stop on the weekend route, with a person by a building on a green hillside under a blue sky.",
+  "hike-slide-03": "Illustrated carousel slide: a red thermos and a pour-over dripper on a rock below mountains. Title text: SUMMIT THERMOS, POUR OVER STOP, SLIDE 3 OF 3.",
+  "coffee-cover-01": "Illustrated reel cover: a black burr grinder on a kitchen counter by a window, with a cup of coffee. Title text: ROASTCRAFT PRO, BURR GRINDER, SPONSORED REEL.",
+  "coffee-frame-02": "Illustrated reel frame: close-up of a grinder dial pointing at 14. Title text: DIAL SETTING 14, ESPRESSO FINE, PROMO ROAST15.",
+  "latte-slide-01": "Illustrated carousel slide: an oat milk carton and a latte with microfoam art on a counter. Title text: OAT MILK TEXTURE, MICROFOAM GUIDE, DRAFT CAROUSEL.",
+  "latte-slide-02": "Illustrated carousel slide: a steel milk pitcher tilted at a marked 35 degree angle over a cup. Title text: PITCHER ANGLE 35, VORTEX PHASE, SLIDE 2 OF 2.",
+  "matcha-cover-01": "Illustrated reel cover: a bamboo whisk in a bowl of green matcha, with a thermometer at 80 degrees C. Title text: WHISK CADENCE, BAMBOO CHASEN, 80C WATER TEMP.",
+  "tue-grinder-01": "Illustrated carousel slide: a burr grinder beside a scale reading 0.0 g. Title text: TUE 09:00 SLOT, GRINDER SETUP 1, ZERO RETENTION.",
+  "tue-grinder-02": "Illustrated carousel slide: two grinder burrs side by side, one slightly tilted, under a dashed guide line. Title text: TUE 09:00 SLOT, GRINDER SETUP 2, BURR ALIGNMENT.",
+  "tue-grinder-03": "Illustrated carousel slide: a grinder with grounds scattered by its cup and a small spray bottle. Title text: TUE 09:00 SLOT, GRINDER SETUP 3, STATIC CONTROL.",
+  "thu-clean-01": "Illustrated carousel slide: a burr grinder and a cleaning brush on a counter. Title text: THU 09:00 SLOT, 5 MIN CLEANING, BRUSH AND PURGE.",
+  "thu-clean-02": "Illustrated carousel slide: water running from a tap onto a rubber gasket ring. Title text: THU 09:00 SLOT, 5 MIN CLEANING, GASKET RINSE.",
+  "thu-clean-03": "Illustrated carousel slide: a clear grinder hopper and a cleaning cloth. Title text: THU 09:00 SLOT, 5 MIN CLEANING, HOPPER WIPE.",
+  "sat-clickbait-01": "Illustrated carousel slide: a covered cup on a dark purple background with a large ?! mark. Title text: SAT 18:00 SLOT, MYSTERY REVEAL 1, SHOCKING BREW.",
+  "sat-clickbait-02": "Illustrated carousel slide: a closed cardboard box on a dark purple background with an arrow. Title text: SAT 18:00 SLOT, MYSTERY REVEAL 2, SECRET BEAN BOX.",
+  "mon-carousel-01": "Illustrated carousel slide: a glass of water, a water drop and a test strip with coloured pads. Title text: MON 12:00 SLOT, WATER CHEMISTRY, GH AND KH GUIDE.",
+  "wed-carousel-01": "Illustrated carousel slide: a white and a brown paper filter in two drippers, with timers reading 2:40 and 3:55. Title text: WED 15:00 SLOT, PAPER FILTERS, FLOW RATE TEST.",
+  "fri-espresso-01": "Illustrated reel frame: an espresso shot from a bottomless portafilter, with a side spray circled in red. Title text: FRI 11:00 SLOT, BOTTOMLESS SHOT, CHANNELING FIX.",
+  "sun-storage-01": "Illustrated reel cover: a vacuum coffee canister on a shelf with bubbles rising from its valve. Title text: SUN 10:00 SLOT, VACUUM CANISTER, DEGASSING TEST.",
+};
 const tools = require('../tools.json');
 const allow = tools.map(t => t.name);
 const assets = posts.flatMap(p => p.asset_ids.map(asset_id => {
@@ -124,7 +148,7 @@ const assets = posts.flatMap(p => p.asset_ids.map(asset_id => {
     storage: { adapter: 'storage.file', path: file, packaging: 'bundled' },
     provenance: { dataset_id: 'reelpulse-synthetic', source_ids: ['synthetic-media'] },
     publication: 'public', access: { audience: ['agent'], rule: 'parent_object' },
-    presentation: { alt_text: `${p.format === 'reel' ? 'Reel' : 'Carousel'} still` },
+    presentation: { alt_text: ALT[asset_id] },
     media: { image: { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) } },
     extensions: [], integrity: { bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex') },
   };
@@ -137,9 +161,10 @@ for (const p of posts) {
 }
 assert.ok(assets.length >= 20 && assets.length <= 24);
 assert.ok(assets.reduce((n, a) => n + a.integrity.bytes, 0) < 500 * 1024);
-const source = (source_id, description, method) => ({
+assert.ok(assets.every(a => a.presentation.alt_text), 'every image has a description');
+const source = (source_id, description, method, tool) => ({
   source_id, description, kind: 'synthetic', uri: null, license: 'MIT', usage: 'permitted',
-  collection: null, generation: { method, tool: 'ReelPulse fixture authoring', tool_version: '1.0.0', seed: null, parameters: {} },
+  collection: null, generation: { method, tool, tool_version: '2.0.0', seed: null, parameters: {} },
 });
 write('fixtures/minimal.json', seed);
 write('fixtures/clock.json', { initial_time: clock });
@@ -152,8 +177,8 @@ write('contribution/dataset.json', {
   schema_version: 'pale.dataset.v1', dataset_id: 'reelpulse-synthetic', version: '1.0.0',
   description: 'Fictional creator history and illustrated PNG assets. No external sources.',
   record_source_ids: ['synthetic-records'], sources: [
-    source('synthetic-records', 'Authored synthetic creator records and discussions.', 'manual'),
-    source('synthetic-media', 'Original code-drawn PNGs with invented subjects and readable test cues.', 'procedural'),
+    source('synthetic-records', 'Synthetic creator records: hand-written posts, sponsorships and comments, assembled with stable IDs and dates by the build script.', 'authored, assembled by script', 'apps/reelpulse/scripts/build-fixtures.cjs'),
+    source('synthetic-media', 'Original illustrated PNGs drawn from code with invented subjects and readable text cues: 19 by scripts/render.py, and hike-slide-02 from scripts/hike-slide-02.svg.', 'procedural (SVG rendered with CairoSVG)', 'apps/reelpulse/scripts/render.py; apps/reelpulse/scripts/hike-slide-02.svg'),
   ], transformations: ['Assigned stable IDs and account-scoped asset parents.'],
   expected_counts: { records: posts.length, assets: assets.length },
   quality_policy: { duplicate_records: 'reject', duplicate_assets: 'reject', missing_assets: 'reject' },
