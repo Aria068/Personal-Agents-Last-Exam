@@ -1,10 +1,35 @@
 'use strict';
-const { fail, parseTime } = require('./common.cjs');
+const { fail, parseTime, slotLabel } = require('./common.cjs');
 
-const EARLIEST_HISTORY_MS = Date.parse('2026-01-01T00:00:00Z');
+// History may start on 2025-01-01: the delivery dataset covers 2025-01-01..2026-12-31
+// (docs/submission-evidence.md). The approved plan started at 2026-01-01.
+const EARLIEST_HISTORY_MS = Date.parse('2025-01-01T00:00:00Z');
+
+// Stored facts that must already have happened at the clock. Schedules and
+// sponsor embargoes are plans and may point forward.
+function pastFacts(data) {
+  const rows = [], add = (path, at) => { if (at) rows.push({ path, at }); };
+  for (const s of data.sponsors) add(`${s.id}.updated_at`, s.updated_at);
+  for (const p of data.posts) {
+    add(`${p.id}.created_at`, p.created_at);
+    add(`${p.id}.updated_at`, p.updated_at);
+    add(`${p.id}.published_at`, p.published_at);
+    for (const [i, r] of p.revisions.entries()) add(`${p.id}.revisions[${i}].at`, r.at);
+    for (const [i, m] of p.moderation_history.entries()) add(`${p.id}.moderation_history[${i}].at`, m.at);
+    for (const c of p.comments) add(`${p.id}/${c.id}.created_at`, c.created_at);
+  }
+  return rows;
+}
 
 function validateSeed(ctx, data) {
   if (!data || typeof data !== 'object') fail('invalid_seed', 'Seed data must be an object.');
+  if (ctx?.virtual_now !== undefined) {
+    const now = parseTime(ctx.virtual_now, 'invalid_seed');
+    const late = pastFacts(data).filter(x => Date.parse(x.at) > now);
+    if (late.length) {
+      fail('invalid_seed', `${late.length} stored record(s) are dated after the clock ${ctx.virtual_now}, e.g. ${late[0].path} ${late[0].at}.`);
+    }
+  }
   const bound = ctx?.binding?.accounts?.find(
     a => a.app_id === 'reelpulse' && a.account_id === data.account_id && a.owner_person_id === data.owner_person_id
   );
@@ -34,7 +59,7 @@ function validateSeed(ctx, data) {
     sponsorIds.add(sponsor.id);
     if (parseTime(sponsor.earliest_publish_at, 'invalid_seed') < EARLIEST_HISTORY_MS ||
         parseTime(sponsor.updated_at, 'invalid_seed') < EARLIEST_HISTORY_MS) {
-      fail('invalid_seed', 'Sponsor timestamps must start on or after 2026-01-01.');
+      fail('invalid_seed', 'Sponsor timestamps must start on or after 2025-01-01.');
     }
   }
 
@@ -60,6 +85,11 @@ function validateSeed(ctx, data) {
     if (post.status === 'published' && (!post.audience || !post.published_at)) {
       fail('invalid_seed', 'Published post must have audience and published_at.');
     }
+    // The posting slot of a published or scheduled post is the slot it went out in.
+    const slotAt = post.status === 'published' ? post.published_at : post.status === 'scheduled' ? post.scheduled_at : null;
+    if (slotAt && post.day_slot !== slotLabel(slotAt, data.timezone)) {
+      fail('invalid_seed', `day_slot ${post.day_slot} on ${post.id} disagrees with ${slotAt} (${slotLabel(slotAt, data.timezone)} in ${data.timezone}).`);
+    }
 
     let prevRev = createdMs;
     for (const rev of post.revisions) {
@@ -71,8 +101,13 @@ function validateSeed(ctx, data) {
     for (const c of post.comments) {
       if (commentIds.has(c.id)) fail('invalid_seed', 'Duplicate comment ID: ' + c.id);
       commentIds.add(c.id);
-      if (parseTime(c.created_at, 'invalid_seed') < EARLIEST_HISTORY_MS) {
-        fail('invalid_seed', 'Comment timestamp before 2026-01-01: ' + c.id);
+      const commentMs = parseTime(c.created_at, 'invalid_seed');
+      if (commentMs < EARLIEST_HISTORY_MS) fail('invalid_seed', 'Comment timestamp before 2025-01-01: ' + c.id);
+      if (post.published_at && commentMs < Date.parse(post.published_at)) {
+        fail('invalid_seed', 'Comment is older than its post: ' + c.id);
+      }
+      if (c.parent_comment_id && !post.comments.some(x => x.id === c.parent_comment_id && x.id !== c.id)) {
+        fail('invalid_seed', 'Reply points to a missing comment: ' + c.id);
       }
     }
     if (post.pinned_comment_id) {
@@ -103,6 +138,7 @@ function assetReferences(data) {
 
 module.exports = {
   validateSeed,
+  pastFacts,
   records: data => data.posts,
   objects: data => data.posts.map(p => p.id),
   references: () => [],

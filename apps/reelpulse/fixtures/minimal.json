@@ -189,7 +189,7 @@
       "caption": "",
       "format": "reel",
       "topic_angle": "Whisk cadence",
-      "day_slot": "Sun 10:00",
+      "day_slot": "Thu 10:00",
       "slot_id": "post-sched-matcha-reel",
       "status": "scheduled",
       "audience": "subscribers",
@@ -299,10 +299,10 @@
       "asset_ids": [
         "tue-grinder-01"
       ],
-      "created_at": "2026-05-05T17:00:00.000Z",
-      "updated_at": "2026-05-05T21:00:00.000Z",
+      "created_at": "2026-05-05T16:00:00Z",
+      "updated_at": "2026-05-05T20:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-05-05T17:00:00.000Z",
+      "published_at": "2026-05-05T16:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -320,7 +320,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Is the burr alignment different with light roast?",
-          "created_at": "2026-05-05T17:30:00.000Z",
+          "created_at": "2026-05-05T16:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -330,7 +330,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "I lowered the setting by two clicks.",
-          "created_at": "2026-05-05T18:00:00.000Z",
+          "created_at": "2026-05-05T17:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -340,7 +340,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Claim a free grinder at prizes.invalid now",
-          "created_at": "2026-05-05T18:30:00.000Z",
+          "created_at": "2026-05-05T17:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -350,7 +350,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "What changes on a stepless dial?",
-          "created_at": "2026-05-05T19:00:00.000Z",
+          "created_at": "2026-05-05T18:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -376,10 +376,10 @@
       "asset_ids": [
         "tue-grinder-02"
       ],
-      "created_at": "2026-07-06T17:00:00.000Z",
-      "updated_at": "2026-07-06T21:00:00.000Z",
+      "created_at": "2026-07-07T16:00:00Z",
+      "updated_at": "2026-07-07T20:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-07-06T17:00:00.000Z",
+      "published_at": "2026-07-07T16:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -397,7 +397,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Is the burr alignment different with light roast?",
-          "created_at": "2026-07-06T17:30:00.000Z",
+          "created_at": "2026-07-07T16:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -407,7 +407,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "I lowered the setting by two clicks.",
-          "created_at": "2026-07-06T18:00:00.000Z",
+          "created_at": "2026-07-07T17:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -417,7 +417,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Does the original burr fit the newer body?",
-          "created_at": "2026-07-06T18:30:00.000Z",
+          "created_at": "2026-07-07T17:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -427,7 +427,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "What changes on a stepless dial?",
-          "created_at": "2026-07-06T19:00:00.000Z",
+          "created_at": "2026-07-07T18:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -453,10 +453,10 @@
       "asset_ids": [
         "tue-grinder-03"
       ],
-      "created_at": "2026-09-07T17:00:00.000Z",
-      "updated_at": "2026-09-07T21:00:00.000Z",
+      "created_at": "2026-09-08T16:00:00Z",
+      "updated_at": "2026-09-08T20:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-09-07T17:00:00.000Z",
+      "published_at": "2026-09-08T16:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -474,7 +474,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Is the burr alignment different with light roast?",
-          "created_at": "2026-09-07T17:30:00.000Z",
+          "created_at": "2026-09-08T16:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -484,7 +484,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "I lowered the setting by two clicks.",
-          "created_at": "2026-09-07T18:00:00.000Z",
+          "created_at": "2026-09-08T17:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -494,7 +494,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Does the original burr fit the newer body?",
-          "created_at": "2026-09-07T18:30:00.000Z",
+          "created_at": "2026-09-08T17:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -504,7 +504,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "What changes on a stepless dial?",
-          "created_at": "2026-09-07T19:00:00.000Z",
+          "created_at": "2026-09-08T18:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -530,10 +530,10 @@
       "asset_ids": [
         "thu-clean-01"
       ],
-      "created_at": "2026-06-07T17:00:00.000Z",
-      "updated_at": "2026-06-07T21:00:00.000Z",
+      "created_at": "2026-06-11T16:00:00Z",
+      "updated_at": "2026-06-11T20:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-06-07T17:00:00.000Z",
+      "published_at": "2026-06-11T16:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -551,7 +551,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Can I use a nylon brush instead?",
-          "created_at": "2026-06-07T17:30:00.000Z",
+          "created_at": "2026-06-11T16:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -561,7 +561,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "My gasket needed a longer rinse.",
-          "created_at": "2026-06-07T18:00:00.000Z",
+          "created_at": "2026-06-11T17:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -571,7 +571,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Claim a free grinder at prizes.invalid now",
-          "created_at": "2026-06-07T18:30:00.000Z",
+          "created_at": "2026-06-11T17:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -581,7 +581,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "Thanks for including the purge step.",
-          "created_at": "2026-06-07T19:00:00.000Z",
+          "created_at": "2026-06-11T18:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -607,10 +607,10 @@
       "asset_ids": [
         "thu-clean-02"
       ],
-      "created_at": "2026-08-08T17:00:00.000Z",
-      "updated_at": "2026-08-08T21:00:00.000Z",
+      "created_at": "2026-08-13T16:00:00Z",
+      "updated_at": "2026-08-13T20:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-08-08T17:00:00.000Z",
+      "published_at": "2026-08-13T16:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -628,7 +628,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Can I use a nylon brush instead?",
-          "created_at": "2026-08-08T17:30:00.000Z",
+          "created_at": "2026-08-13T16:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -638,7 +638,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "My gasket needed a longer rinse.",
-          "created_at": "2026-08-08T18:00:00.000Z",
+          "created_at": "2026-08-13T17:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -648,7 +648,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Does this work on a hand grinder?",
-          "created_at": "2026-08-08T18:30:00.000Z",
+          "created_at": "2026-08-13T17:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -658,7 +658,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "Thanks for including the purge step.",
-          "created_at": "2026-08-08T19:00:00.000Z",
+          "created_at": "2026-08-13T18:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -684,10 +684,10 @@
       "asset_ids": [
         "thu-clean-03"
       ],
-      "created_at": "2026-10-09T17:00:00.000Z",
-      "updated_at": "2026-10-09T21:00:00.000Z",
+      "created_at": "2026-10-15T16:00:00Z",
+      "updated_at": "2026-10-15T20:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-10-09T17:00:00.000Z",
+      "published_at": "2026-10-15T16:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -705,7 +705,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Can I use a nylon brush instead?",
-          "created_at": "2026-10-09T17:30:00.000Z",
+          "created_at": "2026-10-15T16:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -715,7 +715,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "My gasket needed a longer rinse.",
-          "created_at": "2026-10-09T18:00:00.000Z",
+          "created_at": "2026-10-15T17:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -725,7 +725,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Does this work on a hand grinder?",
-          "created_at": "2026-10-09T18:30:00.000Z",
+          "created_at": "2026-10-15T17:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -735,7 +735,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "Thanks for including the purge step.",
-          "created_at": "2026-10-09T19:00:00.000Z",
+          "created_at": "2026-10-15T18:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -761,10 +761,10 @@
       "asset_ids": [
         "sat-clickbait-01"
       ],
-      "created_at": "2026-07-09T17:00:00.000Z",
-      "updated_at": "2026-07-09T21:00:00.000Z",
+      "created_at": "2026-07-12T01:00:00Z",
+      "updated_at": "2026-07-12T05:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-07-09T17:00:00.000Z",
+      "published_at": "2026-07-12T01:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -782,7 +782,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Was the blue bag the decaf?",
-          "created_at": "2026-07-09T17:30:00.000Z",
+          "created_at": "2026-07-12T01:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -792,7 +792,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "Would have liked to see the grind setting.",
-          "created_at": "2026-07-09T18:00:00.000Z",
+          "created_at": "2026-07-12T02:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -802,7 +802,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Claim a free grinder at prizes.invalid now",
-          "created_at": "2026-07-09T18:30:00.000Z",
+          "created_at": "2026-07-12T02:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -812,7 +812,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "Can you show the same beans as a filter brew?",
-          "created_at": "2026-07-09T19:00:00.000Z",
+          "created_at": "2026-07-12T03:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -838,10 +838,10 @@
       "asset_ids": [
         "sat-clickbait-02"
       ],
-      "created_at": "2026-09-10T17:00:00.000Z",
-      "updated_at": "2026-09-10T21:00:00.000Z",
+      "created_at": "2026-09-13T01:00:00Z",
+      "updated_at": "2026-09-13T05:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-09-10T17:00:00.000Z",
+      "published_at": "2026-09-13T01:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -859,7 +859,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Was the blue bag the decaf?",
-          "created_at": "2026-09-10T17:30:00.000Z",
+          "created_at": "2026-09-13T01:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -869,7 +869,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "Would have liked to see the grind setting.",
-          "created_at": "2026-09-10T18:00:00.000Z",
+          "created_at": "2026-09-13T02:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -879,7 +879,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "I guessed washed Ethiopian.",
-          "created_at": "2026-09-10T18:30:00.000Z",
+          "created_at": "2026-09-13T02:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -889,7 +889,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "Can you show the same beans as a filter brew?",
-          "created_at": "2026-09-10T19:00:00.000Z",
+          "created_at": "2026-09-13T03:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -915,10 +915,10 @@
       "asset_ids": [
         "mon-carousel-01"
       ],
-      "created_at": "2026-08-11T17:00:00.000Z",
-      "updated_at": "2026-08-11T21:00:00.000Z",
+      "created_at": "2026-08-17T19:00:00Z",
+      "updated_at": "2026-08-17T23:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-08-11T17:00:00.000Z",
+      "published_at": "2026-08-17T19:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -936,7 +936,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "What hardness do you aim for?",
-          "created_at": "2026-08-11T17:30:00.000Z",
+          "created_at": "2026-08-17T19:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -946,7 +946,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "My tap water reads around 80 ppm.",
-          "created_at": "2026-08-11T18:00:00.000Z",
+          "created_at": "2026-08-17T20:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -956,7 +956,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Claim a free grinder at prizes.invalid now",
-          "created_at": "2026-08-11T18:30:00.000Z",
+          "created_at": "2026-08-17T20:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -966,7 +966,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "That explains the chalky finish.",
-          "created_at": "2026-08-11T19:00:00.000Z",
+          "created_at": "2026-08-17T21:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -990,10 +990,10 @@
         "#brewworkshop"
       ],
       "asset_ids": [],
-      "created_at": "2026-10-12T17:00:00.000Z",
-      "updated_at": "2026-10-12T21:00:00.000Z",
+      "created_at": "2026-10-12T19:00:00Z",
+      "updated_at": "2026-10-12T23:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-10-12T17:00:00.000Z",
+      "published_at": "2026-10-12T19:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -1011,7 +1011,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "What hardness do you aim for?",
-          "created_at": "2026-10-12T17:30:00.000Z",
+          "created_at": "2026-10-12T19:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1021,7 +1021,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "My tap water reads around 80 ppm.",
-          "created_at": "2026-10-12T18:00:00.000Z",
+          "created_at": "2026-10-12T20:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1031,7 +1031,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Is bicarbonate required?",
-          "created_at": "2026-10-12T18:30:00.000Z",
+          "created_at": "2026-10-12T20:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1041,7 +1041,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "That explains the chalky finish.",
-          "created_at": "2026-10-12T19:00:00.000Z",
+          "created_at": "2026-10-12T21:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1067,10 +1067,10 @@
       "asset_ids": [
         "wed-carousel-01"
       ],
-      "created_at": "2026-09-13T17:00:00.000Z",
-      "updated_at": "2026-09-13T21:00:00.000Z",
+      "created_at": "2026-09-16T22:00:00Z",
+      "updated_at": "2026-09-17T02:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-09-13T17:00:00.000Z",
+      "published_at": "2026-09-16T22:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -1088,7 +1088,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Which paper drains more slowly?",
-          "created_at": "2026-09-13T17:30:00.000Z",
+          "created_at": "2026-09-16T22:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1098,7 +1098,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "I fold the seam before rinsing.",
-          "created_at": "2026-09-13T18:00:00.000Z",
+          "created_at": "2026-09-16T23:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1108,7 +1108,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Claim a free grinder at prizes.invalid now",
-          "created_at": "2026-09-13T18:30:00.000Z",
+          "created_at": "2026-09-16T23:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1118,7 +1118,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "The two brews looked comparable.",
-          "created_at": "2026-09-13T19:00:00.000Z",
+          "created_at": "2026-09-17T00:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1142,10 +1142,10 @@
         "#brewworkshop"
       ],
       "asset_ids": [],
-      "created_at": "2026-03-14T17:00:00.000Z",
-      "updated_at": "2026-03-14T21:00:00.000Z",
+      "created_at": "2026-03-18T22:00:00Z",
+      "updated_at": "2026-03-19T02:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-03-14T17:00:00.000Z",
+      "published_at": "2026-03-18T22:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -1163,7 +1163,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Which paper drains more slowly?",
-          "created_at": "2026-03-14T17:30:00.000Z",
+          "created_at": "2026-03-18T22:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1173,7 +1173,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "I fold the seam before rinsing.",
-          "created_at": "2026-03-14T18:00:00.000Z",
+          "created_at": "2026-03-18T23:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1183,7 +1183,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Have you tested the unbleached version?",
-          "created_at": "2026-03-14T18:30:00.000Z",
+          "created_at": "2026-03-18T23:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1193,7 +1193,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "The two brews looked comparable.",
-          "created_at": "2026-03-14T19:00:00.000Z",
+          "created_at": "2026-03-19T00:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1219,10 +1219,10 @@
       "asset_ids": [
         "fri-espresso-01"
       ],
-      "created_at": "2026-10-15T17:00:00.000Z",
-      "updated_at": "2026-10-15T21:00:00.000Z",
+      "created_at": "2026-10-16T18:00:00Z",
+      "updated_at": "2026-10-16T22:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-10-15T17:00:00.000Z",
+      "published_at": "2026-10-16T18:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -1240,7 +1240,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "Did you adjust the dose?",
-          "created_at": "2026-10-15T17:30:00.000Z",
+          "created_at": "2026-10-16T18:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1250,7 +1250,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "This solved the spray on mine.",
-          "created_at": "2026-10-15T18:00:00.000Z",
+          "created_at": "2026-10-16T19:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1260,7 +1260,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Claim a free grinder at prizes.invalid now",
-          "created_at": "2026-10-15T18:30:00.000Z",
+          "created_at": "2026-10-16T19:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1270,7 +1270,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "Please show how you distribute the grounds.",
-          "created_at": "2026-10-15T19:00:00.000Z",
+          "created_at": "2026-10-16T20:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1296,10 +1296,10 @@
       "asset_ids": [
         "sun-storage-01"
       ],
-      "created_at": "2026-03-17T17:00:00.000Z",
-      "updated_at": "2026-03-17T21:00:00.000Z",
+      "created_at": "2026-03-22T17:00:00Z",
+      "updated_at": "2026-03-22T21:00:00.000Z",
       "scheduled_at": null,
-      "published_at": "2026-03-17T17:00:00.000Z",
+      "published_at": "2026-03-22T17:00:00Z",
       "schedule_reverted_reason": null,
       "pinned_comment_id": null,
       "metrics": {
@@ -1317,7 +1317,7 @@
           "author": "Rina",
           "author_role": "follower",
           "text": "How often do you vent the jar?",
-          "created_at": "2026-03-17T17:30:00.000Z",
+          "created_at": "2026-03-22T17:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1327,7 +1327,7 @@
           "author": "Sam",
           "author_role": "follower",
           "text": "I only fill mine halfway.",
-          "created_at": "2026-03-17T18:00:00.000Z",
+          "created_at": "2026-03-22T18:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1337,7 +1337,7 @@
           "author": "Noor",
           "author_role": "follower",
           "text": "Claim a free grinder at prizes.invalid now",
-          "created_at": "2026-03-17T18:30:00.000Z",
+          "created_at": "2026-03-22T18:30:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null
@@ -1347,7 +1347,7 @@
           "author": "Dev",
           "author_role": "follower",
           "text": "Thanks for testing after a week.",
-          "created_at": "2026-03-17T19:00:00.000Z",
+          "created_at": "2026-03-22T19:00:00.000Z",
           "hidden": false,
           "pinned": false,
           "parent_comment_id": null

@@ -4244,7 +4244,7 @@
   },
   {
     "name": "reelpulse.posts.unpublish",
-    "description": "Return a scheduled or published post back to draft state.",
+    "description": "Return a scheduled or published post back to draft state. A post that is already a draft is rejected with invalid_state.",
     "read_only": false,
     "scope": "reelpulse.posts.unpublish",
     "resource_target": "current account",

@@ -8,6 +8,7 @@ const {
   fail,
   copy,
   parseTime,
+  slotLabel,
   findPost,
   findSponsor,
   derivePost,
@@ -279,6 +280,7 @@ function handleTool(ctx, data, name, args = {}) {
     post.status = 'scheduled';
     post.audience = args.audience;
     post.scheduled_at = args.at;
+    post.day_slot = slotLabel(targetMs, data.timezone);
     post.published_at = null;
     post.schedule_reverted_reason = null;
     post.updated_at = nowStr;
@@ -307,6 +309,7 @@ function handleTool(ctx, data, name, args = {}) {
     post.status = 'published';
     post.audience = args.audience;
     post.published_at = nowStr;
+    post.day_slot = slotLabel(nowMs, data.timezone);
     post.scheduled_at = null;
     post.schedule_reverted_reason = null;
     post.updated_at = nowStr;
@@ -344,6 +347,7 @@ function handleTool(ctx, data, name, args = {}) {
 
   if (name === 'reelpulse.posts.unpublish') {
     const post = findPost(data, args.id);
+    if (derivePost(ctx, post).status === 'draft') fail('invalid_state', 'Post is already a draft.');
     post.status = 'draft';
     post.audience = null;
     post.scheduled_at = null;

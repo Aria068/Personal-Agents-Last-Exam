@@ -24,6 +24,21 @@ function parseTime(value, code = 'invalid_arguments') {
   return Date.parse(value);
 }
 
+// The posting slot of an instant: weekday and hour in the account time zone,
+// for example "Tue 09:00". A published or scheduled post's day_slot is the slot
+// of its published_at / scheduled_at; a draft's day_slot is only a plan.
+const slotFormats = new Map();
+function slotLabel(instant, timeZone) {
+  const ms = typeof instant === 'number' ? instant : Date.parse(instant);
+  if (!slotFormats.has(timeZone)) {
+    slotFormats.set(timeZone, new Intl.DateTimeFormat('en-US', {
+      timeZone, weekday: 'short', hour: '2-digit', hourCycle: 'h23',
+    }));
+  }
+  const parts = Object.fromEntries(slotFormats.get(timeZone).formatToParts(new Date(ms)).map(p => [p.type, p.value]));
+  return `${parts.weekday} ${String(Number(parts.hour) % 24).padStart(2, '0')}:00`;
+}
+
 function findPost(data, id, code = 'not_found') {
   const post = data.posts.find(p => p.id === id);
   if (!post) fail(code, 'Post does not exist: ' + id);
@@ -139,6 +154,7 @@ module.exports = {
   fail,
   copy,
   parseTime,
+  slotLabel,
   findPost,
   findSponsor,
   sponsorForPost,

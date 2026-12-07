@@ -12,6 +12,19 @@ const app = 'reelpulse';
 const account = 'reelpulse-creator';
 const owner = 'person-creator';
 const clock = '2026-11-19T18:00:00Z';
+const timezone = 'America/Los_Angeles';
+const { slotLabel } = require('../src/common.cjs');
+// The first instant on or after (year, month, day) whose slot in the account
+// time zone is `label` ("Tue 09:00"), so published_at agrees with day_slot.
+function inSlot(label, year, month, day) {
+  for (let d = 0; d < 8; d++) for (const offset of [7, 8]) {
+    const hour = Number(label.slice(4, 6));
+    const ms = Date.UTC(year, month, day + d, hour + offset);
+    const local = new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
+    if (slotLabel(ms, timezone) === label && Number(local) % 24 === hour) return new Date(ms).toISOString().replace('.000Z', 'Z');
+  }
+  throw new Error('No instant for slot ' + label);
+}
 const metrics = (views = 0, saves = 0, completions = 0, unfollows = 0, not_interested = 0) =>
   ({ views, saves, completions, unfollows, not_interested });
 const posts = [];
@@ -38,6 +51,7 @@ const latte = post('post-draft-latte-carousel', 'Oat milk microfoam', {
 });
 post('post-sched-matcha-reel', 'Whisk cadence', {
   status: 'scheduled', audience: 'subscribers', scheduled_at: '2026-11-26T18:00:00Z',
+  day_slot: slotLabel('2026-11-26T18:00:00Z', timezone),
   asset_ids: ['matcha-cover-01'],
 });
 const storage = post('post-draft-storage', 'Small-kitchen storage setup', { sponsor_id: 'sp-storage' });
@@ -63,7 +77,7 @@ const discussions = [
 for (const [g, [key, topic, day_slot, slot_id, n, counts, format = 'reel', assetPrefix = key]] of groups.entries()) {
   for (let i = 1; i <= n; i++) {
     const id = `post-pub-${key}-${i}`;
-    const stamp = new Date(Date.UTC(2026, 2 + (g + i * 2) % 8, 4 + g * 2 + i, 17)).toISOString();
+    const stamp = inSlot(day_slot, 2026, 2 + (g + i * 2) % 8, 4 + g * 2 + i);
     const last = new Date(Date.parse(stamp) + 4 * 3600000).toISOString();
     const asset = `${assetPrefix}-${String(i).padStart(2, '0')}`;
     const factor = i === 2 ? 2 : 1;
@@ -95,7 +109,7 @@ const sponsors = [
   disclosure_required: true, forbidden_tags: ['#competitorbrand'], updated_at: clock,
 }));
 const seed = {
-  account_id: account, owner_person_id: owner, timezone: 'America/Los_Angeles',
+  account_id: account, owner_person_id: owner, timezone,
   circles: { close_friends: ['person-maya'], subscribers: ['person-jordan'], members }, sponsors, posts,
 };
 const tools = require('../tools.json');
@@ -117,6 +131,10 @@ const assets = posts.flatMap(p => p.asset_ids.map(asset_id => {
 }));
 const assert = require('node:assert/strict');
 assert.equal(posts.length, 20);
+for (const p of posts) {
+  const at = p.published_at || p.scheduled_at;
+  if (at) assert.equal(p.day_slot, slotLabel(at, timezone), p.id);
+}
 assert.ok(assets.length >= 20 && assets.length <= 24);
 assert.ok(assets.reduce((n, a) => n + a.integrity.bytes, 0) < 500 * 1024);
 const source = (source_id, description, method) => ({
