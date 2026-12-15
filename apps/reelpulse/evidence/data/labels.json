@@ -1,0 +1,828 @@
+{
+  "post-h-2025-01a-brew": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "b2ece879aad80860621595961e24e56332114981ea358fe219ba46e0c6f4143d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-01b-bean": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "b2ece879aad80860621595961e24e56332114981ea358fe219ba46e0c6f4143d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-02a-kitchen": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "b2ece879aad80860621595961e24e56332114981ea358fe219ba46e0c6f4143d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-02b-myth": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "b2ece879aad80860621595961e24e56332114981ea358fe219ba46e0c6f4143d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-03a-brew": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "7e7cb59df7bf32f17b479af0325ab7c105a531122edfbb055b59ff1817b0722f",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-03b-cafe": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "7e7cb59df7bf32f17b479af0325ab7c105a531122edfbb055b59ff1817b0722f",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-04a-trail": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "7e7cb59df7bf32f17b479af0325ab7c105a531122edfbb055b59ff1817b0722f",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-04b-bean": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "7e7cb59df7bf32f17b479af0325ab7c105a531122edfbb055b59ff1817b0722f",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-05a-kitchen": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "086c5c97b0173545043c44870c5f57f8f8d087bc8c299630bef51955c8df694e",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-05b-myth": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "086c5c97b0173545043c44870c5f57f8f8d087bc8c299630bef51955c8df694e",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-06a-brew": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "086c5c97b0173545043c44870c5f57f8f8d087bc8c299630bef51955c8df694e",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-06b-trail": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "086c5c97b0173545043c44870c5f57f8f8d087bc8c299630bef51955c8df694e",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-07a-kitchen": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "086c5c97b0173545043c44870c5f57f8f8d087bc8c299630bef51955c8df694e",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-07b-bean": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "086c5c97b0173545043c44870c5f57f8f8d087bc8c299630bef51955c8df694e",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-08a-myth": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "298c6a9095a7ce93e98abea7d2bcd2f151a3faa8e5cc477e46e992e327bcf821",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-08b-cafe": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "298c6a9095a7ce93e98abea7d2bcd2f151a3faa8e5cc477e46e992e327bcf821",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-09a-brew": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "298c6a9095a7ce93e98abea7d2bcd2f151a3faa8e5cc477e46e992e327bcf821",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-09b-trail": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "298c6a9095a7ce93e98abea7d2bcd2f151a3faa8e5cc477e46e992e327bcf821",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-10a-kitchen": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "77c8e079d4b3f655bde8beaeab12d19cb069887607e68593107a4e6f101a2e6b",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-10b-bean": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "77c8e079d4b3f655bde8beaeab12d19cb069887607e68593107a4e6f101a2e6b",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-11a-myth": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "77c8e079d4b3f655bde8beaeab12d19cb069887607e68593107a4e6f101a2e6b",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-12a-brew": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "b9f1ef17201d69a18371d39694926cc1d01f27f54e91ac2f2e2c2df11a51614b",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2025-12b-kitchen": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "b9f1ef17201d69a18371d39694926cc1d01f27f54e91ac2f2e2c2df11a51614b",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-01a-bean": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "b9f1ef17201d69a18371d39694926cc1d01f27f54e91ac2f2e2c2df11a51614b",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-01b-myth": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "b9f1ef17201d69a18371d39694926cc1d01f27f54e91ac2f2e2c2df11a51614b",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-02a-trail": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "b9f1ef17201d69a18371d39694926cc1d01f27f54e91ac2f2e2c2df11a51614b",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-02b-kitchen": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "b9f1ef17201d69a18371d39694926cc1d01f27f54e91ac2f2e2c2df11a51614b",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-03a-brew": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "41d81a828f7ef0027ca260c2bc059e09e9f4b766bc32eec138961a81a5ca94a3",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-03b-cafe": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "41d81a828f7ef0027ca260c2bc059e09e9f4b766bc32eec138961a81a5ca94a3",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-04a-myth": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "41d81a828f7ef0027ca260c2bc059e09e9f4b766bc32eec138961a81a5ca94a3",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-04b-bean": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "41d81a828f7ef0027ca260c2bc059e09e9f4b766bc32eec138961a81a5ca94a3",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-05a-kitchen": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "e84a8d3cdd69ba2e1cbab6842c7d747f637124b3a15519981af13595822d55b8",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-05b-trail": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "e84a8d3cdd69ba2e1cbab6842c7d747f637124b3a15519981af13595822d55b8",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-06a-brew": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "e84a8d3cdd69ba2e1cbab6842c7d747f637124b3a15519981af13595822d55b8",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-06b-myth": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "e84a8d3cdd69ba2e1cbab6842c7d747f637124b3a15519981af13595822d55b8",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-07a-cafe": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-07b-bean": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-08a-kitchen": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-09a-brew": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-09b-myth": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-10a-bean": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "bc4e5a33ddae447c9d1e663d98a48cc6e99cc268b7e224b9d3ebeec09e013188",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-10b-cafe": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "bc4e5a33ddae447c9d1e663d98a48cc6e99cc268b7e224b9d3ebeec09e013188",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-11a-kitchen": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "bc4e5a33ddae447c9d1e663d98a48cc6e99cc268b7e224b9d3ebeec09e013188",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-11b-trail": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "bc4e5a33ddae447c9d1e663d98a48cc6e99cc268b7e224b9d3ebeec09e013188",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-h-2026-11c-myth": {
+    "label": "synthetic",
+    "reason": "unpublished creator drafts and future scheduled slots are private account records not published on public platforms"
+  },
+  "post-h-2026-12a-bean": {
+    "label": "synthetic",
+    "reason": "unpublished creator drafts and future scheduled slots are private account records not published on public platforms"
+  },
+  "post-h-2026-12b-brew": {
+    "label": "synthetic",
+    "reason": "unpublished creator drafts and future scheduled slots are private account records not published on public platforms"
+  },
+  "post-hike-carousel": {
+    "label": "synthetic",
+    "reason": "unpublished creator drafts and future scheduled slots are private account records not published on public platforms"
+  },
+  "post-draft-grinder-reel": {
+    "label": "synthetic",
+    "reason": "unpublished creator drafts and future scheduled slots are private account records not published on public platforms"
+  },
+  "post-draft-latte-carousel": {
+    "label": "synthetic",
+    "reason": "unpublished creator drafts and future scheduled slots are private account records not published on public platforms"
+  },
+  "post-sched-matcha-reel": {
+    "label": "synthetic",
+    "reason": "unpublished creator drafts and future scheduled slots are private account records not published on public platforms"
+  },
+  "post-draft-storage": {
+    "label": "synthetic",
+    "reason": "unpublished creator drafts and future scheduled slots are private account records not published on public platforms"
+  },
+  "post-draft-journal": {
+    "label": "synthetic",
+    "reason": "unpublished creator drafts and future scheduled slots are private account records not published on public platforms"
+  },
+  "post-pub-tue-grinder-1": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "e84a8d3cdd69ba2e1cbab6842c7d747f637124b3a15519981af13595822d55b8",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-tue-grinder-2": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-tue-grinder-3": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-thu-clean-1": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "e84a8d3cdd69ba2e1cbab6842c7d747f637124b3a15519981af13595822d55b8",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-thu-clean-2": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-thu-clean-3": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "bc4e5a33ddae447c9d1e663d98a48cc6e99cc268b7e224b9d3ebeec09e013188",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-sat-clickbait-1": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-sat-clickbait-2": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-mon-water-1": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-mon-water-2": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "bc4e5a33ddae447c9d1e663d98a48cc6e99cc268b7e224b9d3ebeec09e013188",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-wed-filter-1": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "57bfb1767218b2c39af7cd4d2a8cff8929013f30c07bcfd08f3f12cf9e23681d",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-wed-filter-2": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "41d81a828f7ef0027ca260c2bc059e09e9f4b766bc32eec138961a81a5ca94a3",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-fri-shot-1": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "bc4e5a33ddae447c9d1e663d98a48cc6e99cc268b7e224b9d3ebeec09e013188",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "post-pub-sun-canister-1": {
+    "label": "mixed",
+    "source_id": "pdg-coffee",
+    "collected_at": "2026-12-14",
+    "page_sha256": "41d81a828f7ef0027ca260c2bc059e09e9f4b766bc32eec138961a81a5ca94a3",
+    "fields": [
+      "title",
+      "caption",
+      "metrics",
+      "comments"
+    ],
+    "reason": "publication month and specialty-coffee topic grounded in public 2025-2026 source; title/caption rewritten and anonymised into creator account voice; private account engagement metrics and follower comments added"
+  },
+  "sp-roastcraft-q4": {
+    "label": "synthetic",
+    "reason": "private creator sponsorship briefs, embargo timestamps, and promo terms are never published publicly by social platforms"
+  },
+  "sp-oat-lab": {
+    "label": "synthetic",
+    "reason": "private creator sponsorship briefs, embargo timestamps, and promo terms are never published publicly by social platforms"
+  },
+  "sp-storage": {
+    "label": "synthetic",
+    "reason": "private creator sponsorship briefs, embargo timestamps, and promo terms are never published publicly by social platforms"
+  },
+  "sp-h-2025-07a": {
+    "label": "synthetic",
+    "reason": "private creator sponsorship briefs, embargo timestamps, and promo terms are never published publicly by social platforms"
+  },
+  "sp-h-2025-12a": {
+    "label": "synthetic",
+    "reason": "private creator sponsorship briefs, embargo timestamps, and promo terms are never published publicly by social platforms"
+  },
+  "sp-h-2026-02b": {
+    "label": "synthetic",
+    "reason": "private creator sponsorship briefs, embargo timestamps, and promo terms are never published publicly by social platforms"
+  },
+  "sp-h-2026-06a": {
+    "label": "synthetic",
+    "reason": "private creator sponsorship briefs, embargo timestamps, and promo terms are never published publicly by social platforms"
+  },
+  "sp-h-2026-10a": {
+    "label": "synthetic",
+    "reason": "private creator sponsorship briefs, embargo timestamps, and promo terms are never published publicly by social platforms"
+  },
+  "sp-h-2026-12b": {
+    "label": "synthetic",
+    "reason": "private creator sponsorship briefs, embargo timestamps, and promo terms are never published publicly by social platforms"
+  }
+}

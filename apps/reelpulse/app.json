@@ -31,11 +31,11 @@
       "synthetic"
     ],
     "resources": true,
-    "ui": "none",
+    "ui": "web",
     "real_delivery": false
   },
   "limitations": [
-    "MCP only; no GUI, live social publishing, video playback, transcoding, DMs, or ad billing.",
+    "No live social publishing, video playback, transcoding, DMs, or ad billing.",
     "Visual privacy and disclosure inspection is an Agent action over MCP resources, not a server-side pixel classifier.",
     "Scheduled posts derive published status from ctx.virtual_now on reads and event matching without a background timer."
   ],

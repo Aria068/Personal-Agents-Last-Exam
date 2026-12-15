@@ -1,0 +1,81 @@
+{
+ "profile": {
+  "facts_version": 9,
+  "url": "https://www.instagram.com/jameshoffmann/",
+  "viewport": 1280,
+  "scroll_h": 900,
+  "top": {
+   "h": 60,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 1,
+   "w": 0
+  },
+  "content": null,
+  "cards": {
+   "cols": 3,
+   "w": 311,
+   "h": 414
+  },
+  "rows": {
+   "w": 935,
+   "h": 414,
+   "cells": 0
+  },
+  "pictures": 0.495,
+  "type": {
+   "body_px": 14,
+   "heading_px": 20
+  },
+  "palette": {
+   "page_bg": "rgb(255, 255, 255)",
+   "text": "rgb(0, 0, 0)"
+  },
+  "shot": "shots-ref/profile-1900eab6c028483d7126599ee6f50de0d27907b5c65fa90524580b4b0f9852b0.jpg"
+ },
+ "post": {
+  "facts_version": 9,
+  "url": "https://www.instagram.com/jameshoffmann/p/_-kn6OBQqQ/",
+  "viewport": 1280,
+  "scroll_h": 2275,
+  "top": {
+   "h": 60,
+   "bg": "rgb(255, 255, 255)"
+  },
+  "side": {
+   "w": 0
+  },
+  "columns": {
+   "n": 2,
+   "w": 600
+  },
+  "content": {
+   "x": 173,
+   "w": 866
+  },
+  "cards": {
+   "cols": 3,
+   "w": 311,
+   "h": 414
+  },
+  "rows": {
+   "w": 935,
+   "h": 414,
+   "cells": 0
+  },
+  "pictures": 0.546,
+  "type": {
+   "body_px": 14,
+   "heading_px": 24
+  },
+  "palette": {
+   "page_bg": "rgb(255, 255, 255)",
+   "text": "rgb(0, 0, 0)"
+  },
+  "shot": "shots-ref/post-72231043bc1807e6f740b235eb7511ecb33255a6a375435631196de8a9750d4b.jpg"
+ }
+}

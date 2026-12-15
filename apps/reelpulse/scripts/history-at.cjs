@@ -72,7 +72,7 @@ function seedAt(clock) {
   if (Number.isNaN(now)) throw new Error(`Not a time: ${clock}`);
   if (now < time(WINDOW_START) || now > time(WINDOW_END)) throw new Error(`The dataset covers ${WINDOW_START} to ${WINDOW_END}; got ${clock}`);
   const seed = json('seed.json'), catalog = json('assets.catalog.json'), dataset = json('dataset.json'), binding = json('binding.json');
-  const defaultClock = dataset.sources[0].generation.parameters.load_clock.default_virtual_now;
+  const defaultClock = dataset.sources.find(s => s.generation?.parameters?.load_clock)?.generation.parameters.load_clock.default_virtual_now;
   if (now >= time(defaultClock)) return { data: seed, catalog, binding, dataset, virtual_now: clock };
   const data = truncate(seed, clock);
   const kept = new Set(data.posts.map(p => p.id));

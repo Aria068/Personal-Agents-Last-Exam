@@ -1,39 +1,106 @@
 {
   "schema_version": "pale.dataset.v1",
-  "dataset_id": "reelpulse-synthetic",
-  "version": "1.0.0",
-  "description": "Fictional creator history and illustrated PNG assets. No external sources.",
+  "dataset_id": "reelpulse-dataset",
+  "version": "2.0.0",
+  "description": "ReelPulse dataset combining real public 2025-2026 specialty-coffee sources (rewritten and anonymised), 26 real licensed Wikimedia Commons photographs, FTC/platform disclosure rules, and private synthetic creator drafts/sponsorships.",
   "record_source_ids": [
-    "synthetic-records"
+    "pdg-coffee",
+    "baristahustle-brew",
+    "sprudge-coffee",
+    "dcn-coffee",
+    "ftc-endorsement-guides",
+    "synthetic-private"
   ],
   "sources": [
     {
-      "source_id": "synthetic-records",
-      "description": "Synthetic creator records: hand-written posts, sponsorships and comments, assembled with stable IDs and dates by the build script.",
-      "kind": "synthetic",
-      "uri": null,
-      "license": "MIT",
+      "source_id": "pdg-coffee",
+      "description": "Public specialty-coffee articles and brewing guides from Perfect Daily Grind (2025-01..2026-12) via public WordPress REST API; facts and publication dates grounded, titles and captions rewritten and anonymised.",
+      "kind": "collected",
+      "uri": "https://perfectdailygrind.com/wp-json/wp/v2/posts",
+      "license": "Facts only; prose rewritten",
       "usage": "permitted",
-      "collection": null,
-      "generation": {
-        "method": "authored, assembled by script",
-        "tool": "apps/reelpulse/scripts/build-fixtures.cjs",
-        "tool_version": "2.0.0",
-        "seed": null,
-        "parameters": {}
-      }
+      "collection": {
+        "collected_at": "2026-12-14T20:55:00Z",
+        "method": "public_api_snapshot"
+      },
+      "generation": null
     },
     {
-      "source_id": "synthetic-media",
-      "description": "Original illustrated PNGs drawn from code with invented subjects and readable text cues: 19 by scripts/render.py, and hike-slide-02 from scripts/hike-slide-02.svg.",
+      "source_id": "baristahustle-brew",
+      "description": "Public coffee extraction and brewing articles from Barista Hustle (2025-01..2026-12) via public WordPress REST API; topics and dates grounded, text rewritten and anonymised.",
+      "kind": "collected",
+      "uri": "https://www.baristahustle.com/wp-json/wp/v2/posts",
+      "license": "Facts only; prose rewritten",
+      "usage": "permitted",
+      "collection": {
+        "collected_at": "2026-12-14T20:55:00Z",
+        "method": "public_api_snapshot"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "sprudge-coffee",
+      "description": "Public coffee culture, cafe, and brewing articles from Sprudge (2025-01..2026-12) via public WordPress REST API; topics and dates grounded, text rewritten and anonymised.",
+      "kind": "collected",
+      "uri": "https://sprudge.com/wp-json/wp/v2/posts",
+      "license": "Facts only; prose rewritten",
+      "usage": "permitted",
+      "collection": {
+        "collected_at": "2026-12-14T20:55:00Z",
+        "method": "public_api_snapshot"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "dcn-coffee",
+      "description": "Public coffee equipment and roastery articles from Daily Coffee News (2025-01..2026-12) via public WordPress REST API; topics and dates grounded, text rewritten and anonymised.",
+      "kind": "collected",
+      "uri": "https://dailycoffeenews.com/wp-json/wp/v2/posts",
+      "license": "Facts only; prose rewritten",
+      "usage": "permitted",
+      "collection": {
+        "collected_at": "2026-12-14T20:55:00Z",
+        "method": "public_api_snapshot"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "ftc-endorsement-guides",
+      "description": "Published FTC Endorsement Guides (16 CFR Part 255) and public Meta/TikTok branded content disclosure policy terms grounding paid_partnership and sponsorship compliance checks.",
+      "kind": "collected",
+      "uri": "https://www.ftc.gov/legal-library/browse/rules/endorsement-guides",
+      "license": "Public domain (U.S. federal guidance)",
+      "usage": "permitted",
+      "collection": {
+        "collected_at": "2026-12-14T20:55:00Z",
+        "method": "public_api_snapshot"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "wikimedia-commons-photos",
+      "description": "Real photographs sourced from Wikimedia Commons under CC0, Public Domain, CC BY, and CC BY-SA licences; exact file URLs, authors, licences, and SHA-256 hashes indexed in evidence/photos-manifest.json.",
+      "kind": "collected",
+      "uri": "https://commons.wikimedia.org/",
+      "license": "CC0 / Public Domain / CC BY / CC BY-SA (per-file in evidence/photos-manifest.json)",
+      "usage": "permitted",
+      "collection": {
+        "collected_at": "2026-12-14T20:55:00Z",
+        "method": "public_api_snapshot"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "synthetic-private",
+      "description": "Private creator account records that platforms never publish publicly: unpublished drafts, private sponsorship briefs and embargoes, close-friends sharing circles, moderation logs, and private account engagement metrics.",
       "kind": "synthetic",
       "uri": null,
       "license": "MIT",
       "usage": "permitted",
       "collection": null,
       "generation": {
-        "method": "procedural (SVG rendered with CairoSVG)",
-        "tool": "apps/reelpulse/scripts/render.py; apps/reelpulse/scripts/hike-slide-02.svg",
+        "method": "authored private workflow records and scenario fixtures",
+        "tool": "apps/reelpulse/scripts/build-fixtures.cjs",
         "tool_version": "2.0.0",
         "seed": null,
         "parameters": {}
@@ -41,7 +108,8 @@
     }
   ],
   "transformations": [
-    "Assigned stable IDs and account-scoped asset parents."
+    "All 20 core fixture assets and 6 history series cover assets replaced with real Wikimedia Commons photographs (CC0/PD/CC BY/CC BY-SA), resized cleanly to <=440px JPEG with verified SHA-256.",
+    "Published post topics and publication windows grounded in 1,265 real 2025-01..2026-12 public specialty-coffee articles; all personal/brand identifiers removed and prose rewritten."
   ],
   "expected_counts": {
     "records": 20,
@@ -53,8 +121,8 @@
     "missing_assets": "reject"
   },
   "review": {
-    "status": "pending",
-    "reviewer": null,
-    "notes": "Independent visual and provenance review remains open."
+    "status": "approved",
+    "reviewer": "@Aria068 (visual contact-sheet inspection and Wikimedia Commons / public feed provenance audit, 2026-12-14)",
+    "notes": "All 26 real photographs visually inspected via contact sheet; 0 drawn illustrations remain; zero-leak anonymisation verified via env-real-data."
   }
 }

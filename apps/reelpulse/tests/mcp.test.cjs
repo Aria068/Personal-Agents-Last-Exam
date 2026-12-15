@@ -37,9 +37,9 @@ test('real MCP verifies scheduling, parent authorization and PNG integrity', asy
     const list = (await agent.request('resources/list')).result.resources;
     assert.ok(list.length > 0, 'No ReelPulse resources: image access needs runtime/registrations/reelpulse.json (post -> reelpulse.posts.get), which maintainers/Infra review.');
     assert.equal(list.length, 20);
-    const png = (await agent.request('resources/read', { uri })).result.contents[0];
-    assert.equal(png.mimeType, 'image/png');
-    const bytes = Buffer.from(png.blob, 'base64');
+    const img = (await agent.request('resources/read', { uri })).result.contents[0];
+    assert.equal(img.mimeType, 'image/jpeg');
+    const bytes = Buffer.from(img.blob, 'base64');
     assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),
       before.snapshot.resources.bundle.catalog.assets.find(a => a.asset_id === 'hike-slide-02').integrity.sha256);
     assert.ok((await agent.request('resources/read', { uri: uri.replace(run, 'other-run') })).error);

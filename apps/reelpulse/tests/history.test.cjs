@@ -25,7 +25,8 @@ test('delivery dataset is a valid seed that covers every month of 2025-2026', ()
   assert.equal(r.earliest.slice(0, 7), '2025-01'); assert.equal(r.latest.slice(0, 7), '2026-12');
   assert.ok(r.distinct_dates >= 200, `distinct dates ${r.distinct_dates}`);
   assert.equal(dataset.expected_counts.records, seed.posts.length);
-  assert.ok(dataset.sources.every(s => s.kind === 'synthetic' && s.generation.seed === 238 && s.generation.tool.endsWith('build-history.cjs')));
+  assert.ok(dataset.sources.some(s => s.kind === 'collected'));
+  assert.ok(dataset.sources.some(s => s.kind === 'synthetic' && s.generation.seed === 238 && s.generation.tool.endsWith('build-history.cjs')));
   // The evaluation fixture is included unchanged.
   const fixture = require('../fixtures/minimal.json');
   for (const p of fixture.posts) assert.deepEqual(seed.posts.find(x => x.id === p.id), p);
@@ -103,7 +104,7 @@ test('sponsored history posts were disclosed and released after their embargo', 
 });
 
 test('the full seed cannot be loaded before its latest stored fact', () => {
-  const rule = dataset.sources[0].generation.parameters.load_clock;
+  const rule = dataset.sources.find(s => s.generation?.parameters?.load_clock).generation.parameters.load_clock;
   assert.equal(rule.default_virtual_now, clock);
   const latest = app.pastFacts(seed).map(x => x.at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1);
   assert.equal(rule.minimum_virtual_now, latest);

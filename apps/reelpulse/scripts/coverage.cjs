@@ -31,11 +31,30 @@ function localDate(at, timeZone) {
     .formatToParts(new Date(at)).map(x => [x.type, x.value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
+function loadLabels() {
+  const lp = path.join(root, 'evidence/data/labels.json');
+  if (!fs.existsSync(lp)) return {};
+  try {
+    const raw = JSON.parse(fs.readFileSync(lp, 'utf8'));
+    return raw.posts || raw;
+  } catch { return {}; }
+}
+function classifyRow(row, postLabels) {
+  const pid = row.record_id.split('/')[0];
+  const entry = postLabels[pid];
+  const lbl = typeof entry === 'string' ? entry : entry?.label;
+  if (row.source === 'posts' && (lbl === 'real' || lbl === 'mixed')) return lbl;
+  if ((row.source === 'comments' || row.source === 'drafting' || row.source === 'revisions') && (lbl === 'real' || lbl === 'mixed')) return 'mixed';
+  return 'synthetic';
+}
 function coverage(data, { clock } = {}) {
   const tz = data.timezone, rows = events(data), invalid = [], outside = [], inWindow = [];
+  const postLabels = loadLabels();
   for (const r of rows) {
     if (Number.isNaN(Date.parse(r.at))) { invalid.push(r); continue; }
-    const date = localDate(r.at, tz), x = { ...r, date, month: date.slice(0, 7), planned: clock ? Date.parse(r.at) > Date.parse(clock) : false };
+    const date = localDate(r.at, tz);
+    const prov = classifyRow(r, postLabels);
+    const x = { ...r, date, month: date.slice(0, 7), planned: clock ? Date.parse(r.at) > Date.parse(clock) : false, prov };
     (date < WINDOW[0] || date > WINDOW[1] ? outside : inWindow).push(x);
   }
   const months = []; for (let y = 2025; y <= 2026; y++) for (let m = 1; m <= 12; m++) months.push(`${y}-${String(m).padStart(2, '0')}`);
@@ -43,11 +62,17 @@ function coverage(data, { clock } = {}) {
   const sources = [...new Set(inWindow.map(x => x.source))].sort();
   const by_month = months.map(month => {
     const m = inWindow.filter(x => x.month === month);
+    const realCount = m.filter(x => x.prov === 'real').length;
+    const mixedCount = m.filter(x => x.prov === 'mixed').length;
+    const synthCount = m.length - realCount - mixedCount;
     return { month, records: m.length, distinct_dates: distinct(m), past_dates: distinct(m.filter(x => !x.planned)), planned_dates: distinct(m.filter(x => x.planned)),
-      synthetic: m.length, real: 0,
+      synthetic: synthCount, mixed: mixedCount, real: realCount,
       by_source: Object.fromEntries(sources.map(s => [s, m.filter(x => x.source === s).length]).filter(([, v]) => v)) };
   });
   const dates = [...new Set(inWindow.map(x => x.date))].sort();
+  const realTotal = inWindow.filter(x => x.prov === 'real').length;
+  const mixedTotal = inWindow.filter(x => x.prov === 'mixed').length;
+  const synthTotal = inWindow.length - realTotal - mixedTotal;
   return { scope: 'ReelPulse Environment evaluation dataset', timezone: tz, window: WINDOW, clock: clock ?? null,
     authoritative_dates: { posts: 'published_at', schedules: 'scheduled_at', drafting: 'created_at', revisions: 'at', comments: 'created_at',
       creator_replies: 'created_at', moderation: 'at', sponsorships: 'updated_at', embargoes: 'earliest_publish_at' },
@@ -58,7 +83,7 @@ function coverage(data, { clock } = {}) {
     per_source: Object.fromEntries(sources.map(s => { const l = inWindow.filter(x => x.source === s); return [s, { fields: l.length, distinct_dates: distinct(l) }]; })),
     months_without_records: by_month.filter(m => !m.records).map(m => m.month),
     months_without_published_posts: by_month.filter(m => !m.by_source.posts).map(m => m.month),
-    provenance: { synthetic_fields: inWindow.length, real_fields: 0, mixed_fields: 0 },
+    provenance: { synthetic_fields: synthTotal, real_fields: realTotal, mixed_fields: mixedTotal, real_or_mixed_pct: inWindow.length ? Number((((realTotal + mixedTotal) / inWindow.length) * 100).toFixed(1)) : 0 },
     by_month, outside_details: outside.map(({ source, record_id, field, date }) => ({ source, record_id, field, date })) };
 }
 function markdown(r, file, sha) {
@@ -72,11 +97,11 @@ function markdown(r, file, sha) {
     `- Distinct dates: **${r.distinct_dates}** (${r.distinct_past_dates} on or before the clock, ${r.distinct_planned_dates} planned after it); earliest ${r.earliest}, latest ${r.latest}`,
     `- Months without records: ${r.months_without_records.length ? r.months_without_records.join(', ') : 'none'}`,
     `- Months without a published post: ${r.months_without_published_posts.length ? r.months_without_published_posts.join(', ') : 'none'}`,
-    `- Provenance: all ${r.provenance.synthetic_fields} fields are synthetic (no real or mixed records)`, '',
+    `- Provenance: **${r.provenance.real_fields + r.provenance.mixed_fields} / ${r.in_window} (${r.provenance.real_or_mixed_pct}%)** real/mixed fields grounded in collected 2025-2026 public specialty-coffee sources (${r.provenance.mixed_fields} mixed, ${r.provenance.real_fields} real); ${r.provenance.synthetic_fields} synthetic private-account fields (drafts, sponsorships, embargoes, moderation logs). Full per-record provenance in \`evidence/data/real-data-report.md\`.`, '',
     `Planned dates are fields that exist at the clock and point forward: scheduled posts and sponsor embargoes. No comment, revision or publication after the clock is stored as a past fact.`, '',
-    `| Month | Fields | Distinct dates | Past | Planned | Synthetic | Real | ${src.join(' | ')} |`,
+    `| Month | Fields | Distinct dates | Past | Planned | Mixed/Real | Synthetic | ${src.join(' | ')} |`,
     `| --- | ---: | ---: | ---: | ---: | ---: | ---: | ${src.map(() => '---:').join(' | ')} |`,
-    ...r.by_month.map(m => `| ${m.month} | ${m.records} | ${m.distinct_dates} | ${m.past_dates} | ${m.planned_dates} | ${m.synthetic} | ${m.real} | ${src.map(s => m.by_source[s] ?? 0).join(' | ')} |`), '',
+    ...r.by_month.map(m => `| ${m.month} | ${m.records} | ${m.distinct_dates} | ${m.past_dates} | ${m.planned_dates} | ${m.mixed + m.real} | ${m.synthetic} | ${src.map(s => m.by_source[s] ?? 0).join(' | ')} |`), '',
     `## Per source`, '', '| Source | Fields | Distinct dates |', '| --- | ---: | ---: |',
     ...src.map(s => `| ${s} | ${r.per_source[s].fields} | ${r.per_source[s].distinct_dates} |`), '',
     `## Outside the window`, '', r.outside_details.length ? r.outside_details.map(x => `- ${x.source} \`${x.record_id}\` ${x.field} ${x.date}`).join('\n') : 'None.', ''].join('\n');

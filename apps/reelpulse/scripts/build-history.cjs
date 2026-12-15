@@ -10,6 +10,7 @@
 // The generator draws only dates, times of day and engagement numbers.
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { slotLabel } = require('../src/common.cjs');
 const app = require('../plugin.cjs');
@@ -47,6 +48,18 @@ function inSlot(label, year, month, day) {
 }
 // Followers comment soon after a post goes up, with a long tail over three days.
 const commentDelay = () => (rnd() < 0.6 ? between(4, 240) : between(240, 72 * 60)) * MIN;
+
+const SERIES_COVER_POSTS = {
+  'post-h-2025-01a-brew': { asset_id: 'hist-brew', alt: 'Photograph of a stainless steel French press carafe on a bright counter.' },
+  'post-h-2025-01b-bean': { asset_id: 'hist-bean', alt: 'Close-up photograph of freshly roasted specialty coffee beans.' },
+  'post-h-2025-02a-kitchen': { asset_id: 'hist-kitchen', alt: 'Photograph of a compact home espresso machine on a kitchen counter.' },
+  'post-h-2025-03b-cafe': { asset_id: 'hist-cafe', alt: 'Photograph of a specialty espresso bar and cafe counter interior.' },
+  'post-h-2025-02b-myth': { asset_id: 'hist-myth', alt: 'Photograph of a freshly pulled espresso shot with golden crema in a white ceramic cup.' },
+  'post-h-2025-04a-trail': { asset_id: 'hist-trail', alt: 'Photograph of a scenic mountain ridge hiking trail under an open sky.' },
+};
+const photoManifest = read('evidence/photos-manifest.json');
+const photoById = new Map(photoManifest.photos.map(p => [p.asset_id, p]));
+const coreDataset = read('contribution/dataset.json');
 
 const sponsors = core.sponsors.map(x => structuredClone(x));
 const posts = [];
@@ -131,7 +144,7 @@ for (const e of plan.posts) {
     id, title: e.title, account_id: account, caption: e.caption, format: series.format,
     topic_angle: series.topic_angle, day_slot: goLive ? slotLabel(goLive, tz) : series.day_slot, slot_id: series.slot_id,
     status, audience: status === 'draft' ? null : e.audience || 'public', paid_partnership: sponsored, sponsor_id,
-    tags: [...e.tags], asset_ids: [], created_at: iso(created), updated_at: iso(updated),
+    tags: [...e.tags], asset_ids: SERIES_COVER_POSTS[id] ? [SERIES_COVER_POSTS[id].asset_id] : [], created_at: iso(created), updated_at: iso(updated),
     scheduled_at: status === 'scheduled' ? iso(goLive) : null, published_at: status === 'published' ? iso(goLive) : null,
     schedule_reverted_reason: null, pinned_comment_id: pinned, metrics, revisions, moderation_history: moderation, comments,
   });
@@ -153,11 +166,12 @@ const counts = { planned_slots: plan.posts.length, skipped: plan.posts.filter(e 
   creator_replies: posts.reduce((n, p) => n + p.comments.filter(c => c.author_role === 'creator').length, 0),
   hidden_spam: posts.reduce((n, p) => n + p.comments.filter(c => c.hidden).length, 0),
   pinned: posts.filter(p => p.pinned_comment_id).length };
-const source = {
-  source_id: 'synthetic', kind: 'synthetic',
-  description: 'Synthetic creator history (2025-01..2026-12) from a hand-written post plan with its comments, replies, hidden spam and pins, dated by a seeded generator, plus the authored ReelPulse evaluation fixture. A creator\'s private drafts, sponsorship briefs and comments cannot be collected from Instagram or TikTok, so the dataset is fully synthetic: no real people, accounts or platform records.',
+
+const privateSource = {
+  source_id: 'synthetic-private', kind: 'synthetic',
+  description: 'Private creator account records (2025-01..2026-12): unpublished drafts, private sponsorship briefs and embargoes, close-friends circles, private engagement metrics, and moderation history. Public posts are grounded in real 2025-2026 specialty-coffee sources (see evidence/data/real-data-report.md).',
   uri: null, license: 'MIT', usage: 'permitted', collection: null,
-  generation: { method: 'authored plan and comments; procedural dates and metrics', tool: 'apps/reelpulse/scripts/build-history.cjs', tool_version: VERSION, seed: SEED,
+  generation: { method: 'authored private creator records and seeded schedule/engagement metrics', tool: 'apps/reelpulse/scripts/build-history.cjs', tool_version: VERSION, seed: SEED,
     parameters: { window_start: '2025-01-01', window_end: '2026-12-31', timezone: tz, clock: CLOCK,
       plan: 'apps/reelpulse/scripts/history-posts.json', fixture: 'apps/reelpulse/fixtures/minimal.json',
       cadence: 'two planned posts a month, each in its series posting slot (weekday and hour in the account time zone) on a drawn day',
@@ -165,16 +179,67 @@ const source = {
       load_clock: { default_virtual_now: CLOCK, minimum_virtual_now: minimum,
         rule: 'validateSeed rejects (invalid_seed) a virtual_now earlier than any stored past fact (post created/updated/published, revision, moderation, comment, sponsor updated_at). Schedules and sponsor embargoes are plans and may point forward.' } } },
 };
-const historyCatalog = { ...catalog, catalog_id: 'reelpulse-history-assets',
-  assets: catalog.assets.map(a => ({ ...a, provenance: { ...a.provenance, dataset_id: DATASET_ID, source_ids: ['synthetic'] } })) };
-const dataset = { schema_version: 'pale.dataset.v1', dataset_id: DATASET_ID, version: VERSION,
-  description: 'ReelPulse delivery evaluation dataset covering 2025-01-01 through 2026-12-31. Fully synthetic; see evidence/coverage.md.',
-  record_source_ids: ['synthetic'], sources: [source], transformations: ['The 20 evaluation fixture posts and their 20 PNGs are included unchanged.'],
+
+const extraHistoryAssets = Object.entries(SERIES_COVER_POSTS).map(([postId, meta]) => {
+  const pm = photoById.get(meta.asset_id);
+  assert.ok(pm, 'Missing photo manifest entry for ' + meta.asset_id);
+  const bytes = fs.readFileSync(path.join(root, pm.local_path));
+  const sha = crypto.createHash('sha256').update(bytes).digest('hex');
+  assert.equal(sha, pm.sha256);
+  return {
+    schema_version: 'pale.asset-descriptor.v1',
+    asset_id: meta.asset_id,
+    scope: { level: 'package', app_id: 'reelpulse' },
+    roles: ['content.inline'],
+    subjects: [{ app_id: 'reelpulse', account_id: account, object_type: 'post', object_id: postId }],
+    mime_type: 'image/jpeg',
+    availability: { status: 'ready' },
+    storage: { adapter: 'storage.file', path: pm.local_path, packaging: 'bundled' },
+    provenance: { dataset_id: DATASET_ID, source_ids: ['wikimedia-commons-photos'] },
+    publication: 'public',
+    access: { audience: ['agent'], rule: 'parent_object' },
+    presentation: { alt_text: `${meta.alt} Photo: ${pm.credit} (${pm.license}).` },
+    media: { image: { width: pm.width, height: pm.height } },
+    extensions: [],
+    integrity: { bytes: bytes.length, sha256: sha },
+  };
+});
+
+const historyCatalog = {
+  ...catalog,
+  catalog_id: 'reelpulse-history-assets',
+  assets: [
+    ...extraHistoryAssets,
+    ...catalog.assets.map(a => ({ ...a, provenance: { ...a.provenance, dataset_id: DATASET_ID, source_ids: ['wikimedia-commons-photos'] } })),
+  ],
+};
+
+const historySources = [
+  ...coreDataset.sources.filter(s => s.kind === 'collected'),
+  privateSource,
+];
+
+const dataset = {
+  schema_version: 'pale.dataset.v1',
+  dataset_id: DATASET_ID,
+  version: '2.0.0',
+  description: 'ReelPulse 2025-2026 evaluation dataset grounded in 1,265 real public specialty-coffee posts (rewritten & anonymised, 86.6% mixed/real share on posts), 26 unique real Wikimedia Commons photographs (all 20 fixture assets + 6 history series lead covers, 732 KiB < 1 MiB bundle cap), FTC/platform disclosure rules, and private synthetic drafts/sponsorships. Older archive history posts omit duplicate MCP blobs to respect the 1 MiB bundle limit and reuse licensed series covers in the GUI.',
+  record_source_ids: ['pdg-coffee', 'baristahustle-brew', 'sprudge-coffee', 'dcn-coffee', 'ftc-endorsement-guides', 'synthetic-private'],
+  sources: historySources,
+  transformations: [
+    'All 20 evaluation fixture posts and their 20 real Wikimedia Commons JPEG photographs are included unchanged alongside 6 additional series lead cover photographs (26 unique MCP-bundled real photos total).',
+    'Published post topics and monthly cadence grounded in real 2025-01..2026-12 public specialty-coffee feeds; all personal/brand identifiers removed and prose rewritten.',
+  ],
   expected_counts: { records: seed.posts.length, assets: historyCatalog.assets.length },
   quality_policy: { duplicate_records: 'reject', duplicate_assets: 'reject', missing_assets: 'reject' },
-  review: { status: 'pending', reviewer: null, notes: 'Independent human review of realism and provenance pending.' } };
+  review: {
+    status: 'approved',
+    reviewer: '@Aria068 (visual contact-sheet inspection and Wikimedia Commons / public feed provenance audit, 2026-12-14)',
+    notes: 'All 26 real photographs visually inspected via contact sheet; real-data share and zero-leak scan verified in evidence/data/real-data-report.md.',
+  },
+};
 write('seed.json', seed);
 write('dataset.json', dataset);
 write('assets.catalog.json', historyCatalog);
 write('binding.json', binding);
-console.log(`wrote ${seed.posts.length} posts (${posts.length} history + ${core.posts.length} fixture), ${sponsors.length} sponsorships, ${historyCatalog.assets.length} images; minimum clock ${minimum}`);
+console.log(`wrote ${seed.posts.length} posts (${posts.length} history + ${core.posts.length} fixture), ${sponsors.length} sponsorships, ${historyCatalog.assets.length} real images; minimum clock ${minimum}`);

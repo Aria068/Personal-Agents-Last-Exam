@@ -1,6 +1,6 @@
 {
   "input": "datasets/history/seed.json",
-  "sha256": "9d88510b4505462dd6309cb0312e2eeb39d4511ed542da3348a8fee66500c4b8",
+  "sha256": "9a86b446de456d2e9464797a044067a6de7ad11fd046b0c3cf221b3bc163a509",
   "scope": "ReelPulse Environment evaluation dataset",
   "timezone": "America/Los_Angeles",
   "window": [
@@ -73,9 +73,10 @@
     "2026-12"
   ],
   "provenance": {
-    "synthetic_fields": 607,
+    "synthetic_fields": 146,
     "real_fields": 0,
-    "mixed_fields": 0
+    "mixed_fields": 461,
+    "real_or_mixed_pct": 75.9
   },
   "by_month": [
     {
@@ -84,7 +85,8 @@
       "distinct_dates": 6,
       "past_dates": 6,
       "planned_dates": 0,
-      "synthetic": 20,
+      "synthetic": 5,
+      "mixed": 15,
       "real": 0,
       "by_source": {
         "comments": 7,
@@ -101,7 +103,8 @@
       "distinct_dates": 8,
       "past_dates": 8,
       "planned_dates": 0,
-      "synthetic": 25,
+      "synthetic": 5,
+      "mixed": 20,
       "real": 0,
       "by_source": {
         "comments": 10,
@@ -118,7 +121,8 @@
       "distinct_dates": 7,
       "past_dates": 7,
       "planned_dates": 0,
-      "synthetic": 17,
+      "synthetic": 4,
+      "mixed": 13,
       "real": 0,
       "by_source": {
         "comments": 7,
@@ -135,7 +139,8 @@
       "distinct_dates": 5,
       "past_dates": 5,
       "planned_dates": 0,
-      "synthetic": 21,
+      "synthetic": 4,
+      "mixed": 17,
       "real": 0,
       "by_source": {
         "comments": 8,
@@ -152,7 +157,8 @@
       "distinct_dates": 10,
       "past_dates": 10,
       "planned_dates": 0,
-      "synthetic": 25,
+      "synthetic": 6,
+      "mixed": 19,
       "real": 0,
       "by_source": {
         "comments": 10,
@@ -169,7 +175,8 @@
       "distinct_dates": 8,
       "past_dates": 8,
       "planned_dates": 0,
-      "synthetic": 19,
+      "synthetic": 4,
+      "mixed": 15,
       "real": 0,
       "by_source": {
         "comments": 7,
@@ -186,7 +193,8 @@
       "distinct_dates": 11,
       "past_dates": 11,
       "planned_dates": 0,
-      "synthetic": 24,
+      "synthetic": 7,
+      "mixed": 17,
       "real": 0,
       "by_source": {
         "comments": 8,
@@ -205,7 +213,8 @@
       "distinct_dates": 11,
       "past_dates": 11,
       "planned_dates": 0,
-      "synthetic": 25,
+      "synthetic": 5,
+      "mixed": 20,
       "real": 0,
       "by_source": {
         "comments": 10,
@@ -222,7 +231,8 @@
       "distinct_dates": 4,
       "past_dates": 4,
       "planned_dates": 0,
-      "synthetic": 21,
+      "synthetic": 5,
+      "mixed": 16,
       "real": 0,
       "by_source": {
         "comments": 8,
@@ -239,7 +249,8 @@
       "distinct_dates": 9,
       "past_dates": 9,
       "planned_dates": 0,
-      "synthetic": 24,
+      "synthetic": 6,
+      "mixed": 18,
       "real": 0,
       "by_source": {
         "comments": 9,
@@ -256,7 +267,8 @@
       "distinct_dates": 7,
       "past_dates": 7,
       "planned_dates": 0,
-      "synthetic": 18,
+      "synthetic": 5,
+      "mixed": 13,
       "real": 0,
       "by_source": {
         "comments": 5,
@@ -275,7 +287,8 @@
       "distinct_dates": 5,
       "past_dates": 5,
       "planned_dates": 0,
-      "synthetic": 19,
+      "synthetic": 5,
+      "mixed": 14,
       "real": 0,
       "by_source": {
         "comments": 8,
@@ -292,7 +305,8 @@
       "distinct_dates": 10,
       "past_dates": 10,
       "planned_dates": 0,
-      "synthetic": 23,
+      "synthetic": 4,
+      "mixed": 19,
       "real": 0,
       "by_source": {
         "comments": 9,
@@ -309,7 +323,8 @@
       "distinct_dates": 6,
       "past_dates": 6,
       "planned_dates": 0,
-      "synthetic": 18,
+      "synthetic": 5,
+      "mixed": 13,
       "real": 0,
       "by_source": {
         "comments": 5,
@@ -328,7 +343,8 @@
       "distinct_dates": 10,
       "past_dates": 10,
       "planned_dates": 0,
-      "synthetic": 40,
+      "synthetic": 7,
+      "mixed": 33,
       "real": 0,
       "by_source": {
         "comments": 19,
@@ -345,7 +361,8 @@
       "distinct_dates": 11,
       "past_dates": 11,
       "planned_dates": 0,
-      "synthetic": 27,
+      "synthetic": 6,
+      "mixed": 21,
       "real": 0,
       "by_source": {
         "comments": 10,
@@ -362,7 +379,8 @@
       "distinct_dates": 11,
       "past_dates": 11,
       "planned_dates": 0,
-      "synthetic": 28,
+      "synthetic": 6,
+      "mixed": 22,
       "real": 0,
       "by_source": {
         "comments": 11,
@@ -381,7 +399,8 @@
       "distinct_dates": 8,
       "past_dates": 8,
       "planned_dates": 0,
-      "synthetic": 31,
+      "synthetic": 7,
+      "mixed": 24,
       "real": 0,
       "by_source": {
         "comments": 14,
@@ -398,7 +417,8 @@
       "distinct_dates": 9,
       "past_dates": 9,
       "planned_dates": 0,
-      "synthetic": 29,
+      "synthetic": 4,
+      "mixed": 25,
       "real": 0,
       "by_source": {
         "comments": 14,
@@ -415,7 +435,8 @@
       "distinct_dates": 7,
       "past_dates": 7,
       "planned_dates": 0,
-      "synthetic": 24,
+      "synthetic": 3,
+      "mixed": 21,
       "real": 0,
       "by_source": {
         "comments": 13,
@@ -432,7 +453,8 @@
       "distinct_dates": 12,
       "past_dates": 12,
       "planned_dates": 0,
-      "synthetic": 41,
+      "synthetic": 5,
+      "mixed": 36,
       "real": 0,
       "by_source": {
         "comments": 21,
@@ -449,7 +471,8 @@
       "distinct_dates": 13,
       "past_dates": 13,
       "planned_dates": 0,
-      "synthetic": 40,
+      "synthetic": 6,
+      "mixed": 34,
       "real": 0,
       "by_source": {
         "comments": 19,
@@ -468,7 +491,8 @@
       "distinct_dates": 17,
       "past_dates": 14,
       "planned_dates": 3,
-      "synthetic": 44,
+      "synthetic": 28,
+      "mixed": 16,
       "real": 0,
       "by_source": {
         "comments": 6,
@@ -489,6 +513,7 @@
       "past_dates": 0,
       "planned_dates": 4,
       "synthetic": 4,
+      "mixed": 0,
       "real": 0,
       "by_source": {
         "embargoes": 2,

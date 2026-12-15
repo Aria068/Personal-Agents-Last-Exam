@@ -1,0 +1,98 @@
+{
+  "schema": "reelpulse.gui-clickthrough.v1",
+  "verified_at": "2026-12-14",
+  "seed": "datasets/history/seed.json",
+  "checks": [
+    {
+      "step": "desktop_profile_grid",
+      "url": "/",
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "mobileHeaderHeight": 0,
+      "navClipped": false,
+      "imgCount": 64,
+      "brokenCount": 0
+    },
+    {
+      "step": "desktop_post_carousel",
+      "url": "/posts/post-hike-carousel",
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "mobileHeaderHeight": 0,
+      "navClipped": false,
+      "imgCount": 7,
+      "brokenCount": 0
+    },
+    {
+      "step": "desktop_post_moderation",
+      "url": "/posts/post-pub-tue-grinder-1",
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "mobileHeaderHeight": 0,
+      "navClipped": false,
+      "imgCount": 7,
+      "brokenCount": 0
+    },
+    {
+      "step": "desktop-planner",
+      "url": "/planner",
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "mobileHeaderHeight": 0,
+      "navClipped": false,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "step": "desktop-sponsors",
+      "url": "/sponsors",
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "mobileHeaderHeight": 0,
+      "navClipped": false,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "step": "desktop-insights",
+      "url": "/insights",
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "mobileHeaderHeight": 0,
+      "navClipped": false,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "step": "desktop-circles",
+      "url": "/circles",
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "mobileHeaderHeight": 0,
+      "navClipped": false,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "step": "mobile_profile_grid",
+      "url": "/",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "mobileHeaderHeight": 112,
+      "navClipped": false,
+      "imgCount": 64,
+      "brokenCount": 0
+    },
+    {
+      "step": "mobile_post_detail",
+      "url": "/posts/post-pub-tue-grinder-1",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "mobileHeaderHeight": 112,
+      "navClipped": false,
+      "imgCount": 7,
+      "brokenCount": 0
+    }
+  ],
+  "passed": true
+}

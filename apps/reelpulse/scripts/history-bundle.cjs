@@ -19,7 +19,7 @@ function loadSeedArgs({ virtual_now } = {}) {
   if (virtual_now === undefined) {
     const dataset = json('dataset.json');
     return { data: json('seed.json'), bundle: historyBundle(), binding: json('binding.json'),
-      virtual_now: dataset.sources[0].generation.parameters.load_clock.default_virtual_now };
+      virtual_now: dataset.sources.find(s => s.generation?.parameters?.load_clock).generation.parameters.load_clock.default_virtual_now };
   }
   const at = seedAt(virtual_now);
   return { data: at.data, bundle: { dataset: at.dataset, catalog: at.catalog, blobs: blobsOf(at.catalog) }, binding: at.binding, virtual_now };
