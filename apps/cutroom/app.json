@@ -31,11 +31,11 @@
       "synthetic"
     ],
     "resources": true,
-    "ui": "none",
+    "ui": "web",
     "real_delivery": false
   },
   "limitations": [
-    "Simulated release only; no video encoding, streaming, GUI or external delivery."
+    "Local workspace release only; no video encoding, streaming, or external upload."
   ],
   "dataset": "contribution/dataset.json",
   "resources": {

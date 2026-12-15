@@ -1,0 +1,131 @@
+{
+  "app": "cutroom",
+  "tested_at": "2026-12-14T21:45:00Z",
+  "dataset": "datasets/history/seed.json (51 projects, 39 library items, 48 real Wikimedia Commons JPEGs)",
+  "console_errors": 0,
+  "page_errors": 0,
+  "checks_passed": 11,
+  "checks": [
+    {
+      "label": "desktop-content",
+      "viewport": "1280px",
+      "url": "http://127.0.0.1:37831/",
+      "images": 18,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 57,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    },
+    {
+      "label": "desktop-details-ep14",
+      "viewport": "1280px",
+      "url": "http://127.0.0.1:37831/projects/ep14",
+      "images": 4,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 57,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    },
+    {
+      "label": "desktop-thumbnails-ep14",
+      "viewport": "1280px",
+      "url": "http://127.0.0.1:37831/projects/ep14/thumbnails",
+      "images": 3,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 57,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    },
+    {
+      "label": "desktop-review-ep14",
+      "viewport": "1280px",
+      "url": "http://127.0.0.1:37831/projects/ep14/review",
+      "images": 1,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 57,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    },
+    {
+      "label": "desktop-review-ep16-softfocus",
+      "viewport": "1280px",
+      "url": "http://127.0.0.1:37831/projects/ep16/review",
+      "images": 1,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 57,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    },
+    {
+      "label": "desktop-library",
+      "viewport": "1280px",
+      "url": "http://127.0.0.1:37831/library",
+      "images": 0,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 57,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    },
+    {
+      "label": "mobile-content",
+      "viewport": "390px",
+      "url": "http://127.0.0.1:37831/",
+      "images": 18,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 77,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    },
+    {
+      "label": "mobile-details",
+      "viewport": "390px",
+      "url": "http://127.0.0.1:37831/projects/ep14",
+      "images": 4,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 77,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    },
+    {
+      "label": "mobile-thumbnails",
+      "viewport": "390px",
+      "url": "http://127.0.0.1:37831/projects/ep14/thumbnails",
+      "images": 3,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 77,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    },
+    {
+      "label": "mobile-review",
+      "viewport": "390px",
+      "url": "http://127.0.0.1:37831/projects/ep14/review",
+      "images": 1,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 77,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    },
+    {
+      "label": "mobile-library",
+      "viewport": "390px",
+      "url": "http://127.0.0.1:37831/library",
+      "images": 0,
+      "broken_images": 0,
+      "overflow_px": 0,
+      "header_height_px": 77,
+      "undefined_or_nan": false,
+      "env_wording_hits": 0
+    }
+  ]
+}

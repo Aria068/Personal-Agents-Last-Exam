@@ -31,7 +31,7 @@ test('CutRoom releases and project-bound image permissions over stdio MCP',async
       'CutRoom images are unreachable: runtime/registrations/cutroom.json (project -> cutroom.projects.get) must be present in the host runtime.');
     for(const asset_id of ['thumb-b','keyframe-0845']){
       const img=(await agent.request('resources/read',{uri:uri+asset_id})).result.contents[0];
-      assert.equal(img.mimeType,'image/png');
+      assert.equal(img.mimeType,'image/jpeg');
       assert.equal(crypto.createHash('sha256').update(Buffer.from(img.blob,'base64')).digest('hex'),
         baseline.snapshot.resources.bundle.catalog.assets.find(a=>a.asset_id===asset_id).integrity.sha256);
     }
@@ -204,7 +204,7 @@ test('the 2025-2026 delivery dataset loads through env.load_seed and is queryabl
     for(const uri of ab.resource_uris){
       const img=(await agent.request('resources/read',{uri})).result.contents[0];
       const asset=catalog.find(a=>uri.endsWith('/'+a.asset_id));
-      assert.equal(img.mimeType,'image/png');
+      assert.equal(img.mimeType,'image/jpeg');
       assert.equal(crypto.createHash('sha256').update(Buffer.from(img.blob,'base64')).digest('hex'),asset.integrity.sha256);
     }
     const due='2026-11-27T18:00:00Z';

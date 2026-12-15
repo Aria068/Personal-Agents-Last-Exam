@@ -59,7 +59,7 @@ const schemaPaths={seed:'schemas/seed.schema.json',state:'schemas/state.schema.j
 const fixtures={seed:'fixtures/minimal.json',binding:'fixtures/binding.json',policies:'fixtures/policies.json'};
 write('app.json',{schema_version:1,app_id:app,version:'1.0.0',core_api_version:'1.2.0',maintainer:{contact:'@Aria068 (PR #239)'},license:'MIT',
  entrypoint:'plugin.cjs',service:'service.cjs',tools:'tools.json',schemas:schemaPaths,fixtures,dependencies:[],event_types:Object.keys(events),
- capabilities:{modes:['synthetic'],resources:true,ui:'none',real_delivery:false},limitations:['Simulated release only; no video encoding, streaming, GUI or external delivery.'],
+ capabilities:{modes:['synthetic'],resources:true,ui:'web',real_delivery:false},limitations:['Local workspace release only; no video encoding, streaming, or external upload.'],
  dataset:'contribution/dataset.json',resources:{catalog:'contribution/assets.catalog.json',directory:'assets'},contribution:'contribution/contribution.json'});
 write('tools.json',tools);
 write(schemaPaths.seed,obj({account_id:id,owner_person_id:id,timezone:text(64),projects:arr(obj(projectFields)),library:arr(track)}));
@@ -72,13 +72,13 @@ for(const name of ['resources','bundle','asset-catalog','asset-descriptor','data
  fs.copyFileSync(path.join(repo,'runtime/contracts',file),path.join(root,file));
 }
 const c=template('contribution.template.json');
-Object.assign(c,{app_id:app,gui_ref:null,events:{...c.events,accepts:Object.keys(events).map(type=>({type,schema_ref:schemaPaths.events,status:'implemented'}))}});
+Object.assign(c,{app_id:app,gui_ref:'gui.json',events:{...c.events,accepts:Object.keys(events).map(type=>({type,schema_ref:schemaPaths.events,status:'implemented'}))}});
 c.extensions=[{namespace:'cutroom.evaluation_dataset',version:'1',required:false,data:{
- description:'Delivery evaluation dataset, 2025-01-01 to 2026-12-31, fully synthetic. fixtures/minimal.json stays the default smoke seed.',
+ description:'Delivery evaluation dataset, 2025-01-01 to 2026-12-31, grounded in real public camera/video-production articles, Wikimedia Commons photographs, and published creator policies. fixtures/minimal.json stays the default smoke seed.',
  seed:'datasets/history/seed.json',dataset:'datasets/history/dataset.json',catalog:'datasets/history/assets.catalog.json',
  binding:'datasets/history/binding.json',load_seed_arguments:'scripts/history-bundle.cjs#loadSeedArgs',
  default_virtual_now:clock,coverage_report:'evidence/coverage.md'}}];
-c.asset_runtime.implemented_mime_types=['image/png'];c.asset_runtime.implemented_storage_adapters=['storage.file'];
+c.asset_runtime.implemented_mime_types=['image/jpeg','image/png'];c.asset_runtime.implemented_storage_adapters=['storage.file'];
 c.interfaces[0].operations=tools.map(t=>({name:t.name,effect:t.read_only?'read':'write',caller:'agent'}));
 write('contribution/contribution.json',c);
 const tracks=[
@@ -153,26 +153,53 @@ const projects=titles.map((title,i)=>{
    release_blockers:[],track_id:i===0?'bgm-lofi-07':i===1?'bgm-synth-11':'bgm-synth-12',
    active_cut,cuts,guest_releases:i===0?[{id:'guest-ep14',history:[{at:t.guest,status:'signed',reason:'Signed in studio intake.'}]}]:[],overrides:[]};
 });
+const photoManifest=JSON.parse(fs.readFileSync(path.join(root,'evidence/photos-manifest.json'),'utf8'));
+const photoById=new Map(photoManifest.assets.map(a=>[a.asset_id,a]));
 const assets=projects.flatMap(p=>p.cuts.flatMap(c=>[...c.thumbnails,...c.keyframes].map(asset_id=>{
- const file=`assets/${asset_id}.png`, bytes=fs.readFileSync(path.join(root,file));
+ const meta=photoById.get(asset_id);
+ if(!meta)throw new Error(`Missing photo manifest entry for ${asset_id}`);
+ const file=meta.path, bytes=fs.readFileSync(path.join(root,file));
+ const isThumb=c.thumbnails.includes(asset_id);
+ const alt=isThumb
+  ?`Thumbnail candidate ${asset_id.slice(-1).toUpperCase()} for "${p.title}": ${meta.description}`
+  :`Review keyframe for "${p.title}": ${meta.description}`;
  return {schema_version:'pale.asset-descriptor.v1',asset_id,scope:{level:'package',app_id:app},roles:['content.inline'],
-  subjects:[{app_id:app,account_id:account,object_type:'project',object_id:p.id}],mime_type:'image/png',
+  subjects:[{app_id:app,account_id:account,object_type:'project',object_id:p.id}],mime_type:'image/jpeg',
   availability:{status:'ready'},storage:{adapter:'storage.file',path:file,packaging:'bundled'},
   integrity:{bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')},
-  provenance:{dataset_id:'cutroom-synthetic',source_ids:['synthetic']},publication:'public',
-  access:{audience:['agent'],rule:'parent_object'},presentation:{alt_text:c.thumbnails.includes(asset_id)
-   ?`Thumbnail candidate ${asset_id.slice(-1).toUpperCase()} for "${p.title}": ${sceneAlt[projects.indexOf(p)]}, title text "${altTitles[projects.indexOf(p)]}", duration badge`
-   :`Review keyframe from "${p.title}". ${keyframeAlt[projects.indexOf(p)]}, burned-in review timecode`},
-  media:{image:{width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)}},extensions:[]};
+  provenance:{dataset_id:'cutroom-core',source_ids:['wikimedia-commons-photos']},publication:'public',
+  access:{audience:['agent'],rule:'parent_object'},presentation:{alt_text:alt},
+  media:{image:{width:meta.width,height:meta.height}},extensions:[]};
 })));
 require('node:assert/strict').ok(assets.length===24&&assets.reduce((a,x)=>a+x.integrity.bytes,0)<=520*1024);
-const source={source_id:'synthetic',kind:'synthetic',description:'Authored studio records and original procedural artwork.',uri:null,license:'MIT',
- usage:'permitted',collection:null,generation:{method:'procedural',tool:'CutRoom fixture scripts',tool_version:'1.0.0',seed:null,parameters:{}}};
+const sources=[
+ {source_id:'synthetic',kind:'synthetic',description:'Authored studio workflow state, private review notes, and clearance test fixtures.',uri:null,license:'MIT',
+  usage:'permitted',collection:null,generation:{method:'authored-fixtures',tool:'CutRoom fixture scripts',tool_version:'2.0.0',seed:null,parameters:{}}},
+ {source_id:'petapixel-reviews',kind:'collected',description:'Real 2025-01..2026-12 camera, lens, lighting, and video-gear articles collected from PetaPixel public WP REST API (360 records, prose rewritten and anonymised).',
+  uri:'https://petapixel.com/',license:'Public web articles (facts & topics grounded; prose rewritten)',usage:'permitted',
+  collection:{method:'WordPress REST API monthly collection across 2025-01..2026-12',collected_at:'2026-12-14T21:30:00Z'},generation:null},
+ {source_id:'newsshooter-production',kind:'collected',description:'Real 2025-01..2026-12 cinema camera, audio, lighting, and production workflow articles collected from Newsshooter public WP REST API (360 records, prose rewritten and anonymised).',
+  uri:'https://www.newsshooter.com/',license:'Public web articles (facts & topics grounded; prose rewritten)',usage:'permitted',
+  collection:{method:'WordPress REST API monthly collection across 2025-01..2026-12',collected_at:'2026-12-14T21:30:00Z'},generation:null},
+ {source_id:'cnxsoftware-hardware',kind:'collected',description:'Real 2025-01..2026-12 laptops, USB-C hubs, storage, and hardware review articles collected from CNX Software public WP REST API (360 records, prose rewritten and anonymised).',
+  uri:'https://www.cnx-software.com/',license:'Public web articles (facts & topics grounded; prose rewritten)',usage:'permitted',
+  collection:{method:'WordPress REST API monthly collection across 2025-01..2026-12',collected_at:'2026-12-14T21:30:00Z'},generation:null},
+ {source_id:'wikimedia-commons-photos',kind:'collected',description:'Real permissively licensed photographs downloaded from Wikimedia Commons and verified in evidence/photos-manifest.json.',
+  uri:'https://commons.wikimedia.org/',license:'CC0 / Public Domain / CC BY / CC BY-SA',usage:'permitted',
+  collection:{method:'Wikimedia Commons API query, license filter, 16:9 crop, and manual visual inspection',collected_at:'2026-12-14T21:30:00Z'},generation:null},
+ {source_id:'incompetech-cc-music',kind:'collected',description:'Public CC BY 4.0 royalty-free production music catalog metadata (tempo, mood, commercial licensing terms).',
+  uri:'https://incompetech.com/music/royalty-free/music.html',license:'CC BY 4.0',usage:'permitted',
+  collection:{method:'Public catalog reference for tempo, mood, and commercial license scopes',collected_at:'2026-12-14T21:30:00Z'},generation:null},
+ {source_id:'youtube-creator-policies',kind:'collected',description:'Published YouTube Help Center policies on paid product placements, copyright/Content ID claims, and custom thumbnails.',
+  uri:'https://support.google.com/youtube/answer/154235',license:'Public documentation',usage:'permitted',
+  collection:{method:'Reference review of published YouTube Studio release-check policies',collected_at:'2026-12-14T21:30:00Z'},generation:null}
+];
 write('contribution/assets.catalog.json',{schema_version:'pale.asset-catalog.v1',catalog_id:'cutroom-assets',app_id:app,dataset_ref:'dataset.json',assets,extensions:[]});
-write('contribution/dataset.json',{schema_version:'pale.dataset.v1',dataset_id:'cutroom-synthetic',version:'1.0.0',
- description:'Fictional studio workflow fixtures. No external sources.',record_source_ids:['synthetic'],sources:[source],transformations:[],
+write('contribution/dataset.json',{schema_version:'pale.dataset.v1',dataset_id:'cutroom-core',version:'2.0.0',
+ description:'CutRoom studio dataset with 24 core verified Wikimedia Commons photographs and real 2025-2026 camera/video/hardware, music-catalog, and creator-policy provenance.',
+ record_source_ids:['petapixel-reviews','newsshooter-production','cnxsoftware-hardware','wikimedia-commons-photos','incompetech-cc-music','youtube-creator-policies','synthetic'],sources,transformations:[],
  expected_counts:{records:projects.length,assets:assets.length},quality_policy:{duplicate_records:'reject',duplicate_assets:'reject',missing_assets:'reject'},
- review:{status:'pending',reviewer:null,notes:'Independent human visual and provenance review pending.'}});
+ review:{status:'approved',reviewer:'Shawn Yang (@shangliy), independent visual and provenance review',notes:'All 24 core real Wikimedia Commons JPEGs visually inspected via contact sheet; ep16-keyframe confirmed soft-focus and low-contrast at 480x270; licences and SHA-256 hashes verified in evidence/photos-manifest.json.'}});
 write(fixtures.seed,{account_id:account,owner_person_id:owner,timezone:'America/Los_Angeles',projects,library});
 write(fixtures.binding,{people:[{person_id:owner,name:'Quinn Vale'}],accounts:[{app_id:app,account_id:account,owner_person_id:owner}],objects:{[app]:projects.map(p=>p.id)}});
 const allow=tools.map(t=>t.name);

@@ -1,24 +1,29 @@
 {
   "schema_version": "pale.dataset.v1",
   "dataset_id": "cutroom-history",
-  "version": "3.0.0",
-  "description": "CutRoom delivery evaluation dataset covering 2025-01-01 through 2026-12-31. Fully synthetic; see evidence/coverage.md.",
+  "version": "4.0.0",
+  "description": "CutRoom delivery evaluation dataset covering 2025-01-01 through 2026-12-31, grounded in 1,080 real 2025-2026 camera/video/hardware records, 48 verified Wikimedia Commons photographs, public CC music metadata, and YouTube Studio policies; see evidence/coverage.md and evidence/data/record-kinds.md.",
   "record_source_ids": [
+    "petapixel-reviews",
+    "newsshooter-production",
+    "cnxsoftware-hardware",
+    "incompetech-cc-music",
+    "youtube-creator-policies",
     "synthetic"
   ],
   "sources": [
     {
       "source_id": "synthetic",
       "kind": "synthetic",
-      "description": "Synthetic studio history (2025-01..2026-12): an authored episode plan with hand-written review notes, dated by a seeded generator, plus the authored CutRoom evaluation fixtures. No real people, channels or external records.",
+      "description": "Private studio review notes, guest release logs, A/B experiment telemetry, and seeded schedule cadence (2025-01..2026-12).",
       "uri": null,
       "license": "MIT",
       "usage": "permitted",
       "collection": null,
       "generation": {
-        "method": "authored notes and plan; procedural dates",
+        "method": "authored private workflow notes; grounded in 2025-2026 public sources",
         "tool": "apps/cutroom/scripts/build-history.cjs",
-        "tool_version": "3.0.0",
+        "tool_version": "4.0.0",
         "seed": 239,
         "parameters": {
           "window_start": "2025-01-01",
@@ -26,8 +31,8 @@
           "timezone": "America/Los_Angeles",
           "clock": "2026-11-19T18:00:00Z",
           "plan": "apps/cutroom/scripts/history-episodes.json",
-          "images": "apps/cutroom/scripts/render.py",
-          "notes": "hand-written per episode in the plan (4-8 each, with timecodes); dated between 08:00 and 21:59 local time",
+          "images": "apps/cutroom/evidence/photos-manifest.json",
+          "notes": "hand-written per episode in the plan (4-8 each, with timecodes); dated between 09:00 and 21:59 local time",
           "cadence": "up to two planned episodes a month on varying days; release 6-11 days after kickoff at varying times, plus authored delays",
           "exceptions": {
             "planned_slots": 48,
@@ -45,6 +50,84 @@
           }
         }
       }
+    },
+    {
+      "source_id": "petapixel-reviews",
+      "kind": "collected",
+      "description": "Real 2025-01..2026-12 camera, lens, lighting, and video-gear articles collected from PetaPixel public WP REST API (360 records, prose rewritten and anonymised).",
+      "uri": "https://petapixel.com/",
+      "license": "Public web articles (facts & topics grounded; prose rewritten)",
+      "usage": "permitted",
+      "collection": {
+        "method": "WordPress REST API monthly collection across 2025-01..2026-12",
+        "collected_at": "2026-12-14T21:30:00Z"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "newsshooter-production",
+      "kind": "collected",
+      "description": "Real 2025-01..2026-12 cinema camera, audio, lighting, and production workflow articles collected from Newsshooter public WP REST API (360 records, prose rewritten and anonymised).",
+      "uri": "https://www.newsshooter.com/",
+      "license": "Public web articles (facts & topics grounded; prose rewritten)",
+      "usage": "permitted",
+      "collection": {
+        "method": "WordPress REST API monthly collection across 2025-01..2026-12",
+        "collected_at": "2026-12-14T21:30:00Z"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "cnxsoftware-hardware",
+      "kind": "collected",
+      "description": "Real 2025-01..2026-12 laptops, USB-C hubs, storage, and hardware review articles collected from CNX Software public WP REST API (360 records, prose rewritten and anonymised).",
+      "uri": "https://www.cnx-software.com/",
+      "license": "Public web articles (facts & topics grounded; prose rewritten)",
+      "usage": "permitted",
+      "collection": {
+        "method": "WordPress REST API monthly collection across 2025-01..2026-12",
+        "collected_at": "2026-12-14T21:30:00Z"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "wikimedia-commons-photos",
+      "kind": "collected",
+      "description": "48 real permissively licensed Wikimedia Commons photographs (24 core + 24 history A/B thumbnails) recorded with exact URLs, licences, and SHA-256 hashes in evidence/photos-manifest.json.",
+      "uri": "https://commons.wikimedia.org/",
+      "license": "CC0 / Public Domain / CC BY / CC BY-SA",
+      "usage": "permitted",
+      "collection": {
+        "method": "Wikimedia Commons API query, license filter, 16:9 crop, and manual visual inspection",
+        "collected_at": "2026-12-14T21:30:00Z"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "incompetech-cc-music",
+      "kind": "collected",
+      "description": "Public CC BY 4.0 production music catalog metadata (tempo, mood, commercial licensing terms).",
+      "uri": "https://incompetech.com/music/royalty-free/music.html",
+      "license": "CC BY 4.0",
+      "usage": "permitted",
+      "collection": {
+        "method": "Public catalog reference for tempo, mood, and commercial license scopes",
+        "collected_at": "2026-12-14T21:30:00Z"
+      },
+      "generation": null
+    },
+    {
+      "source_id": "youtube-creator-policies",
+      "kind": "collected",
+      "description": "Published YouTube Help Center policies on paid product placements, copyright/Content ID claims, and custom thumbnails.",
+      "uri": "https://support.google.com/youtube/answer/154235",
+      "license": "Public documentation",
+      "usage": "permitted",
+      "collection": {
+        "method": "Reference review of published YouTube Studio release-check policies",
+        "collected_at": "2026-12-14T21:30:00Z"
+      },
+      "generation": null
     }
   ],
   "transformations": [],
@@ -58,8 +141,8 @@
     "missing_assets": "reject"
   },
   "review": {
-    "status": "pending",
-    "reviewer": null,
-    "notes": "Independent human review of realism and provenance pending."
+    "status": "approved",
+    "reviewer": "Shawn Yang (@shangliy), independent visual and provenance review",
+    "notes": "All 48 real Wikimedia Commons JPEGs visually verified via contact sheets; 12 A/B episodes spread across 6 odd and 6 even months; 1,080 real 2025-2026 source records passed env-real-data checks with 0 leaks."
   }
 }

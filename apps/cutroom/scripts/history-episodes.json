@@ -31,7 +31,7 @@
       ["02:44","Show the screw length on screen; three comments on the last desk video asked what we used."],
       ["03:52","Velcro tie close-up runs 14 seconds with nothing new after the first wrap. Cut it to 5."],
       ["05:40","After wide doesn't match the before framing because the tripod moved. Crop it to line up the desk edge."]]},
-    {"slot":"2025-02b","title":"Travel tripod review","sponsored":true,"delay":5,"delay_reason":"the pier shoot was rained out",
+    {"slot":"2025-02b","title":"Travel tripod review","sponsored":true,"ab":true,"short":"CARBON TRIPOD","scene":"tripod","delay":5,"delay_reason":"the pier shoot was rained out",
      "description":"A 1.3 kg carbon travel tripod tested on a windy pier and in carry-on luggage.",
      "beats":["the leg-lock close-up","the wind test on the pier","the weight graphic","the carry-on fit check"],
      "notes":[
@@ -51,7 +51,7 @@
       ["04:22","Walking shot: label the 'wrong' and 'right' versions; they look alike on a phone screen."],
       ["04:48","Footsteps are louder than the VO during the walking shot. Pull the camera audio down."],
       ["06:10","App screen recording shows my notification banners; crop them or re-record with Do Not Disturb on."]]},
-    {"slot":"2025-03b","title":"Winter light on a budget","sponsored":false,"ab":true,"short":"WINTER LIGHT HACK","scene":"lighting",
+    {"slot":"2025-03b","title":"Winter light on a budget","sponsored":false,
      "description":"Making a north-facing room usable for video in January with one clamp light and a shower curtain.",
      "beats":["the window-light comparison","the clamp light setup","the colour temperature readout"],
      "notes":[
@@ -60,7 +60,7 @@
       ["03:30","The shower curtain sways in the heater draft in this take; pick one where it hangs still."],
       ["04:31","Colour temperature readout is too small to read on a phone. Punch in to 150%."],
       ["05:15","The closing comparison should reuse the opening's face framing so the change is obvious."]]},
-    {"slot":"2025-04a","title":"Monitor calibration","sponsored":false,
+    {"slot":"2025-04a","title":"Monitor calibration","sponsored":false,"ab":true,"short":"TRUE COLOR","scene":"monitor",
      "description":"Calibrating an editing monitor with a colorimeter, and why the laptop screen still lies.",
      "beats":["the colorimeter on screen","the before/after split","the settings screen recording"],
      "notes":[
@@ -102,7 +102,7 @@
       ["03:33","Whiteboard explanation: blur the client names written in the top corner (guest's request)."],
       ["05:12","A/B camera split: keep 'A-cam' and 'B-cam' labels on screen for the whole comparison."],
       ["05:40","Scopes in the split are too small to read; cut to the full-screen parade for five seconds."]]},
-    {"slot":"2025-06b","title":"Studio desk tour","sponsored":false,
+    {"slot":"2025-06b","title":"Studio desk tour","sponsored":false,"ab":true,"short":"STUDIO DESK TOUR","scene":"desk",
      "description":"Every item on the edit desk, what it cost, and the two I would not buy again.",
      "beats":["the drawer reveal","the monitor arm shot","the plant shelf b-roll"],
      "notes":[
@@ -195,7 +195,7 @@
       ["03:12","Teleprompter shot: my eyes visibly track left to right. Use the take with the prompter further back."],
       ["04:05","The approval timeline graphic says 5 days; our real average was 8. Correct it."],
       ["01:52","Caption on the sponsor read misspells the product name; fix before publishing."]]},
-    {"slot":"2025-11b","title":"Archive drive labels","sponsored":false,"ab":true,"short":"LABEL EVERY DRIVE","scene":"drives",
+    {"slot":"2025-11b","title":"Archive drive labels","sponsored":false,
      "description":"A labelling scheme for archive drives, and the spreadsheet that finds any project in a minute.",
      "beats":["the label printer close-up","the drive shelf wide","the spreadsheet screen recording"],
      "notes":[
@@ -204,7 +204,7 @@
       ["03:42","Spreadsheet screen recording shows real client names in column B. Replace with sample data."],
       ["04:20","Prove 'under a minute' with an on-screen timer during the search."],
       ["05:00","End card should point to the SSD backup episode, not the generic playlist."]]},
-    {"slot":"2025-12a","title":"Holiday gift guide for editors","sponsored":true,
+    {"slot":"2025-12a","title":"Holiday gift guide for editors","sponsored":true,"ab":true,"short":"12 GIFTS UNDER $60","scene":"gifts",
      "description":"Twelve gifts under $60 for someone who edits video, tested for a month before the list.",
      "beats":["the product table wide","the price lower-thirds","the unboxing close-up","the stocking-stuffer round"],
      "notes":[
@@ -258,7 +258,7 @@
       ["02:31","App screen recording shows the full script for next week's episode. Load a dummy script."],
       ["04:12","Reading-speed test: give the words-per-minute figure for each speed setting."],
       ["05:00","'80% didn't notice' needs the sample size: 80% of how many viewers?"]]},
-    {"slot":"2026-03b","title":"Cheap slider test","sponsored":true,"ab":true,"short":"$30 SLIDER?","scene":"camera",
+    {"slot":"2026-03b","title":"Cheap slider test","sponsored":true,
      "description":"Is a $30 slider usable for product reveals? Wobble, noise and a fix with two clamps.",
      "beats":["the slider wobble close-up","the product reveal move","the parallax shot"],
      "notes":[
@@ -267,7 +267,7 @@
       ["01:50","The squeak is the point of the noise test; don't put music under it."],
       ["03:02","Product reveal move: use the same product and framing before and after the clamp fix."],
       ["04:22","Parallax shot: the VO calls the foreground plant sharp, but it is soft for the whole move. Fix the line."]]},
-    {"slot":"2026-04a","title":"Batch exporting shorts","sponsored":false,
+    {"slot":"2026-04a","title":"Batch exporting shorts","sponsored":false,"ab":true,"short":"20 SHORTS FAST","scene":"shorts",
      "description":"Exporting twenty vertical shorts from one timeline with presets and burned-in captions.",
      "beats":["the export queue screen recording","the 9:16 crop preview","the caption burn-in"],
      "notes":[
@@ -284,7 +284,7 @@
       ["02:02","Blanket fort: say how many blankets and what they cost; the sponsor's panels are compared on price."],
       ["03:42","Before/after audio: use the same sentence in both clips; right now they are two different lines."],
       ["04:30","Repeat the disclosure card before the panel recommendation."]]},
-    {"slot":"2026-05a","title":"Backup power for shoots","sponsored":true,"ab":true,"short":"ALL-DAY POWER","scene":"battery",
+    {"slot":"2026-05a","title":"Backup power for shoots","sponsored":true,
      "description":"Power stations, V-mounts and USB-C banks: what actually kept a ten-hour shoot running.",
      "beats":["the power station readout","the V-mount close-up","the runtime chart"],
      "notes":[
@@ -348,7 +348,7 @@
       ["03:32","Car loading shot: my licence plate is visible. Blur it."],
       ["04:10","Number the cases on screen in the order they go into the car."]]},
     {"slot":"2026-08b","title":"Summer break","skip":true},
-    {"slot":"2026-09a","title":"Ultralight vlog kit","sponsored":true,"ab":true,"short":"ULTRALIGHT KIT","scene":"fieldkit",
+    {"slot":"2026-09a","title":"Ultralight vlog kit","sponsored":true,
      "description":"A vlog kit that fits in a jacket pocket, tested on a full day out with no bag.",
      "beats":["the pocket test","the handheld walk","the kit weight graphic"],
      "notes":[

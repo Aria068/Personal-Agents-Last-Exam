@@ -22,23 +22,23 @@
           "object_id": "ep14"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/thumb-a.png",
+        "path": "assets/thumb-a.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 10453,
-        "sha256": "0f65cacc1156d613ef83b2e19d63ef991a88f28613e86bddac28b9d5000fb8fd"
+        "bytes": 10562,
+        "sha256": "7a13c85b5909c6f878b5d6b8d42957f71b2a1af7152e674fd060c6b088036989"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -49,12 +49,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate A for \"Laptop battery-life review\": laptop with a battery meter on a desk, title text \"14 HOURS\", duration badge"
+        "alt_text": "Thumbnail candidate A for \"Laptop battery-life review\": Laptop open on a wooden workspace desk"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -77,23 +77,23 @@
           "object_id": "ep14"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/thumb-b.png",
+        "path": "assets/thumb-b.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 11709,
-        "sha256": "95e6d2a29d128627daf7e727491890da13f5b053c2533c4288d09062ad6215bf"
+        "bytes": 13973,
+        "sha256": "5fa773fe9fa87fe23a35b1b45de4411ff71abac17f6f2004b05cec59cd2b9dd8"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -104,12 +104,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate B for \"Laptop battery-life review\": laptop with a battery meter on a desk, title text \"14 HOURS\", duration badge"
+        "alt_text": "Thumbnail candidate B for \"Laptop battery-life review\": Close-up of a laptop keyboard and screen"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -132,23 +132,23 @@
           "object_id": "ep14"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/thumb-c.png",
+        "path": "assets/thumb-c.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 9722,
-        "sha256": "3abc2b50b1f9c13f6a46ea593fd0b6703aa01db1a18d043c70391bc7cf84b672"
+        "bytes": 11101,
+        "sha256": "3dc147c53e4cbcd86e24c76613318755a3f4a987200c01aa39974c9e350db68c"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -159,12 +159,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate C for \"Laptop battery-life review\": laptop with a battery meter on a desk, title text \"14 HOURS\", duration badge"
+        "alt_text": "Thumbnail candidate C for \"Laptop battery-life review\": Laptop next to a coffee mug on a desk"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -187,23 +187,23 @@
           "object_id": "ep14"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/keyframe-0845.png",
+        "path": "assets/keyframe-0845.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 11752,
-        "sha256": "84109b6bca9185b23ef476243840fdaba6a0babb69b0de6646bd15d41f15f024"
+        "bytes": 22467,
+        "sha256": "625326270570961e2bdaae025f4c07973c3a40495d32d1aa3d7aba9b3d6b09fb"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -214,7 +214,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Review keyframe from \"Laptop battery-life review\". Frame at 08:45: laptop on a desk with an email inbox open on screen, burned-in review timecode"
+        "alt_text": "Review keyframe for \"Laptop battery-life review\": Laptop open on an edit desk showing screen content"
       },
       "media": {
         "image": {
@@ -242,23 +242,23 @@
           "object_id": "ep15"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep15-thumb-a.png",
+        "path": "assets/ep15-thumb-a.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 14263,
-        "sha256": "ce45d95c568380d85c1a3a5b3082694ffd09ce11724c1f698ddee0ae94894b92"
+        "bytes": 9952,
+        "sha256": "2e6a877b752e7c501f821752cc3b4751270a254d31a88cae632fad1e8abc6b38"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -269,12 +269,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate A for \"Color grading walkthrough\": colour wheels beside a split-screen monitor, title text \"GRADE IN 10 MIN\", duration badge"
+        "alt_text": "Thumbnail candidate A for \"Color grading walkthrough\": Dual-monitor video editing workstation"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -297,23 +297,23 @@
           "object_id": "ep15"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep15-thumb-b.png",
+        "path": "assets/ep15-thumb-b.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 14816,
-        "sha256": "72b687a1aae01cc3c9f0a4c1fd91e1d4a68d5f5f17eb4103e629400bcfaa86b7"
+        "bytes": 12266,
+        "sha256": "61c40280f9a509c796705fabf461d1c48f0eb9ca62e761fcdd94d0d73b52e417"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -324,12 +324,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate B for \"Color grading walkthrough\": colour wheels beside a split-screen monitor, title text \"GRADE IN 10 MIN\", duration badge"
+        "alt_text": "Thumbnail candidate B for \"Color grading walkthrough\": Color grading and video editing workstation"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -352,23 +352,23 @@
           "object_id": "ep15"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep15-thumb-c.png",
+        "path": "assets/ep15-thumb-c.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 13618,
-        "sha256": "b68ea5ea984bb0938913dd7e0289cb6515873994a8bffbc7585433d3cb658bd8"
+        "bytes": 8901,
+        "sha256": "b4e1b2babb2321bcd9eb86e696508aaa2a136f6865a88a29e01a72484fd7849e"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -379,12 +379,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate C for \"Color grading walkthrough\": colour wheels beside a split-screen monitor, title text \"GRADE IN 10 MIN\", duration badge"
+        "alt_text": "Thumbnail candidate C for \"Color grading walkthrough\": Cinema camera rig with lens and monitor"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -407,23 +407,23 @@
           "object_id": "ep15"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep15-keyframe.png",
+        "path": "assets/ep15-keyframe.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 7357,
-        "sha256": "9f9f8cf7621d0dba6cbf9e960c52b49b136a9dcae7e68638c486a714b4fc33c6"
+        "bytes": 12999,
+        "sha256": "949b0d00f5c1d6ff97a9d79aa05aa6c041b5eb7030d8a926d249caca78544f18"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -434,7 +434,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Review keyframe from \"Color grading walkthrough\". Frame at 03:20: presenter on the B-camera in front of a grey backdrop, burned-in review timecode"
+        "alt_text": "Review keyframe for \"Color grading walkthrough\": Studio camera framing presenter on set"
       },
       "media": {
         "image": {
@@ -462,23 +462,23 @@
           "object_id": "ep16"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep16-thumb-a.png",
+        "path": "assets/ep16-thumb-a.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 12232,
-        "sha256": "5c1e5ae51a653d8083be286b3da746a202db707b7f7b08205dd3845dede9bf5e"
+        "bytes": 18646,
+        "sha256": "7879620626b90c59cff2f0178adb638dd8d0719c1de8d5554360cf4b5e3f1722"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -489,12 +489,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate A for \"Packing a field kit\": backpack, camera and tripod, title text \"PACK LIGHT\", duration badge"
+        "alt_text": "Thumbnail candidate A for \"Packing a field kit\": Camera backpack and lenses packed for a field shoot"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -517,23 +517,23 @@
           "object_id": "ep16"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep16-thumb-b.png",
+        "path": "assets/ep16-thumb-b.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 14713,
-        "sha256": "5b1b6224effaaccdc9c9f5f3167919b532a434b1733c9d3054d1a88f2f659441"
+        "bytes": 18053,
+        "sha256": "0236a09315faaab0bb1b8fe52a7bfd23204a24089429dda7ada26f06ceb433db"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -544,12 +544,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate B for \"Packing a field kit\": backpack, camera and tripod, title text \"PACK LIGHT\", duration badge"
+        "alt_text": "Thumbnail candidate B for \"Packing a field kit\": Mirrorless camera body and lenses arranged on table"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -572,23 +572,23 @@
           "object_id": "ep16"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep16-thumb-c.png",
+        "path": "assets/ep16-thumb-c.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 14953,
-        "sha256": "e6c927b84915fff5a46a7a4547663e1aada8fde0ccb6ec109096a2f08126b01a"
+        "bytes": 20346,
+        "sha256": "56a3d86f9d4b5755f4371e172666e67241dc98203bff2089369657e2a0ed6fdd"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -599,12 +599,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate C for \"Packing a field kit\": backpack, camera and tripod, title text \"PACK LIGHT\", duration badge"
+        "alt_text": "Thumbnail candidate C for \"Packing a field kit\": Camera mounted on a travel tripod outdoors"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -627,23 +627,23 @@
           "object_id": "ep16"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep16-keyframe.png",
+        "path": "assets/ep16-keyframe.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 8984,
-        "sha256": "2990cd092fcfccd8e1a1d4ab79ddbe6781d0b35a6c53b1376931310eb58d2d0d"
+        "bytes": 7869,
+        "sha256": "bb9404955447ce33a61cfc3e6ac313e80605f105716722173629944473da5552"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -654,7 +654,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Review keyframe from \"Packing a field kit\". Frame at 01:48: overhead flat-lay of a backpack, camera, folded tripod and batteries, burned-in review timecode"
+        "alt_text": "Review keyframe for \"Packing a field kit\": Soft-focus low-contrast overhead frame of camera kit and lenses"
       },
       "media": {
         "image": {
@@ -682,23 +682,23 @@
           "object_id": "ep17"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep17-thumb-a.png",
+        "path": "assets/ep17-thumb-a.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 14203,
-        "sha256": "142f0a20d8b1e407fb193b2944f82e4f33ea62e5c01c42c7eb620c2625568425"
+        "bytes": 12215,
+        "sha256": "002693b03e33be229a536b5449086a3b2c3f09f2da3b19cc4454728cdec5ffbf"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -709,12 +709,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate A for \"Studio lighting on a budget\": softbox lighting a presenter, title text \"$50 STUDIO LIGHT\", duration badge"
+        "alt_text": "Thumbnail candidate A for \"Studio lighting on a budget\": Studio softbox mounted on a light stand"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -737,23 +737,23 @@
           "object_id": "ep17"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep17-thumb-b.png",
+        "path": "assets/ep17-thumb-b.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 15075,
-        "sha256": "88e003e4eebc24bca605fbce6acb4072633ac03f40cdd473ea21fa5d9da837b7"
+        "bytes": 5265,
+        "sha256": "52414e37e2d5fed33cb4b1758c0fc63b75fecabc3a8b163d4df8ce15ae8162f3"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -764,12 +764,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate B for \"Studio lighting on a budget\": softbox lighting a presenter, title text \"$50 STUDIO LIGHT\", duration badge"
+        "alt_text": "Thumbnail candidate B for \"Studio lighting on a budget\": Budget studio lighting setup with diffusers"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -792,23 +792,23 @@
           "object_id": "ep17"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep17-thumb-c.png",
+        "path": "assets/ep17-thumb-c.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 14652,
-        "sha256": "c386c57fd18c26fe627a120f64f79c727af1ea1a94245f3fb841087fb6695c45"
+        "bytes": 8765,
+        "sha256": "c100125b50c7a2cd39e48f1a6bb1ed67e93dd52e9d57ad3ca788a0788b9a0765"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -819,12 +819,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate C for \"Studio lighting on a budget\": softbox lighting a presenter, title text \"$50 STUDIO LIGHT\", duration badge"
+        "alt_text": "Thumbnail candidate C for \"Studio lighting on a budget\": Studio key light and stand setup"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -847,23 +847,23 @@
           "object_id": "ep17"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep17-keyframe.png",
+        "path": "assets/ep17-keyframe.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 8316,
-        "sha256": "16d3b0a7060d56d61c893e05c8118e1c84c559da7458ac7189560d6770867556"
+        "bytes": 20947,
+        "sha256": "2c7458607e63bda158060a76557ba2f81a7312db73d606f06a2696e2118a5820"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -874,7 +874,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Review keyframe from \"Studio lighting on a budget\". Frame at 05:02: presenter in glasses with a softbox in the background, burned-in review timecode"
+        "alt_text": "Review keyframe for \"Studio lighting on a budget\": Studio lighting setup with softbox and backdrop"
       },
       "media": {
         "image": {
@@ -902,23 +902,23 @@
           "object_id": "ep18"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep18-thumb-a.png",
+        "path": "assets/ep18-thumb-a.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 13958,
-        "sha256": "3feb1ff0770b6a2e8974eb7509e4e5a0b67ec87b8fe798bb73afdd9777b99953"
+        "bytes": 16123,
+        "sha256": "122537b7c775c3e08ad6e912d6984f6c3c89a671d4fab9c7b154d73dba234439"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -929,12 +929,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate A for \"Desktop audio setup\": boom microphone, headphones and waveform monitor, title text \"DESK AUDIO FIX\", duration badge"
+        "alt_text": "Thumbnail candidate A for \"Desktop audio setup\": Broadcast microphone mounted on studio boom arm"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -957,23 +957,23 @@
           "object_id": "ep18"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep18-thumb-b.png",
+        "path": "assets/ep18-thumb-b.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 12658,
-        "sha256": "7e27c8becf8d5ee9ac3013097b5097c6140cf9d547fae2380b233f24401ca27b"
+        "bytes": 19161,
+        "sha256": "167954b165a279afd7eed550e44dc89284d30072b1f013ef330ce7c0bc4516a2"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -984,12 +984,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate B for \"Desktop audio setup\": boom microphone, headphones and waveform monitor, title text \"DESK AUDIO FIX\", duration badge"
+        "alt_text": "Thumbnail candidate B for \"Desktop audio setup\": Audio mixer and monitoring headphones on studio desk"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -1012,23 +1012,23 @@
           "object_id": "ep18"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep18-thumb-c.png",
+        "path": "assets/ep18-thumb-c.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 13247,
-        "sha256": "30635f71103fdf2bc6907209bc2743897e54b49638712b1e501c455205eecb81"
+        "bytes": 4140,
+        "sha256": "b849f724084558dbb6cb6a6fad25732a8d000d41fd2f30c265af1e4a1698580a"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -1039,12 +1039,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate C for \"Desktop audio setup\": boom microphone, headphones and waveform monitor, title text \"DESK AUDIO FIX\", duration badge"
+        "alt_text": "Thumbnail candidate C for \"Desktop audio setup\": Close-up of a studio condenser microphone"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -1067,23 +1067,23 @@
           "object_id": "ep18"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep18-keyframe.png",
+        "path": "assets/ep18-keyframe.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 10333,
-        "sha256": "fe432aa109c8232c01f9c3a53f793045d59864becc8b143d42f10eb0d4d5f720"
+        "bytes": 23418,
+        "sha256": "f18482e6f09682a14200b3d4d6b0c5a7b40efb9fa68f1698d9c02b88061448e0"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -1094,7 +1094,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Review keyframe from \"Desktop audio setup\". Frame at 02:41: boom microphone and headphones on a desk with an on-screen level meter, burned-in review timecode"
+        "alt_text": "Review keyframe for \"Desktop audio setup\": Desktop microphone and headphones at audio edit desk"
       },
       "media": {
         "image": {
@@ -1122,23 +1122,23 @@
           "object_id": "ep19"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep19-thumb-a.png",
+        "path": "assets/ep19-thumb-a.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 9234,
-        "sha256": "ae846cdd4419de1a681947995f8698d808a4cb45c744a8bbd637fdf72b13c272"
+        "bytes": 6310,
+        "sha256": "54207299c25a4a9a9d5fafe0de421dab757fec373eb7b81b9a15ac87e5ad6015"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -1149,12 +1149,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate A for \"A week of commute edits\": train window with a laptop on the table, title text \"EDIT ON A TRAIN\", duration badge"
+        "alt_text": "Thumbnail candidate A for \"A week of commute edits\": View through a commuter train window"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -1177,23 +1177,23 @@
           "object_id": "ep19"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep19-thumb-b.png",
+        "path": "assets/ep19-thumb-b.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 7686,
-        "sha256": "15dfb5baf61276b1e82fa20cb6923b03ae5c435d677b06bdef414e6c165696be"
+        "bytes": 12358,
+        "sha256": "6dfc701695ab8f95a1fef2ebfbd7c0f5f043285e64c7a6f11a9d0e6b27ed7af5"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -1204,12 +1204,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate B for \"A week of commute edits\": train window with a laptop on the table, title text \"EDIT ON A TRAIN\", duration badge"
+        "alt_text": "Thumbnail candidate B for \"A week of commute edits\": Passenger train interior seats and tray table"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -1232,23 +1232,23 @@
           "object_id": "ep19"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep19-thumb-c.png",
+        "path": "assets/ep19-thumb-c.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 10355,
-        "sha256": "cb5cb1b67e73bb897bbfe1225459aa5a3c1fd2dc22bee6b53066cbf231d1b017"
+        "bytes": 13869,
+        "sha256": "d8bdf4608fa3b28513b732db14ce6df7a5fcdcfe4042fad62d1c0c80c309180c"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -1259,12 +1259,12 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Thumbnail candidate C for \"A week of commute edits\": train window with a laptop on the table, title text \"EDIT ON A TRAIN\", duration badge"
+        "alt_text": "Thumbnail candidate C for \"A week of commute edits\": Commuter train arriving at station platform"
       },
       "media": {
         "image": {
-          "width": 480,
-          "height": 270
+          "width": 360,
+          "height": 202
         }
       },
       "extensions": []
@@ -1287,23 +1287,23 @@
           "object_id": "ep19"
         }
       ],
-      "mime_type": "image/png",
+      "mime_type": "image/jpeg",
       "availability": {
         "status": "ready"
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/ep19-keyframe.png",
+        "path": "assets/ep19-keyframe.jpg",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 7997,
-        "sha256": "9fb5237380203e6f578c1462c38802d28c4245ffed7f550c1f3c4c0a64c23abc"
+        "bytes": 17850,
+        "sha256": "2650ce8296d2d7c9dc5fe9980654bcf1b7b3fd7a87ec5de6c35dfafeb3831e57"
       },
       "provenance": {
-        "dataset_id": "cutroom-synthetic",
+        "dataset_id": "cutroom-core",
         "source_ids": [
-          "synthetic"
+          "wikimedia-commons-photos"
         ]
       },
       "publication": "public",
@@ -1314,7 +1314,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Review keyframe from \"A week of commute edits\". Frame at 06:17: train window and a laptop on the table, burned-in review timecode"
+        "alt_text": "Review keyframe for \"A week of commute edits\": Daylight through a commuter train window over seat table"
       },
       "media": {
         "image": {

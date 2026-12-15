@@ -23,7 +23,8 @@ test('delivery dataset is a valid seed that covers every month of 2025-2026',()=
   assert.ok(r.distinct_dates>=300,`distinct dates ${r.distinct_dates}`);
   const dataset=require('../datasets/history/dataset.json');
   assert.equal(dataset.expected_counts.records,seed.projects.length);
-  assert.ok(dataset.sources.every(s=>s.kind==='synthetic'&&s.generation.seed===239));
+  assert.ok(dataset.sources[0].kind==='synthetic'&&dataset.sources[0].generation.seed===239);
+  assert.ok(dataset.sources.some(s=>s.kind==='collected'),'history dataset includes real collected sources');
 });
 
 test('committed coverage report matches the committed seed',()=>{

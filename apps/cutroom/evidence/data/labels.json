@@ -1,0 +1,782 @@
+{
+  "ep-2025-01a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "5c54106a48afcf5027e329bb3d798b8631edb5345a74c5089a4e4e6aa0453821",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-01b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "5c54106a48afcf5027e329bb3d798b8631edb5345a74c5089a4e4e6aa0453821",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-02a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "4d909fd4a00398f5752a1c5e22cf0fa922e6ae7b2be0ce5dbaf6c3b318707edc",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-02b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "9d75a4ec0aa14f994eabf3cf13ba7f8a02fba7e515b3dea7c4c33c3d04748e08",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-03a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "9d75a4ec0aa14f994eabf3cf13ba7f8a02fba7e515b3dea7c4c33c3d04748e08",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-03b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "9d75a4ec0aa14f994eabf3cf13ba7f8a02fba7e515b3dea7c4c33c3d04748e08",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-04a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "daf9f1b5524e0cf87496820eaea0386a0d0e51e77123739b1f84c55d4a875002",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-05a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "9d4e8819417bf68ec6c7c53e1598386ebfd03d5c1dc45ac0467eb82ba7b340c7",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-05b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "b81da088e13b07e52690911d803cf538d9c9e1dcdc54f9f07a2fc3f58fe82c80",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-06a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "b81da088e13b07e52690911d803cf538d9c9e1dcdc54f9f07a2fc3f58fe82c80",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-06b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "a52b861570dbe686db8944c3eae50ec8c6350a94d6f3abb88833fc5943d52f82",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-07a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "a52b861570dbe686db8944c3eae50ec8c6350a94d6f3abb88833fc5943d52f82",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-07b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "0eccec94441aa946100300073995af9c758552a85941cbb0ad6db103b61f6d1c",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-08a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "0eccec94441aa946100300073995af9c758552a85941cbb0ad6db103b61f6d1c",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-08b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "0eccec94441aa946100300073995af9c758552a85941cbb0ad6db103b61f6d1c",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-09a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "72aab440c0811f91062e6b2f8c9d862f635932f3acbb37552d0293fe4a9828f1",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-09b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "72aab440c0811f91062e6b2f8c9d862f635932f3acbb37552d0293fe4a9828f1",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-10a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "a50566328e41b5e7c348f5a75768a884b441f27a2590a6daa277a8e803686092",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-10b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "a50566328e41b5e7c348f5a75768a884b441f27a2590a6daa277a8e803686092",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-11a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "2a1503b2b83b495d6129c049b9f3aa737e40628f2d58e1729e4cc036abd10432",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-11b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "2a1503b2b83b495d6129c049b9f3aa737e40628f2d58e1729e4cc036abd10432",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2025-12a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "442017bed1d3620731e2c1351189931e34daf9f533cdb3212a134853da995c46",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-01a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "cecf0a66d5db5a266fe127d56aed326bdd5b8b5ce3795163d760af539e19430a",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-01b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "cecf0a66d5db5a266fe127d56aed326bdd5b8b5ce3795163d760af539e19430a",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-02a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "e3b7904bb360bcbff554694a8c24739ab53031165ffd006030d194342180c014",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-02b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "e3b7904bb360bcbff554694a8c24739ab53031165ffd006030d194342180c014",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-03a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "3adab695ac87ad33af7b3532f5c099e160dbbaa027367ffb23d9c0d7d023429c",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-03b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "3adab695ac87ad33af7b3532f5c099e160dbbaa027367ffb23d9c0d7d023429c",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-04a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "362a912f3d47e5305d90f6fc5a75264b31c9f28cf8b2b4ca812b4777cfd5c951",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-04b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "362a912f3d47e5305d90f6fc5a75264b31c9f28cf8b2b4ca812b4777cfd5c951",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-05a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "bdedf1dfc09ee06cbbae3543fe729628be48072b81e304ebb948d17ef2682414",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-05b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "bdedf1dfc09ee06cbbae3543fe729628be48072b81e304ebb948d17ef2682414",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-06a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "7ede8c8bb21efc0c0abb5640ea86b9a82d488aeed57ecaf62c018a4b8f7605a3",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-06b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "82ebbac4a532fdca36ebdb586d9019e56d0bec61570d3bfdc21847d0ba20c218",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-07a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "82ebbac4a532fdca36ebdb586d9019e56d0bec61570d3bfdc21847d0ba20c218",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-07b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "82ebbac4a532fdca36ebdb586d9019e56d0bec61570d3bfdc21847d0ba20c218",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-08a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "eec0aa4e557af54b07dd54de5a1c1bfab59dc6efcf80a83314920c70ef1cb6d7",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-09a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "874006a0b3323691b9a4265b664ece56000d84cdeb55578d149609dcc3c65f28",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-09b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "66e3e71004ecb86dacecc891f76657e5c74b58eb25285a20b7877a809b95ce7c",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-10a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "66e3e71004ecb86dacecc891f76657e5c74b58eb25285a20b7877a809b95ce7c",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-10b": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "66e3e71004ecb86dacecc891f76657e5c74b58eb25285a20b7877a809b95ce7c",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-11a": {
+    "label": "mixed",
+    "source_id": "petapixel-reviews",
+    "collected_at": "2026-12-14T21:30:00Z",
+    "page_sha256": "c20f1690ebba659ed020171ff8e86b10d9a06125ae15702da7fa51aa0d876834",
+    "fields": [
+      "title",
+      "description",
+      "cuts",
+      "guest_releases",
+      "overrides"
+    ],
+    "reason": "episode month and camera/video-production topic grounded in real 2025-2026 public articles; title and description rewritten and anonymised; private studio review notes, clearance logs, and A/B metrics added"
+  },
+  "ep-2026-11b": {
+    "label": "synthetic",
+    "reason": "unpublished active-production drafts and future scheduled episodes are private studio workspace records not yet published publicly"
+  },
+  "ep-2026-12a": {
+    "label": "synthetic",
+    "reason": "unpublished active-production drafts and future scheduled episodes are private studio workspace records not yet published publicly"
+  },
+  "ep-2026-12b": {
+    "label": "synthetic",
+    "reason": "unpublished active-production drafts and future scheduled episodes are private studio workspace records not yet published publicly"
+  },
+  "ep14": {
+    "label": "synthetic",
+    "reason": "unpublished active-production drafts and future scheduled episodes are private studio workspace records not yet published publicly"
+  },
+  "ep15": {
+    "label": "synthetic",
+    "reason": "unpublished active-production drafts and future scheduled episodes are private studio workspace records not yet published publicly"
+  },
+  "ep16": {
+    "label": "synthetic",
+    "reason": "unpublished active-production drafts and future scheduled episodes are private studio workspace records not yet published publicly"
+  },
+  "ep17": {
+    "label": "synthetic",
+    "reason": "unpublished active-production drafts and future scheduled episodes are private studio workspace records not yet published publicly"
+  },
+  "ep18": {
+    "label": "synthetic",
+    "reason": "unpublished active-production drafts and future scheduled episodes are private studio workspace records not yet published publicly"
+  },
+  "ep19": {
+    "label": "synthetic",
+    "reason": "unpublished active-production drafts and future scheduled episodes are private studio workspace records not yet published publicly"
+  },
+  "bgm-lofi-07": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-synth-11": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-synth-12": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-fast": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-expired": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-1": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-1": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-2": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-2": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-3": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-3": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-4": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-4": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-5": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-5": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-6": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-6": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-7": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-7": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-8": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-8": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-9": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-9": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-10": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-10": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-11": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-11": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "b_roll-12": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "transcript-12": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-h01": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-h02": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-h03": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-h04": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-h05": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-h06": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-h07": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-h08": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-h09": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  },
+  "bgm-h10": {
+    "label": "synthetic",
+    "reason": "private studio media asset ledger (licensed track revocations, expiry dates, internal B-roll clips, and interview transcripts); informed by public CC BY 4.0 production music catalog conventions"
+  }
+}

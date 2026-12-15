@@ -169,7 +169,7 @@
       "assets.catalog.json"
     ]
   },
-  "gui_ref": null,
+  "gui_ref": "gui.json",
   "notification_channels": [],
   "subscriptions": {
     "business_owner": "source_app",
@@ -189,7 +189,7 @@
       "version": "1",
       "required": false,
       "data": {
-        "description": "Delivery evaluation dataset, 2025-01-01 to 2026-12-31, fully synthetic. fixtures/minimal.json stays the default smoke seed.",
+        "description": "Delivery evaluation dataset, 2025-01-01 to 2026-12-31, grounded in real public camera/video-production articles, Wikimedia Commons photographs, and published creator policies. fixtures/minimal.json stays the default smoke seed.",
         "seed": "datasets/history/seed.json",
         "dataset": "datasets/history/dataset.json",
         "catalog": "datasets/history/assets.catalog.json",
@@ -205,6 +205,7 @@
       "pale.asset-descriptor.v1"
     ],
     "implemented_mime_types": [
+      "image/jpeg",
       "image/png"
     ],
     "implemented_storage_adapters": [
