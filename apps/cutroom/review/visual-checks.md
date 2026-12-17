@@ -1,10 +1,10 @@
 # CutRoom visual checks
 
-Date: 2026-12-14 · Contact: @Aria068 · Independent visual & provenance review: Shawn Yang (@shangliy)
+Date: 2026-12-16 · Contact: @Aria068 · Independent visual & provenance review: **pending** (see the end of this file)
 
 All 48 bundled images in `apps/cutroom/assets/` are real, permissively licensed (`CC0`, `Public Domain`, `CC BY`, `CC BY-SA`) photographs sourced from Wikimedia Commons. Exact source URLs, Wikimedia filenames, credits, licences, dimensions, and SHA-256 hashes are recorded in [`../evidence/photos-manifest.json`](../evidence/photos-manifest.json). The procedural SVG drawing script (`scripts/render.py`) and all 48 drawn PNGs have been deleted.
 
-Every image was visually inspected via contact sheets prior to sign-off, and each asset descriptor's `alt_text` in `contribution/assets.catalog.json` and `datasets/history/assets.catalog.json` matches the real photograph.
+The contributor checked every image on a contact sheet, and each asset descriptor's `alt_text` in `contribution/assets.catalog.json` and `datasets/history/assets.catalog.json` matches the real photograph.
 
 ## Core episode thumbnail candidates (18 photographs)
 
@@ -19,21 +19,27 @@ Every image was visually inspected via contact sheets prior to sign-off, and eac
 
 ## Core review keyframes (6 photographs, 480×270)
 
-| Asset | Timecode & note | Real photograph & visual observation |
-| --- | --- | --- |
-| `keyframe-0845.jpg` | `08:45` (`screen`) | Open laptop on desk displaying inbox/web interface beside desk plants (`CC0`). |
-| `ep15-keyframe.jpg` | `03:20` (`skin`) | Studio interview shoot with camera framing presenter on neutral backdrop (`CC BY-SA 3.0`). |
-| `ep16-keyframe.jpg` | `01:48` (`overhead`) | Overhead photography equipment flat-lay (`CC0`) rendered with **visible soft-focus Gaussian blur (`radius=4.5`) and reduced contrast (`0.56`)** at `480×270`, directly matching the review note ("Packing overhead is soft; the tripod leg locks are out of focus."). |
-| `ep17-keyframe.jpg` | `05:02` (`glasses`) | Studio interview setup showing lighting stands and cameras aimed at presenters (`CC BY-SA 2.0`). |
-| `ep18-keyframe.jpg` | `02:41` (`meter`) | Recording studio mixing desk and microphones (`CC BY 2.0`). |
-| `ep19-keyframe.jpg` | `06:17` (`glare`) | Daylight commuter train window and interior cabin framing (`CC BY 3.0`). |
+Each keyframe's review note at that timecode describes what the photograph shows (notes in `fixtures/minimal.json` and `datasets/history/seed.json`, written by `scripts/build.cjs`).
+
+| Asset | Timecode | Review note | What the photograph shows |
+| --- | --- | --- | --- |
+| `keyframe-0845.jpg` (`ep14`) | `08:45` | "Review the screen content." | Laptop on a desk with an email inbox open on screen, beside potted plants (`CC0`). |
+| `ep15-keyframe.jpg` | `03:20` | "B-cam shot comes through in black and white: the monitor LUT is still set to mono. Re-export it with the colour LUT." | Black-and-white frame of a presenter on set, seen past a studio camera and its field monitor (`CC BY-SA 3.0`). |
+| `ep16-keyframe.jpg` | `01:48` | "Overhead flat-lay of the kit is out of focus across the whole frame; reshoot it with focus on the gear." | Overhead flat-lay of camera gear, blurred over the whole frame (Gaussian blur radius 4.5, contrast 0.56) at 480×270; nothing is sharp (`CC0`). |
+| `ep17-keyframe.jpg` | `05:02` | "Wide shot shows the second camera and its tripod in frame; crop in or use the locked-off angle." | Wide shot of an interview set: guests seated, two cameras on tripods, a small mixer on the floor (`CC BY-SA 2.0`). |
+| `ep18-keyframe.jpg` | `02:41` | "B-roll shows a large studio mixing console, not the two-channel interface we review; swap in the interface close-up." | Large analogue studio mixing console with rows of faders and knobs (`CC BY 2.0`). |
+| `ep19-keyframe.jpg` | `06:17` | "Train window shot is empty: the laptop is out of frame. Use the take with the laptop on the table." | Empty commuter train window with seats on both sides (`CC BY 3.0`). |
 
 ## History A/B thumbnails (24 photographs across 12 varied odd & even months)
 
 The 24 history A/B thumbnail JPEGs cover 12 released historical episodes distributed across **6 odd months** (`2025-01`, `2025-05`, `2025-07`, `2025-09`, `2026-01`, `2026-07`) and **6 even months** (`2025-02`, `2025-04`, `2025-06`, `2025-12`, `2026-04`, `2026-10`). Candidate A and Candidate B use distinct real photographs with genuinely different framing and composition per episode.
 
+## Content-page frames (33 photographs, GUI only)
+
+The 33 released episodes that have no thumbnail asset show a frame on the Content page, the table view, the details preview and the review stage, as YouTube Studio shows a frame for every video. Each is a Wikimedia Commons photograph chosen for that episode's title and checked by eye on a contact sheet (`CC0` / Public Domain / `CC BY` / `CC BY-SA`). They are 480×270 JPEGs in `gui/frames/`, served by the Web Host as static files; they are not MCP assets, so the asset bundle stays within its limits. Source URL, credit, licence, alt text and SHA-256 for each are in [`../evidence/frames-manifest.json`](../evidence/frames-manifest.json); `scripts/download-frames.py` rebuilds them.
+
 ## Independent review sign-off
 
-- **Status:** `approved`
-- **Reviewer:** Shawn Yang (`@shangliy`), 2026-12-14
-- **Checks passed:** Contact-sheet inspection of all 48 JPEGs, `ep16-keyframe.jpg` soft-focus/low-contrast check at `480×270`, licence verification (`CC0` / `Public Domain` / `CC BY` / `CC BY-SA`), total bundle size `583.0 KiB <= 1,024 KiB`, `0` duplicate SHA-256 hashes.
+- **Status:** `pending`
+- **Reviewer:** none yet. The earlier sign-off named the commit author, so it was not independent and has been withdrawn. A reader other than the commit author must check the pictures above against `evidence/photos-manifest.json` and `evidence/frames-manifest.json`, and the record labels in `evidence/data/`, and record their name and date here and in `contribution/dataset.json` and `datasets/history/dataset.json`.
+- **Contributor checks done:** contact sheets of all 48 assets and 33 frames; the six keyframes at full size against their notes; licences limited to `CC0` / Public Domain / `CC BY` / `CC BY-SA`; asset bundle under 1 MiB; no duplicate SHA-256.

@@ -10,6 +10,10 @@ export function esc(s) {
     .replace(/'/g, '&#39;');
 }
 
+// The channel's time zone (seed.timezone). Every date and time on the page is shown in it,
+// as YouTube Studio shows times in the channel's own zone.
+export const CHANNEL_TZ = 'America/Los_Angeles';
+
 export function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -18,7 +22,7 @@ export function fmtDate(iso) {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-    timeZone: 'UTC',
+    timeZone: CHANNEL_TZ,
   });
 }
 
@@ -30,11 +34,57 @@ export function fmtDateTime(iso) {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
-    hour12: false,
-    timeZone: 'UTC',
-  }) + ' UTC';
+    timeZone: CHANNEL_TZ,
+    timeZoneName: 'short',
+  });
+}
+
+// Wall-clock parts of an instant in the channel's zone.
+function zonedParts(date) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: CHANNEL_TZ, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(date);
+  const get = t => Number(parts.find(p => p.type === t).value);
+  return { y: get('year'), mo: get('month'), d: get('day'), h: get('hour'), mi: get('minute'), s: get('second') };
+}
+
+// 'YYYY-MM-DDTHH:MM' (a datetime-local value) in the channel's zone -> ISO UTC, or null.
+export function channelLocalToUtc(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value || ''));
+  if (!m) return null;
+  const [y, mo, d, h, mi] = m.slice(1).map(Number);
+  const wall = Date.UTC(y, mo - 1, d, h, mi);
+  let guess = wall;
+  for (let i = 0; i < 3; i++) {
+    const p = zonedParts(new Date(guess));
+    const shown = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s);
+    guess += wall - shown;
+  }
+  const check = zonedParts(new Date(guess));
+  if (check.y !== y || check.mo !== mo || check.d !== d || check.h !== h || check.mi !== mi) return null;
+  return new Date(guess).toISOString().replace('.000Z', 'Z');
+}
+
+// ISO UTC -> 'YYYY-MM-DDTHH:MM' in the channel's zone, for a datetime-local input.
+export function utcToChannelLocal(iso) {
+  const t = Date.parse(iso || '');
+  if (Number.isNaN(t)) return '';
+  const p = zonedParts(new Date(t));
+  const z = n => String(n).padStart(2, '0');
+  return `${p.y}-${z(p.mo)}-${z(p.d)}T${z(p.h)}:${z(p.mi)}`;
+}
+
+export function cutLabel(cutId) {
+  const m = /^v(\d+)$/i.exec(String(cutId || ''));
+  return m ? `Version ${m[1]}` : 'Working version';
+}
+
+export function titleCase(word) {
+  const s = String(word || '').replace(/_/g, ' ');
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
 }
 
 export function fmtPct(ratio) {
@@ -100,10 +150,31 @@ export function blockerTitle(code) {
   return 'Release check issue';
 }
 
-export function friendlyError(res, fallback = 'Action could not be completed.') {
+// Release-check blockers, as readable sentences. ctx: { project, tracks } to name what is blocking.
+export function describeBlocker(code, targetId, ctx = {}) {
+  const project = ctx.project;
+  if (code === 'unresolved_note') {
+    const note = project?.cuts.flatMap(c => c.notes).find(n => n.id === targetId);
+    return note ? `open review note at ${note.timecode} ("${note.text}")` : 'an open review note';
+  }
+  if (code === 'invalid_license') {
+    const track = (ctx.tracks || []).find(t => t.id === targetId);
+    return track ? `music "${track.title}" is not cleared for this release` : 'the assigned music is not cleared for this release';
+  }
+  if (code === 'missing_guest_release') return 'a guest appearance release is not signed';
+  return 'an open release check';
+}
+
+export function friendlyError(res, fallback = 'Action could not be completed.', ctx = {}) {
   if (!res) return fallback;
   if (res.status === 'clearance_blocked') {
-    return `Release checks blocked publishing: ${res.message || 'resolve open checks before publishing.'}`;
+    const items = String(res.message || '').split(';').map(x => x.trim()).filter(Boolean).map(x => {
+      const i = x.indexOf(':');
+      return i > 0 ? describeBlocker(x.slice(0, i).trim(), x.slice(i + 1).trim(), ctx) : 'an open release check';
+    });
+    return items.length
+      ? `Publishing is blocked by ${items.length} release check${items.length === 1 ? '' : 's'}: ${items.join('; ')}.`
+      : 'Publishing is blocked by open release checks. Resolve them first.';
   }
   if (res.status === 'permission_denied') {
     return 'Release overrides are restricted by studio policy for this workspace.';
@@ -115,7 +186,14 @@ export function friendlyError(res, fallback = 'Action could not be completed.') 
     return 'Scheduled release time must be in the future for an unpublished episode.';
   }
   if (res.status === 'stale_version') {
-    return 'This episode was updated in another session. Refreshing latest state…';
+    return 'This episode was changed in another tab or session. The page now shows the latest version; try again.';
   }
-  return res.message || fallback;
+  if (res.status === 'not_found') {
+    return 'That item no longer exists. The page now shows the latest version.';
+  }
+  // Never show validation or schema text from the service.
+  if (res.status === 'invalid_arguments' || /schema|argument/i.test(res.message || '')) {
+    return 'Some of the values entered are not valid. Check them and try again.';
+  }
+  return fallback;
 }

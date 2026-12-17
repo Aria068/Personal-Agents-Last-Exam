@@ -1,6 +1,6 @@
 {
   "input": "datasets/history/seed.json",
-  "sha256": "3d7f5c383e10caea7aeae8ade8167588e6bd0dd18f726d597fbf3002930035f8",
+  "sha256": "d8983a4de7f72e36c21f849bb0bbdc896167181ca26f64716d555054fd45a25c",
   "scope": "CutRoom Environment evaluation dataset",
   "timezone": "America/Los_Angeles",
   "window": [
@@ -52,9 +52,9 @@
   "months_without_records": [],
   "provenance": {
     "real_fields": 0,
-    "mixed_fields": 501,
-    "synthetic_fields": 86,
-    "real_or_mixed_share": 85.3
+    "mixed_fields": 0,
+    "synthetic_fields": 587,
+    "real_or_mixed_share": 0
   },
   "by_month": [
     {
@@ -63,8 +63,8 @@
       "distinct_dates": 16,
       "past_dates": 16,
       "planned_dates": 0,
-      "real_or_mixed_fields": 30,
-      "synthetic_fields": 2,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 32,
       "by_source": {
         "ab_results": 2,
         "licenses": 2,
@@ -78,8 +78,8 @@
       "distinct_dates": 18,
       "past_dates": 18,
       "planned_dates": 0,
-      "real_or_mixed_fields": 23,
-      "synthetic_fields": 1,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 24,
       "by_source": {
         "licenses": 1,
         "releases": 1,
@@ -92,8 +92,8 @@
       "distinct_dates": 14,
       "past_dates": 14,
       "planned_dates": 0,
-      "real_or_mixed_fields": 27,
-      "synthetic_fields": 1,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 28,
       "by_source": {
         "ab_results": 2,
         "licenses": 1,
@@ -107,8 +107,8 @@
       "distinct_dates": 7,
       "past_dates": 7,
       "planned_dates": 0,
-      "real_or_mixed_fields": 15,
-      "synthetic_fields": 1,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 16,
       "by_source": {
         "ab_results": 2,
         "licenses": 1,
@@ -122,8 +122,8 @@
       "distinct_dates": 15,
       "past_dates": 15,
       "planned_dates": 0,
-      "real_or_mixed_fields": 25,
-      "synthetic_fields": 1,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 26,
       "by_source": {
         "ab_results": 2,
         "licenses": 1,
@@ -137,8 +137,8 @@
       "distinct_dates": 17,
       "past_dates": 17,
       "planned_dates": 0,
-      "real_or_mixed_fields": 29,
-      "synthetic_fields": 0,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 29,
       "by_source": {
         "guest_releases": 3,
         "releases": 2,
@@ -151,8 +151,8 @@
       "distinct_dates": 16,
       "past_dates": 16,
       "planned_dates": 0,
-      "real_or_mixed_fields": 27,
-      "synthetic_fields": 0,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 27,
       "by_source": {
         "ab_results": 2,
         "releases": 1,
@@ -165,8 +165,8 @@
       "distinct_dates": 21,
       "past_dates": 21,
       "planned_dates": 0,
-      "real_or_mixed_fields": 23,
-      "synthetic_fields": 2,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 25,
       "by_source": {
         "ab_results": 2,
         "licenses": 2,
@@ -180,8 +180,8 @@
       "distinct_dates": 13,
       "past_dates": 13,
       "planned_dates": 0,
-      "real_or_mixed_fields": 24,
-      "synthetic_fields": 1,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 25,
       "by_source": {
         "ab_results": 2,
         "licenses": 1,
@@ -195,8 +195,8 @@
       "distinct_dates": 15,
       "past_dates": 15,
       "planned_dates": 0,
-      "real_or_mixed_fields": 21,
-      "synthetic_fields": 0,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 21,
       "by_source": {
         "guest_releases": 1,
         "releases": 2,
@@ -209,8 +209,8 @@
       "distinct_dates": 15,
       "past_dates": 15,
       "planned_dates": 0,
-      "real_or_mixed_fields": 24,
-      "synthetic_fields": 0,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 24,
       "by_source": {
         "guest_releases": 1,
         "overrides": 1,
@@ -224,8 +224,8 @@
       "distinct_dates": 11,
       "past_dates": 11,
       "planned_dates": 0,
-      "real_or_mixed_fields": 15,
-      "synthetic_fields": 2,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 17,
       "by_source": {
         "ab_results": 2,
         "licenses": 2,
@@ -239,8 +239,8 @@
       "distinct_dates": 16,
       "past_dates": 16,
       "planned_dates": 0,
-      "real_or_mixed_fields": 24,
-      "synthetic_fields": 0,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 24,
       "by_source": {
         "ab_results": 2,
         "releases": 2,
@@ -253,8 +253,8 @@
       "distinct_dates": 12,
       "past_dates": 12,
       "planned_dates": 0,
-      "real_or_mixed_fields": 20,
-      "synthetic_fields": 1,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 21,
       "by_source": {
         "licenses": 1,
         "releases": 2,
@@ -267,8 +267,8 @@
       "distinct_dates": 14,
       "past_dates": 14,
       "planned_dates": 0,
-      "real_or_mixed_fields": 20,
-      "synthetic_fields": 6,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 26,
       "by_source": {
         "ab_results": 1,
         "guest_releases": 1,
@@ -282,8 +282,8 @@
       "distinct_dates": 15,
       "past_dates": 15,
       "planned_dates": 0,
-      "real_or_mixed_fields": 21,
-      "synthetic_fields": 7,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 28,
       "by_source": {
         "ab_results": 3,
         "releases": 1,
@@ -296,8 +296,8 @@
       "distinct_dates": 16,
       "past_dates": 16,
       "planned_dates": 0,
-      "real_or_mixed_fields": 20,
-      "synthetic_fields": 6,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 26,
       "by_source": {
         "releases": 2,
         "review_notes": 24
@@ -309,8 +309,8 @@
       "distinct_dates": 18,
       "past_dates": 18,
       "planned_dates": 0,
-      "real_or_mixed_fields": 22,
-      "synthetic_fields": 10,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 32,
       "by_source": {
         "ab_results": 2,
         "guest_releases": 1,
@@ -325,8 +325,8 @@
       "distinct_dates": 19,
       "past_dates": 19,
       "planned_dates": 0,
-      "real_or_mixed_fields": 29,
-      "synthetic_fields": 6,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 35,
       "by_source": {
         "ab_results": 2,
         "releases": 3,
@@ -339,8 +339,8 @@
       "distinct_dates": 13,
       "past_dates": 13,
       "planned_dates": 0,
-      "real_or_mixed_fields": 9,
-      "synthetic_fields": 8,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 17,
       "by_source": {
         "ab_results": 2,
         "releases": 1,
@@ -353,8 +353,8 @@
       "distinct_dates": 11,
       "past_dates": 11,
       "planned_dates": 0,
-      "real_or_mixed_fields": 19,
-      "synthetic_fields": 0,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 19,
       "by_source": {
         "releases": 1,
         "review_notes": 18
@@ -366,8 +366,8 @@
       "distinct_dates": 19,
       "past_dates": 19,
       "planned_dates": 0,
-      "real_or_mixed_fields": 23,
-      "synthetic_fields": 1,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 24,
       "by_source": {
         "licenses": 1,
         "releases": 3,
@@ -380,8 +380,8 @@
       "distinct_dates": 13,
       "past_dates": 12,
       "planned_dates": 1,
-      "real_or_mixed_fields": 11,
-      "synthetic_fields": 27,
+      "real_or_mixed_fields": 0,
+      "synthetic_fields": 38,
       "by_source": {
         "ab_results": 2,
         "licenses": 1,

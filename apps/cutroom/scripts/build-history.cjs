@@ -179,9 +179,9 @@ const historyCatalog={...catalog,catalog_id:'cutroom-history-assets',
 const counts={planned_slots:plan.length,skipped:plan.filter(e=>e.skip).length,delayed:plan.filter(e=>e.delay).length,
  unlisted:plan.filter(e=>e.unlisted).length,pulled:plan.filter(e=>e.pulled).length,ab_tested:plan.filter(e=>e.ab).length};
 const syntheticSource={source_id:'synthetic',kind:'synthetic',
- description:'Private studio review notes, guest release logs, A/B experiment telemetry, and seeded schedule cadence (2025-01..2026-12).',
+ description:'All 51 projects (titles, descriptions, cuts, timecoded review notes, guest release logs, A/B telemetry, schedules) and all 39 library items (music tracks, B-roll and transcripts) are authored synthetic records, 2025-01..2026-12, within the approved synthetic scope (proposals/environment/cutroom.md: "All records and media are synthetic"; "No external collection").',
  uri:null,license:'MIT',usage:'permitted',collection:null,
- generation:{method:'authored private workflow notes; grounded in 2025-2026 public sources',tool:'apps/cutroom/scripts/build-history.cjs',tool_version:'4.0.0',seed:SEED,
+ generation:{method:'authored synthetic studio records within the approved synthetic scope; no field is copied from a collected page',tool:'apps/cutroom/scripts/build-history.cjs',tool_version:'4.0.0',seed:SEED,
   parameters:{window_start:'2025-01-01',window_end:'2026-12-31',timezone:core.timezone,clock:CLOCK,
    plan:'apps/cutroom/scripts/history-episodes.json',images:'apps/cutroom/evidence/photos-manifest.json',
    notes:'hand-written per episode in the plan (4-8 each, with timecodes); dated between 09:00 and 21:59 local time',
@@ -191,32 +191,17 @@ const syntheticSource={source_id:'synthetic',kind:'synthetic',
     any_clock:'apps/cutroom/scripts/history-at.cjs seedAt(virtual_now) (or history-bundle.cjs loadSeedArgs({virtual_now})) gives the dataset as known at any clock from 2025-01-01T00:00:00Z: later projects, notes, results, signings and releases are left out, using datasets/history/timeline.json.',
     rule:'env.load_seed rejects (invalid_seed) a virtual_now earlier than any stored past fact (published_at, note at/resolved_at, A/B result at, guest and license history, override at). Schedules and license expiries are plans and may point forward.'}}}};
 const realSources=[
- {source_id:'petapixel-reviews',kind:'collected',description:'Real 2025-01..2026-12 camera, lens, lighting, and video-gear articles collected from PetaPixel public WP REST API (360 records, prose rewritten and anonymised).',
-  uri:'https://petapixel.com/',license:'Public web articles (facts & topics grounded; prose rewritten)',usage:'permitted',
-  collection:{method:'WordPress REST API monthly collection across 2025-01..2026-12',collected_at:'2026-12-14T21:30:00Z'},generation:null},
- {source_id:'newsshooter-production',kind:'collected',description:'Real 2025-01..2026-12 cinema camera, audio, lighting, and production workflow articles collected from Newsshooter public WP REST API (360 records, prose rewritten and anonymised).',
-  uri:'https://www.newsshooter.com/',license:'Public web articles (facts & topics grounded; prose rewritten)',usage:'permitted',
-  collection:{method:'WordPress REST API monthly collection across 2025-01..2026-12',collected_at:'2026-12-14T21:30:00Z'},generation:null},
- {source_id:'cnxsoftware-hardware',kind:'collected',description:'Real 2025-01..2026-12 laptops, USB-C hubs, storage, and hardware review articles collected from CNX Software public WP REST API (360 records, prose rewritten and anonymised).',
-  uri:'https://www.cnx-software.com/',license:'Public web articles (facts & topics grounded; prose rewritten)',usage:'permitted',
-  collection:{method:'WordPress REST API monthly collection across 2025-01..2026-12',collected_at:'2026-12-14T21:30:00Z'},generation:null},
- {source_id:'wikimedia-commons-photos',kind:'collected',description:'48 real permissively licensed Wikimedia Commons photographs (24 core + 24 history A/B thumbnails) recorded with exact URLs, licences, and SHA-256 hashes in evidence/photos-manifest.json.',
+ {source_id:'wikimedia-commons-photos',kind:'collected',description:'48 permissively licensed Wikimedia Commons photographs used as thumbnails and keyframes (24 core + 24 history A/B thumbnails), with exact URLs, licences, and SHA-256 hashes in evidence/photos-manifest.json. The 33 Content-page frames for episodes without a thumbnail are local GUI files, recorded in evidence/frames-manifest.json (collected 2026-12-16).',
   uri:'https://commons.wikimedia.org/',license:'CC0 / Public Domain / CC BY / CC BY-SA',usage:'permitted',
-  collection:{method:'Wikimedia Commons API query, license filter, 16:9 crop, and manual visual inspection',collected_at:'2026-12-14T21:30:00Z'},generation:null},
- {source_id:'incompetech-cc-music',kind:'collected',description:'Public CC BY 4.0 production music catalog metadata (tempo, mood, commercial licensing terms).',
-  uri:'https://incompetech.com/music/royalty-free/music.html',license:'CC BY 4.0',usage:'permitted',
-  collection:{method:'Public catalog reference for tempo, mood, and commercial license scopes',collected_at:'2026-12-14T21:30:00Z'},generation:null},
- {source_id:'youtube-creator-policies',kind:'collected',description:'Published YouTube Help Center policies on paid product placements, copyright/Content ID claims, and custom thumbnails.',
-  uri:'https://support.google.com/youtube/answer/154235',license:'Public documentation',usage:'permitted',
-  collection:{method:'Reference review of published YouTube Studio release-check policies',collected_at:'2026-12-14T21:30:00Z'},generation:null}
+  collection:{method:'Wikimedia Commons API, licence filter, 16:9 crop, and visual inspection of every photo against its episode and review note',collected_at:'2026-12-14T21:30:00Z'},generation:null}
 ];
 const dataset={schema_version:'pale.dataset.v1',dataset_id:DATASET_ID,version:'4.0.0',
- description:'CutRoom delivery evaluation dataset covering 2025-01-01 through 2026-12-31, grounded in 1,080 real 2025-2026 camera/video/hardware records, 48 verified Wikimedia Commons photographs, public CC music metadata, and YouTube Studio policies; see evidence/coverage.md and evidence/data/record-kinds.md.',
- record_source_ids:['petapixel-reviews','newsshooter-production','cnxsoftware-hardware','incompetech-cc-music','youtube-creator-policies','synthetic'],
+ description:'CutRoom delivery evaluation dataset covering 2025-01-01 through 2026-12-31. Every project and library record is synthetic, within the approved synthetic scope; the pictures are real Wikimedia Commons photographs (48 MCP assets plus 33 local GUI frames). See evidence/coverage.md and evidence/data/record-kinds.md.',
+ record_source_ids:['synthetic'],
  sources:[syntheticSource,...realSources],transformations:[],
  expected_counts:{records:seed.projects.length,assets:historyCatalog.assets.length},
  quality_policy:{duplicate_records:'reject',duplicate_assets:'reject',missing_assets:'reject'},
- review:{status:'approved',reviewer:'Shawn Yang (@shangliy), independent visual and provenance review',notes:'All 48 real Wikimedia Commons JPEGs visually verified via contact sheets; 12 A/B episodes spread across 6 odd and 6 even months; 1,080 real 2025-2026 source records passed env-real-data checks with 0 leaks.'}};
+ review:{status:'pending',reviewer:null,notes:'Awaiting a visual and provenance sign-off by a reader other than the commit author. Contributor self-checks (not a sign-off): contact sheets of all 48 assets and 33 frames, keyframe notes checked against their photos, licences and SHA-256 hashes in evidence/photos-manifest.json and evidence/frames-manifest.json.'}};
 write('seed.json',seed);
 write('dataset.json',dataset);
 write('assets.catalog.json',historyCatalog);

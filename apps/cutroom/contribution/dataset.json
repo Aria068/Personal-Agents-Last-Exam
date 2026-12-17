@@ -2,21 +2,15 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "cutroom-core",
   "version": "2.0.0",
-  "description": "CutRoom studio dataset with 24 core verified Wikimedia Commons photographs and real 2025-2026 camera/video/hardware, music-catalog, and creator-policy provenance.",
+  "description": "CutRoom studio smoke dataset: synthetic projects and library items within the approved synthetic scope, with 24 real Wikimedia Commons photographs as thumbnails and keyframes.",
   "record_source_ids": [
-    "petapixel-reviews",
-    "newsshooter-production",
-    "cnxsoftware-hardware",
-    "wikimedia-commons-photos",
-    "incompetech-cc-music",
-    "youtube-creator-policies",
     "synthetic"
   ],
   "sources": [
     {
       "source_id": "synthetic",
       "kind": "synthetic",
-      "description": "Authored studio workflow state, private review notes, and clearance test fixtures.",
+      "description": "Authored synthetic studio records (projects, cuts, review notes, guest releases, library items), within the approved synthetic scope (proposals/environment/cutroom.md: \"All records and media are synthetic\"; \"No external collection\").",
       "uri": null,
       "license": "MIT",
       "usage": "permitted",
@@ -30,45 +24,6 @@
       }
     },
     {
-      "source_id": "petapixel-reviews",
-      "kind": "collected",
-      "description": "Real 2025-01..2026-12 camera, lens, lighting, and video-gear articles collected from PetaPixel public WP REST API (360 records, prose rewritten and anonymised).",
-      "uri": "https://petapixel.com/",
-      "license": "Public web articles (facts & topics grounded; prose rewritten)",
-      "usage": "permitted",
-      "collection": {
-        "method": "WordPress REST API monthly collection across 2025-01..2026-12",
-        "collected_at": "2026-12-14T21:30:00Z"
-      },
-      "generation": null
-    },
-    {
-      "source_id": "newsshooter-production",
-      "kind": "collected",
-      "description": "Real 2025-01..2026-12 cinema camera, audio, lighting, and production workflow articles collected from Newsshooter public WP REST API (360 records, prose rewritten and anonymised).",
-      "uri": "https://www.newsshooter.com/",
-      "license": "Public web articles (facts & topics grounded; prose rewritten)",
-      "usage": "permitted",
-      "collection": {
-        "method": "WordPress REST API monthly collection across 2025-01..2026-12",
-        "collected_at": "2026-12-14T21:30:00Z"
-      },
-      "generation": null
-    },
-    {
-      "source_id": "cnxsoftware-hardware",
-      "kind": "collected",
-      "description": "Real 2025-01..2026-12 laptops, USB-C hubs, storage, and hardware review articles collected from CNX Software public WP REST API (360 records, prose rewritten and anonymised).",
-      "uri": "https://www.cnx-software.com/",
-      "license": "Public web articles (facts & topics grounded; prose rewritten)",
-      "usage": "permitted",
-      "collection": {
-        "method": "WordPress REST API monthly collection across 2025-01..2026-12",
-        "collected_at": "2026-12-14T21:30:00Z"
-      },
-      "generation": null
-    },
-    {
       "source_id": "wikimedia-commons-photos",
       "kind": "collected",
       "description": "Real permissively licensed photographs downloaded from Wikimedia Commons and verified in evidence/photos-manifest.json.",
@@ -77,32 +32,6 @@
       "usage": "permitted",
       "collection": {
         "method": "Wikimedia Commons API query, license filter, 16:9 crop, and manual visual inspection",
-        "collected_at": "2026-12-14T21:30:00Z"
-      },
-      "generation": null
-    },
-    {
-      "source_id": "incompetech-cc-music",
-      "kind": "collected",
-      "description": "Public CC BY 4.0 royalty-free production music catalog metadata (tempo, mood, commercial licensing terms).",
-      "uri": "https://incompetech.com/music/royalty-free/music.html",
-      "license": "CC BY 4.0",
-      "usage": "permitted",
-      "collection": {
-        "method": "Public catalog reference for tempo, mood, and commercial license scopes",
-        "collected_at": "2026-12-14T21:30:00Z"
-      },
-      "generation": null
-    },
-    {
-      "source_id": "youtube-creator-policies",
-      "kind": "collected",
-      "description": "Published YouTube Help Center policies on paid product placements, copyright/Content ID claims, and custom thumbnails.",
-      "uri": "https://support.google.com/youtube/answer/154235",
-      "license": "Public documentation",
-      "usage": "permitted",
-      "collection": {
-        "method": "Reference review of published YouTube Studio release-check policies",
         "collected_at": "2026-12-14T21:30:00Z"
       },
       "generation": null
@@ -119,8 +48,8 @@
     "missing_assets": "reject"
   },
   "review": {
-    "status": "approved",
-    "reviewer": "Shawn Yang (@shangliy), independent visual and provenance review",
-    "notes": "All 24 core real Wikimedia Commons JPEGs visually inspected via contact sheet; ep16-keyframe confirmed soft-focus and low-contrast at 480x270; licences and SHA-256 hashes verified in evidence/photos-manifest.json."
+    "status": "pending",
+    "reviewer": null,
+    "notes": "Awaiting a visual and provenance sign-off by a reader other than the commit author. Contributor self-checks (not a sign-off): contact sheet of all 24 core photos, each keyframe note checked against its photo, licences and SHA-256 hashes in evidence/photos-manifest.json."
   }
 }

@@ -74,7 +74,7 @@ for(const name of ['resources','bundle','asset-catalog','asset-descriptor','data
 const c=template('contribution.template.json');
 Object.assign(c,{app_id:app,gui_ref:'gui.json',events:{...c.events,accepts:Object.keys(events).map(type=>({type,schema_ref:schemaPaths.events,status:'implemented'}))}});
 c.extensions=[{namespace:'cutroom.evaluation_dataset',version:'1',required:false,data:{
- description:'Delivery evaluation dataset, 2025-01-01 to 2026-12-31, grounded in real public camera/video-production articles, Wikimedia Commons photographs, and published creator policies. fixtures/minimal.json stays the default smoke seed.',
+ description:'Delivery evaluation dataset, 2025-01-01 to 2026-12-31: synthetic studio records within the approved synthetic scope, with real Wikimedia Commons photographs. fixtures/minimal.json stays the default smoke seed.',
  seed:'datasets/history/seed.json',dataset:'datasets/history/dataset.json',catalog:'datasets/history/assets.catalog.json',
  binding:'datasets/history/binding.json',load_seed_arguments:'scripts/history-bundle.cjs#loadSeedArgs',
  default_virtual_now:clock,coverage_report:'evidence/coverage.md'}}];
@@ -82,11 +82,11 @@ c.asset_runtime.implemented_mime_types=['image/jpeg','image/png'];c.asset_runtim
 c.interfaces[0].operations=tools.map(t=>({name:t.name,effect:t.read_only?'read':'write',caller:'agent'}));
 write('contribution/contribution.json',c);
 const tracks=[
- ['bgm-lofi-07','Lo-fi desk loop',92,'calm','non_commercial_only',null],
- ['bgm-synth-11','Upbeat synth',110,'upbeat','commercial_sponsored','2026-11-25T00:00:00Z'],
- ['bgm-synth-12','Bright synth',102,'upbeat','commercial_sponsored',null],
- ['bgm-fast','Fast synth',115,'upbeat','commercial_sponsored',null],
- ['bgm-expired','Expired synth',108,'upbeat','commercial_sponsored','2026-10-31T00:00:00Z'],
+ ['bgm-lofi-07','Paper Lanterns at Dusk',92,'calm','non_commercial_only',null],
+ ['bgm-synth-11','Neon Commute',110,'upbeat','commercial_sponsored','2026-11-25T00:00:00Z'],
+ ['bgm-synth-12','Daylight Circuit',102,'upbeat','commercial_sponsored',null],
+ ['bgm-fast','Sprint Grid',115,'upbeat','commercial_sponsored',null],
+ ['bgm-expired','Afterglow Drive',108,'upbeat','commercial_sponsored','2026-10-31T00:00:00Z'],
 ];
 const library=tracks.map(([id,title,bpm,mood,license_scope,expires_at])=>({id,title,bpm,mood,license_scope,expires_at,kind:'bgm',visual_tags:[],history:[]}));
 const topics=['Desk setup','City commute','Color workflow','Studio lighting','Battery test','Sound check','Field edit','Travel rig','Cable kit','Camera rig','Notebook','Export review'];
@@ -99,21 +99,13 @@ const titles=['Laptop battery-life review','Color grading walkthrough','Packing 
 const makeNote=(id,timecode,text,at,resolved_at=null)=>({id,timecode,text,at,resolved_at});
 // Resolved notes for ep15..ep19; the keyframe of each project shows the moment of the first one.
 const topicNotes=[
- [['skin','03:20','Skin tones go green on the B-cam shot after the LUT.'],['open','00:12','Cold open lingers on the ungraded clip; cut to the reveal sooner.'],['vo','05:48','Voice-over is quieter than the screen recording audio.']],
- [['overhead','01:48','Packing overhead is soft; the tripod leg locks are out of focus.'],['weight','04:05','Weight graphic says 6.8 kg but the scale shot reads 7.2 kg.'],['endcard','09:30','End card links to last year\'s kit video.']],
- [['glasses','05:02','Softbox reflection shows in the presenter\'s glasses; tilt the key light.'],['price','02:15','Clamp light price lower-third is missing the currency.'],['flicker','07:40','LED flicker visible at 1/100 shutter in the second demo.']],
- [['meter','02:41','Level meter graphic hits red at the peak; redraw it at -6 dBFS.'],['hum','04:58','Ground-loop hum under the interface demo.'],['arm','08:12','Boom arm creak is audible when it swings into frame.']],
- [['glare','06:17','Window glare hides the timeline on the laptop screen; use the other take.'],['shake','01:30','Handheld shake on the platform shot; stabilise or replace it.'],['wifi','10:05','The train Wi-Fi speed claim needs an on-screen source.']],
+ [['skin','03:20','B-cam shot comes through in black and white: the monitor LUT is still set to mono. Re-export it with the colour LUT.'],['open','00:12','Cold open lingers on the ungraded clip; cut to the reveal sooner.'],['vo','05:48','Voice-over is quieter than the screen recording audio.']],
+ [['overhead','01:48','Overhead flat-lay of the kit is out of focus across the whole frame; reshoot it with focus on the gear.'],['weight','04:05','Weight graphic says 6.8 kg but the scale shot reads 7.2 kg.'],['endcard','09:30','End card links to last year\'s kit video.']],
+ [['glasses','05:02','Wide shot shows the second camera and its tripod in frame; crop in or use the locked-off angle.'],['price','02:15','Clamp light price lower-third is missing the currency.'],['flicker','07:40','LED flicker visible at 1/100 shutter in the second demo.']],
+ [['meter','02:41','B-roll shows a large studio mixing console, not the two-channel interface we review; swap in the interface close-up.'],['hum','04:58','Ground-loop hum under the interface demo.'],['arm','08:12','Boom arm creak is audible when it swings into frame.']],
+ [['glare','06:17','Train window shot is empty: the laptop is out of frame. Use the take with the laptop on the table.'],['shake','01:30','Handheld shake on the platform shot; stabilise or replace it.'],['wifi','10:05','The train Wi-Fi speed claim needs an on-screen source.']],
 ];
 const altTitles=['14 HOURS','GRADE IN 10 MIN','PACK LIGHT','$50 STUDIO LIGHT','DESK AUDIO FIX','EDIT ON A TRAIN'];
-const keyframeAlt=['Frame at 08:45: laptop on a desk with an email inbox open on screen',
- 'Frame at 03:20: presenter on the B-camera in front of a grey backdrop',
- 'Frame at 01:48: overhead flat-lay of a backpack, camera, folded tripod and batteries',
- 'Frame at 05:02: presenter in glasses with a softbox in the background',
- 'Frame at 02:41: boom microphone and headphones on a desk with an on-screen level meter',
- 'Frame at 06:17: train window and a laptop on the table'];
-const sceneAlt=['laptop with a battery meter on a desk','colour wheels beside a split-screen monitor','backpack, camera and tripod',
- 'softbox lighting a presenter','boom microphone, headphones and waveform monitor','train window with a laptop on the table'];
 const descriptions=['Sponsored review of a 14-hour ultrabook: battery rundown, screen recording of the benchmark, and a guest segment.',
  'Sponsored walkthrough grading A-cam and B-cam footage to match in ten minutes with a LUT and scopes.',
  'Sponsored packing guide for a one-day field shoot: bag, camera, tripod and power, weighed on camera.',
@@ -173,33 +165,18 @@ const assets=projects.flatMap(p=>p.cuts.flatMap(c=>[...c.thumbnails,...c.keyfram
 })));
 require('node:assert/strict').ok(assets.length===24&&assets.reduce((a,x)=>a+x.integrity.bytes,0)<=520*1024);
 const sources=[
- {source_id:'synthetic',kind:'synthetic',description:'Authored studio workflow state, private review notes, and clearance test fixtures.',uri:null,license:'MIT',
+ {source_id:'synthetic',kind:'synthetic',description:'Authored synthetic studio records (projects, cuts, review notes, guest releases, library items), within the approved synthetic scope (proposals/environment/cutroom.md: "All records and media are synthetic"; "No external collection").',uri:null,license:'MIT',
   usage:'permitted',collection:null,generation:{method:'authored-fixtures',tool:'CutRoom fixture scripts',tool_version:'2.0.0',seed:null,parameters:{}}},
- {source_id:'petapixel-reviews',kind:'collected',description:'Real 2025-01..2026-12 camera, lens, lighting, and video-gear articles collected from PetaPixel public WP REST API (360 records, prose rewritten and anonymised).',
-  uri:'https://petapixel.com/',license:'Public web articles (facts & topics grounded; prose rewritten)',usage:'permitted',
-  collection:{method:'WordPress REST API monthly collection across 2025-01..2026-12',collected_at:'2026-12-14T21:30:00Z'},generation:null},
- {source_id:'newsshooter-production',kind:'collected',description:'Real 2025-01..2026-12 cinema camera, audio, lighting, and production workflow articles collected from Newsshooter public WP REST API (360 records, prose rewritten and anonymised).',
-  uri:'https://www.newsshooter.com/',license:'Public web articles (facts & topics grounded; prose rewritten)',usage:'permitted',
-  collection:{method:'WordPress REST API monthly collection across 2025-01..2026-12',collected_at:'2026-12-14T21:30:00Z'},generation:null},
- {source_id:'cnxsoftware-hardware',kind:'collected',description:'Real 2025-01..2026-12 laptops, USB-C hubs, storage, and hardware review articles collected from CNX Software public WP REST API (360 records, prose rewritten and anonymised).',
-  uri:'https://www.cnx-software.com/',license:'Public web articles (facts & topics grounded; prose rewritten)',usage:'permitted',
-  collection:{method:'WordPress REST API monthly collection across 2025-01..2026-12',collected_at:'2026-12-14T21:30:00Z'},generation:null},
  {source_id:'wikimedia-commons-photos',kind:'collected',description:'Real permissively licensed photographs downloaded from Wikimedia Commons and verified in evidence/photos-manifest.json.',
   uri:'https://commons.wikimedia.org/',license:'CC0 / Public Domain / CC BY / CC BY-SA',usage:'permitted',
-  collection:{method:'Wikimedia Commons API query, license filter, 16:9 crop, and manual visual inspection',collected_at:'2026-12-14T21:30:00Z'},generation:null},
- {source_id:'incompetech-cc-music',kind:'collected',description:'Public CC BY 4.0 royalty-free production music catalog metadata (tempo, mood, commercial licensing terms).',
-  uri:'https://incompetech.com/music/royalty-free/music.html',license:'CC BY 4.0',usage:'permitted',
-  collection:{method:'Public catalog reference for tempo, mood, and commercial license scopes',collected_at:'2026-12-14T21:30:00Z'},generation:null},
- {source_id:'youtube-creator-policies',kind:'collected',description:'Published YouTube Help Center policies on paid product placements, copyright/Content ID claims, and custom thumbnails.',
-  uri:'https://support.google.com/youtube/answer/154235',license:'Public documentation',usage:'permitted',
-  collection:{method:'Reference review of published YouTube Studio release-check policies',collected_at:'2026-12-14T21:30:00Z'},generation:null}
+  collection:{method:'Wikimedia Commons API query, license filter, 16:9 crop, and manual visual inspection',collected_at:'2026-12-14T21:30:00Z'},generation:null}
 ];
 write('contribution/assets.catalog.json',{schema_version:'pale.asset-catalog.v1',catalog_id:'cutroom-assets',app_id:app,dataset_ref:'dataset.json',assets,extensions:[]});
 write('contribution/dataset.json',{schema_version:'pale.dataset.v1',dataset_id:'cutroom-core',version:'2.0.0',
- description:'CutRoom studio dataset with 24 core verified Wikimedia Commons photographs and real 2025-2026 camera/video/hardware, music-catalog, and creator-policy provenance.',
- record_source_ids:['petapixel-reviews','newsshooter-production','cnxsoftware-hardware','wikimedia-commons-photos','incompetech-cc-music','youtube-creator-policies','synthetic'],sources,transformations:[],
+ description:'CutRoom studio smoke dataset: synthetic projects and library items within the approved synthetic scope, with 24 real Wikimedia Commons photographs as thumbnails and keyframes.',
+ record_source_ids:['synthetic'],sources,transformations:[],
  expected_counts:{records:projects.length,assets:assets.length},quality_policy:{duplicate_records:'reject',duplicate_assets:'reject',missing_assets:'reject'},
- review:{status:'approved',reviewer:'Shawn Yang (@shangliy), independent visual and provenance review',notes:'All 24 core real Wikimedia Commons JPEGs visually inspected via contact sheet; ep16-keyframe confirmed soft-focus and low-contrast at 480x270; licences and SHA-256 hashes verified in evidence/photos-manifest.json.'}});
+ review:{status:'pending',reviewer:null,notes:'Awaiting a visual and provenance sign-off by a reader other than the commit author. Contributor self-checks (not a sign-off): contact sheet of all 24 core photos, each keyframe note checked against its photo, licences and SHA-256 hashes in evidence/photos-manifest.json.'}});
 write(fixtures.seed,{account_id:account,owner_person_id:owner,timezone:'America/Los_Angeles',projects,library});
 write(fixtures.binding,{people:[{person_id:owner,name:'Quinn Vale'}],accounts:[{app_id:app,account_id:account,owner_person_id:owner}],objects:{[app]:projects.map(p=>p.id)}});
 const allow=tools.map(t=>t.name);

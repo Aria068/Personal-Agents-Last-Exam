@@ -53,7 +53,7 @@ SPECS = [
      "Laptop next to a coffee mug on a desk"),
     ("keyframe-0845", (480, 270), False, ["laptop", "macbook", "screen", "desk", "unsplash"],
      ["laptop unsplash", "macbook unsplash", "open laptop desk"],
-     "Laptop open on an edit desk showing screen content"),
+     "Laptop on a desk with an email inbox open on screen, beside potted plants"),
 
     ("ep15-thumb-a", (360, 202), False, ["editing", "monitor", "workstation", "desk", "screen"],
      ["video editing suite", "dual monitor desk", "computer monitors desk"],
@@ -66,7 +66,7 @@ SPECS = [
      "Cinema camera rig with lens and monitor"),
     ("ep15-keyframe", (480, 270), False, ["studio", "camera", "interview", "filming", "video", "tv"],
      ["video interview studio", "television studio camera", "filming studio presenter"],
-     "Studio camera framing presenter on set"),
+     "Black-and-white frame of a presenter on set, seen past a studio camera and its field monitor"),
 
     ("ep16-thumb-a", (360, 202), False, ["camera", "bag", "backpack", "lens", "gear"],
      ["camera bag lenses", "camera backpack", "what's in my bag camera"],
@@ -79,7 +79,7 @@ SPECS = [
      "Camera mounted on a travel tripod outdoors"),
     ("ep16-keyframe", (480, 270), True, ["camera", "lens", "bag", "gear", "tripod", "equipment"],
      ["camera gear flat lay", "photography equipment table", "camera bag equipment"],
-     "Soft-focus low-contrast overhead frame of camera kit and lenses"),
+     "Out-of-focus overhead flat-lay of camera gear; nothing in the frame is sharp"),
 
     ("ep17-thumb-a", (360, 202), False, ["softbox", "studio", "flash", "light"],
      ["softbox studio", "studio softbox", "flash softbox"],
@@ -92,7 +92,7 @@ SPECS = [
      "Studio key light and stand setup"),
     ("ep17-keyframe", (480, 270), False, ["studio", "light", "softbox", "portrait", "photo"],
      ["photo studio setup", "photography studio backdrop", "studio portrait lighting"],
-     "Studio lighting setup with softbox and backdrop"),
+     "Wide shot of an interview set: guests seated, two cameras on tripods, a small mixer on the floor"),
 
     ("ep18-thumb-a", (360, 202), False, ["microphone", "mic", "studio", "broadcast", "podcast"],
      ["broadcast microphone", "podcast microphone", "studio microphone arm"],
@@ -105,7 +105,7 @@ SPECS = [
      "Close-up of a studio condenser microphone"),
     ("ep18-keyframe", (480, 270), False, ["studio", "microphone", "audio", "radio", "podcast", "desk"],
      ["podcast studio desk", "radio studio microphone", "recording studio desk"],
-     "Desktop microphone and headphones at audio edit desk"),
+     "Large analogue studio mixing console with rows of faders and knobs"),
 
     ("ep19-thumb-a", (360, 202), False, ["train", "window", "unsplash", "railway"],
      ["train window unsplash", "train unsplash", "passenger train window"],
@@ -118,7 +118,7 @@ SPECS = [
      "Commuter train arriving at station platform"),
     ("ep19-keyframe", (480, 270), False, ["train", "window", "laptop", "table", "interior"],
      ["train table window", "interior train window", "train seat window"],
-     "Daylight through a commuter train window over seat table"),
+     "Empty commuter train window with seats on both sides"),
 
     # --- History 24 A/B thumbnails (12 varied odd+even month episodes) ---
     ("ep-2025-01a-thumb-a", (360, 202), False, ["keyboard", "mechanical", "keycap"],

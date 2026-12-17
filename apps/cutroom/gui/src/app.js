@@ -1,6 +1,7 @@
 import {
   esc, fmtDate, fmtDateTime, fmtPct, activeCut, coverAsset, assetUrl,
   visibilityBadge, scopeLabel, kindLabel, blockerTitle, friendlyError,
+  CHANNEL_TZ, channelLocalToUtc, utcToChannelLocal, cutLabel, titleCase,
 } from './view.js';
 
 const mainEl = document.getElementById('app');
@@ -29,7 +30,44 @@ const state = {
   },
   banner: null,
   reqSeq: 0,
+  frames: {},
+  tracks: [],
+  metaDraft: null,
+  noteDraft: null,
+  routeSeq: 0,
 };
+
+// Each navigation gets a number. A view that is still loading when the user moves on stops
+// before drawing, so a slow page never replaces a newer one (or its tab title).
+const routeToken = () => state.routeSeq;
+const movedOn = token => token !== state.routeSeq;
+
+const CANDIDATE_LABELS = ['Candidate A', 'Candidate B', 'Candidate C'];
+const candidateLabel = (cut, assetId) => CANDIDATE_LABELS[(cut?.thumbnails || []).indexOf(assetId)] || 'Thumbnail';
+const trackTitle = id => state.tracks.find(t => t.id === id)?.title || 'Unlisted track';
+const projectTitle = id => state.projects.find(p => p.id === id)?.title || 'this episode';
+
+// Picture for an episode: its thumbnail or keyframe asset, else its local Content-page frame.
+function coverImage(project) {
+  const asset = coverAsset(project);
+  if (asset) return { src: assetUrl(asset), alt: `${project.title} thumbnail` };
+  const frame = state.frames[project.id];
+  return frame ? { src: frame.file, alt: frame.alt } : null;
+}
+
+function setTitle(...parts) {
+  document.title = [...parts.filter(Boolean), 'CutRoom Studio'].join(' - ');
+}
+
+// Disable a control while its request runs, so a double click sends once.
+async function whileBusy(btn, fn) {
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
+  try { await fn(); } finally {
+    if (btn.isConnected) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+  }
+}
 
 let toastTimer = null;
 function showToast(msg) {
@@ -71,6 +109,16 @@ async function initSession() {
   }
   const discovered = await httpJson('/api/tools', 'GET');
   state.tools = discovered.tools || [];
+  try {
+    const r = await fetch('/frames/manifest.json');
+    if (r.ok) state.frames = await r.json();
+  } catch { state.frames = {}; }
+}
+
+async function refreshTracks() {
+  const res = await callTool('cutroom.library.search', { kind: 'bgm' });
+  if (res.status === 'ok') state.tracks = res.items || [];
+  return state.tracks;
 }
 
 function hasTool(name) {
@@ -88,7 +136,19 @@ async function callTool(name, args = {}, isWrite = false) {
 
   const data = await httpJson('/api/call', 'POST', { name, arguments: payload });
   if (data.version) state.version = data.version;
+  if (isWrite && data.status === 'stale_version' && data.current_version) state.version = data.current_version;
   return data;
+}
+
+// A one-click change (select a thumbnail, set visibility, resolve a note...) states its whole intent,
+// so after an outside change it is re-read and sent once more instead of failing.
+async function callWrite(name, args) {
+  let res = await callTool(name, args, true);
+  if (res.status === 'stale_version') {
+    await refreshProjects();
+    res = await callTool(name, args, true);
+  }
+  return res;
 }
 
 async function refreshProjects() {
@@ -131,14 +191,26 @@ async function searchLibrary(filters = {}) {
 
 function parseRoute() {
   const path = window.location.pathname || '/';
-  if (path === '/library') return { view: 'library' };
-  const mRev = /^\/projects\/([^/]+)\/review\/?$/.exec(path);
-  if (mRev) return { view: 'review', id: decodeURIComponent(mRev[1]) };
-  const mTh = /^\/projects\/([^/]+)\/thumbnails\/?$/.exec(path);
-  if (mTh) return { view: 'thumbnails', id: decodeURIComponent(mTh[1]) };
-  const mDet = /^\/projects\/([^/]+)\/?$/.exec(path);
-  if (mDet) return { view: 'details', id: decodeURIComponent(mDet[1]) };
-  return { view: 'content' };
+  const decode = v => { try { return decodeURIComponent(v); } catch { return null; } };
+  if (path === '/' || path === '') return { view: 'content' };
+  if (path === '/library' || path === '/library/') return { view: 'library' };
+  const m = /^\/projects\/([^/]+)(?:\/(thumbnails|review))?\/?$/.exec(path);
+  if (m) {
+    const id = decode(m[1]);
+    if (id === null) return { view: 'not_found' };
+    return { view: m[2] || 'details', id };
+  }
+  return { view: 'not_found' };
+}
+
+function renderNotFound(what = 'page') {
+  setTitle('Not found');
+  mainEl.innerHTML = `
+    <div class="panel panel-pad not-found">
+      <h1 class="page-title">${what === 'episode' ? 'Episode not found' : 'Page not found'}</h1>
+      <p class="muted-copy">${what === 'episode' ? 'This episode does not exist or was removed from the channel.' : 'This page does not exist in CutRoom Studio.'}</p>
+      <a class="btn btn-primary" href="/" data-link="/">Back to Channel content</a>
+    </div>`;
 }
 
 function navigate(path) {
@@ -175,8 +247,7 @@ function projectTabs(project, currentTab) {
         <a class="back-link" href="/" data-link="/">&larr; Channel content</a>
         <h1 class="page-title">${esc(project.title)}</h1>
         <p class="page-sub">
-          Episode ${esc(project.id)} &middot; Active cut ${esc(project.active_cut)}
-          ${project.sponsored ? ' &middot; Paid promotion' : ''}
+          ${esc(cutLabel(project.active_cut))}${project.published_at ? ` &middot; Published ${esc(fmtDate(project.published_at))}` : ''}
         </p>
       </div>
       <div class="field-row">
@@ -200,7 +271,10 @@ function renderBanner() {
 }
 
 async function renderContentView() {
-  await refreshProjects();
+  const token = routeToken();
+  await Promise.all([refreshProjects(), refreshTracks()]);
+  if (movedOn(token)) return;
+  setTitle('Channel content');
   const projects = state.projects;
   const q = state.searchQuery.trim().toLowerCase();
   const filtered = projects.filter(p => {
@@ -213,7 +287,7 @@ async function renderContentView() {
     return true;
   }).slice().sort((a, b) => {
     // Active studio cuts with thumbnails/keyframes first, then newest scheduled/published descending
-    const rank = p => (p.id.startsWith('ep1') ? 3 : p.schedule ? 2 : coverAsset(p) ? 1 : 0);
+    const rank = p => (!p.published_at && !p.schedule && p.visibility === 'private' && coverAsset(p) ? 3 : p.schedule ? 2 : 0);
     const dr = rank(b) - rank(a);
     if (dr !== 0) return dr;
     const da = a.published_at || a.schedule?.at || '';
@@ -221,9 +295,12 @@ async function renderContentView() {
     return db.localeCompare(da);
   });
 
+  // Each count uses the same rule as its filter, so a chip's number is what it shows.
   const pubCount = projects.filter(p => p.visibility === 'public').length;
   const schedCount = projects.filter(p => p.schedule).length;
-  const privCount = projects.filter(p => p.visibility === 'private').length;
+  const privCount = projects.filter(p => p.visibility === 'private' && !p.schedule).length;
+  const unlistedCount = projects.filter(p => p.visibility === 'unlisted').length;
+  const sponsoredCount = projects.filter(p => p.sponsored).length;
   const openNotesTotal = projects.reduce((sum, p) => {
     const c = activeCut(p);
     return sum + (c ? c.notes.filter(n => !n.resolved_at).length : 0);
@@ -234,20 +311,20 @@ async function renderContentView() {
     ['public', `Public (${pubCount})`],
     ['scheduled', `Scheduled (${schedCount})`],
     ['private', `Private (${privCount})`],
-    ['unlisted', 'Unlisted'],
-    ['sponsored', 'Sponsored'],
+    ['unlisted', `Unlisted (${unlistedCount})`],
+    ['sponsored', `Sponsored (${sponsoredCount})`],
   ];
 
   const rowsHtml = filtered.length ? filtered.map(p => {
     const cut = activeCut(p);
-    const thumb = coverAsset(p);
+    const thumb = coverImage(p);
     const openNotes = cut ? cut.notes.filter(n => !n.resolved_at).length : 0;
     const pid = encodeURIComponent(p.id);
     const dateLine = p.published_at
       ? `Published ${fmtDate(p.published_at)}`
       : p.schedule
-      ? `Scheduled ${fmtDate(p.schedule.at)}`
-      : `Draft · Cut ${p.active_cut}`;
+      ? `Scheduled ${fmtDateTime(p.schedule.at)}`
+      : 'Draft';
     const checkHtml = openNotes > 0
       ? `<span class="badge badge-warn">${openNotes} open note${openNotes === 1 ? '' : 's'}</span>`
       : p.release_blockers && p.release_blockers.length
@@ -258,9 +335,8 @@ async function renderContentView() {
       <div class="episode-row" data-project-id="${esc(p.id)}">
         <a class="thumb-box" href="/projects/${pid}" data-link="/projects/${pid}">
           ${thumb
-            ? `<img src="${assetUrl(thumb)}" alt="${esc(p.title)} thumbnail">`
-            : `<div class="thumb-placeholder">No thumbnail</div>`}
-          <span class="thumb-tag">${esc(p.active_cut)}</span>
+            ? `<img src="${esc(thumb.src)}" alt="${esc(thumb.alt)}" loading="lazy">`
+            : `<div class="thumb-placeholder">Processing</div>`}
         </a>
         <div class="ep-meta">
           <a class="ep-title" href="/projects/${pid}" data-link="/projects/${pid}">${esc(p.title)}</a>
@@ -268,7 +344,7 @@ async function renderContentView() {
           <div class="ep-badges">
             ${p.sponsored ? '<span class="badge badge-sponsor">Paid promotion</span>' : ''}
             ${cut && cut.thumbnails.length > 1 ? `<span class="badge badge-cut">${cut.thumbnails.length} A/B thumbs</span>` : ''}
-            <span class="badge badge-private">Track: ${esc(p.track_id)}</span>
+            <span class="badge badge-private">Music: ${esc(trackTitle(p.track_id))}</span>
           </div>
         </div>
         <div class="col-cell">
@@ -290,14 +366,14 @@ async function renderContentView() {
 
   const cardsHtml = filtered.length ? filtered.map(p => {
     const cut = activeCut(p);
-    const thumb = coverAsset(p);
+    const thumb = coverImage(p);
     const openNotes = cut ? cut.notes.filter(n => !n.resolved_at).length : 0;
     const pid = encodeURIComponent(p.id);
     const dateLine = p.published_at
       ? `Published ${fmtDate(p.published_at)}`
       : p.schedule
-      ? `Scheduled ${fmtDate(p.schedule.at)}`
-      : `Draft · Cut ${p.active_cut}`;
+      ? `Scheduled ${fmtDateTime(p.schedule.at)}`
+      : 'Draft';
     const checkHtml = openNotes > 0
       ? `<span class="badge badge-warn">${openNotes} open note${openNotes === 1 ? '' : 's'}</span>`
       : p.release_blockers && p.release_blockers.length
@@ -308,9 +384,8 @@ async function renderContentView() {
       <article class="episode-card" data-project-id="${esc(p.id)}">
         <a class="thumb-box" href="/projects/${pid}" data-link="/projects/${pid}">
           ${thumb
-            ? `<img src="${assetUrl(thumb)}" alt="${esc(p.title)} thumbnail">`
-            : `<div class="thumb-placeholder">No thumbnail</div>`}
-          <span class="thumb-tag">${esc(p.active_cut)}</span>
+            ? `<img src="${esc(thumb.src)}" alt="${esc(thumb.alt)}" loading="lazy">`
+            : `<div class="thumb-placeholder">Processing</div>`}
         </a>
         <div class="ep-card-body">
           <div class="space-between">
@@ -384,17 +459,18 @@ async function renderContentView() {
 }
 
 async function renderDetailsView(id) {
+  const token = routeToken();
   const [project, bgmTracks] = await Promise.all([
     loadProjectWithAudit(id),
     searchLibrary({ kind: 'bgm' }),
   ]);
-  if (!project) {
-    mainEl.innerHTML = `<div class="panel panel-pad"><h2>Episode not found</h2><p><a class="back-link" href="/" data-link="/">Back to Channel content</a></p></div>`;
-    return;
-  }
+  if (movedOn(token)) return;
+  if (!project) { renderNotFound('episode'); return; }
+  setTitle(project.title, 'Details');
+  state.tracks = bgmTracks;
   const audit = state.audits.get(id) || { cleared: true, blockers: [] };
   const cut = activeCut(project);
-  const preview = coverAsset(project);
+  const preview = coverImage(project);
   const currentTrack = bgmTracks.find(t => t.id === project.track_id);
   const pid = encodeURIComponent(project.id);
 
@@ -402,7 +478,7 @@ async function renderDetailsView(id) {
     <div class="mini-thumb-strip">
       ${cut.thumbnails.map((aid, idx) => {
         const isActive = cut.active_thumbnail === aid;
-        const lbl = ['Candidate A', 'Candidate B', 'Candidate C'][idx] || aid;
+        const lbl = CANDIDATE_LABELS[idx] || 'Thumbnail';
         return `
           <button type="button" class="mini-thumb-card ${isActive ? 'active' : ''}" data-select-thumb="${esc(aid)}">
             <img src="${assetUrl(aid)}" alt="${esc(lbl)} for ${esc(project.title)}">
@@ -414,7 +490,7 @@ async function renderDetailsView(id) {
         `;
       }).join('')}
     </div>
-  ` : `<p class="muted-copy">No thumbnail candidates attached to cut ${esc(project.active_cut)}.</p>`;
+  ` : `<p class="muted-copy">No thumbnail candidates for this version yet.</p>`;
 
   const blockersHtml = audit.blockers.length
     ? audit.blockers.map(b => `
@@ -437,13 +513,13 @@ async function renderDetailsView(id) {
       </li>`;
 
   const guestHtml = project.guest_releases.length
-    ? project.guest_releases.map(g => {
+    ? project.guest_releases.map((g, gi) => {
         const latest = g.history[g.history.length - 1];
         const signed = latest?.status === 'signed';
         return `
           <li class="check-item ${signed ? 'passed' : 'blocked'}">
             <div>
-              <strong>${esc(g.id)}</strong>
+              <strong>Guest appearance release${project.guest_releases.length > 1 ? ` ${gi + 1}` : ''}</strong>
               <div class="col-sub">${esc(latest?.reason || 'Guest release record')} &middot; ${fmtDate(latest?.at)}</div>
             </div>
             <span class="badge ${signed ? 'badge-ok' : 'badge-warn'}">${signed ? 'Signed' : 'Withdrawn'}</span>
@@ -471,7 +547,9 @@ async function renderDetailsView(id) {
     </div>
   ` : '';
 
-  const defaultSched = project.schedule?.at || '2026-11-24T20:00:00Z';
+  const schedValue = utcToChannelLocal(project.schedule?.at);
+  const tzShort = new Intl.DateTimeFormat('en-US', { timeZone: CHANNEL_TZ, timeZoneName: 'long' })
+    .formatToParts(new Date()).find(x => x.type === 'timeZoneName')?.value || 'Pacific Time';
   const canOverride = hasTool('cutroom.projects.override_release');
 
   mainEl.innerHTML = `
@@ -512,11 +590,11 @@ async function renderDetailsView(id) {
           </div>
           <form id="track-form" class="panel-pad">
             <div class="field">
-              <label for="track-select">Assigned background track (current: ${esc(currentTrack ? `${currentTrack.title} (${currentTrack.id})` : project.track_id)})</label>
+              <label for="track-select">Background track (current: ${esc(currentTrack ? currentTrack.title : 'not in the library')})</label>
               <select id="track-select" name="track_id">
                 ${bgmTracks.map(t => `
                   <option value="${esc(t.id)}" ${t.id === project.track_id ? 'selected' : ''}>
-                    ${esc(t.title)} (${esc(t.id)}) · ${t.bpm ?? '—'} BPM · ${esc(t.mood)} · ${esc(scopeLabel(t.license_scope))}${t.expires_at ? ` · Exp ${fmtDate(t.expires_at)}` : ''}
+                    ${esc(t.title)} · ${t.bpm ?? '—'} BPM · ${esc(titleCase(t.mood))} · ${esc(scopeLabel(t.license_scope))}${t.expires_at ? ` · Expires ${fmtDate(t.expires_at)}` : ''}
                   </option>
                 `).join('')}
               </select>
@@ -546,8 +624,8 @@ async function renderDetailsView(id) {
         <section class="panel">
           <div class="thumb-box thumb-flush">
             ${preview
-              ? `<img src="${assetUrl(preview)}" alt="${esc(project.title)} preview">`
-              : `<div class="thumb-placeholder">No preview frame</div>`}
+              ? `<img src="${esc(preview.src)}" alt="${esc(preview.alt)}">`
+              : `<div class="thumb-placeholder">Processing</div>`}
           </div>
           <div class="panel-pad">
             <div class="space-between mb-10">
@@ -570,12 +648,16 @@ async function renderDetailsView(id) {
 
             <hr class="divider">
 
-            <form id="schedule-form" class="mb-14">
+            <form id="schedule-form" class="mb-14" novalidate>
               <div class="field">
-                <label for="sched-at">Schedule public release (ISO UTC)</label>
-                <input id="sched-at" name="at" type="text" value="${esc(defaultSched)}" placeholder="2026-11-24T20:00:00Z">
+                <label for="sched-at">Schedule public release</label>
+                <input id="sched-at" name="at" type="datetime-local" step="60" value="${esc(schedValue)}" aria-describedby="sched-help">
+                <div id="sched-help" class="col-sub">Date and time in the channel's time zone (${esc(tzShort)}).</div>
               </div>
-              <button type="submit" class="btn" id="schedule-btn">Schedule release</button>
+              <div class="field-row">
+                <button type="submit" class="btn" id="schedule-btn">Schedule release</button>
+                <span id="sched-error" class="err-inline" role="alert"></span>
+              </div>
             </form>
 
             ${canOverride ? `
@@ -608,77 +690,118 @@ async function renderDetailsView(id) {
     </div>
   `;
 
-  document.getElementById('meta-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const title = document.getElementById('meta-title').value.trim();
-    const description = document.getElementById('meta-desc').value.trim();
-    const errEl = document.getElementById('meta-error');
-    if (!title) {
-      errEl.textContent = 'Title cannot be empty.';
-      return;
-    }
-    errEl.textContent = '';
-    const res = await callTool('cutroom.projects.update_metadata', { id, patch: { title, description } }, true);
-    if (res.status === 'committed') {
-      state.banner = { type: 'ok', text: 'Video details saved.' };
-      showToast('Video details saved');
-    } else {
-      state.banner = { type: 'error', text: friendlyError(res) };
-    }
-    await renderDetailsView(id);
-  });
+  // Keep text typed before an outside change made the save fail.
+  if (state.metaDraft && state.metaDraft.id === id) {
+    document.getElementById('meta-title').value = state.metaDraft.title;
+    document.getElementById('meta-desc').value = state.metaDraft.description;
+  }
+  state.metaDraft = null;
+  const ctx = { project, tracks: bgmTracks };
 
-  mainEl.querySelectorAll('[data-select-thumb]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const asset_id = btn.dataset.selectThumb;
-      const res = await callTool('cutroom.projects.set_thumbnail', { id, cut_id: project.active_cut, asset_id }, true);
+  document.getElementById('meta-form').addEventListener('submit', e => {
+    e.preventDefault();
+    whileBusy(document.getElementById('save-meta-btn'), async () => {
+      const title = document.getElementById('meta-title').value.trim();
+      const description = document.getElementById('meta-desc').value.trim();
+      const errEl = document.getElementById('meta-error');
+      if (!title) {
+        errEl.textContent = 'Title cannot be empty.';
+        return;
+      }
+      errEl.textContent = '';
+      // Send only what changed, so a save never overwrites a field someone else edited.
+      const patch = {};
+      if (title !== project.title) patch.title = title;
+      if (description !== project.description) patch.description = description;
+      if (!Object.keys(patch).length) {
+        state.banner = { type: 'info', text: 'No changes to save.' };
+        await renderDetailsView(id);
+        return;
+      }
+      let res = await callTool('cutroom.projects.update_metadata', { id, patch }, true);
+      if (res.status === 'stale_version') {
+        // Someone else changed the episode. Re-read it; if the fields being saved were not
+        // touched there, apply the same edit again; otherwise keep the typed text and ask.
+        const fresh = await callTool('cutroom.projects.get', { id });
+        const untouched = fresh.status === 'ok' && Object.keys(patch).every(k => fresh.item[k] === project[k]);
+        if (untouched) res = await callTool('cutroom.projects.update_metadata', { id, patch }, true);
+      }
       if (res.status === 'committed') {
-        state.banner = { type: 'ok', text: `Active thumbnail updated to ${asset_id}.` };
-        showToast('Thumbnail updated');
+        state.banner = { type: 'ok', text: 'Video details saved.' };
+        showToast('Video details saved');
+      } else if (res.status === 'stale_version') {
+        state.metaDraft = { id, title, description };
+        state.banner = { type: 'error', text: 'This episode was changed elsewhere while you were editing. Your text is kept below; check it against the latest version and save again.' };
       } else {
-        state.banner = { type: 'error', text: friendlyError(res) };
+        state.metaDraft = { id, title, description };
+        state.banner = { type: 'error', text: friendlyError(res, 'Video details could not be saved.', ctx) };
       }
       await renderDetailsView(id);
     });
   });
 
-  document.getElementById('track-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const track_id = document.getElementById('track-select').value;
-    const res = await callTool('cutroom.projects.assign_track', { id, track_id }, true);
-    if (res.status === 'committed') {
-      state.banner = { type: 'ok', text: `Assigned music track ${track_id}.` };
-      showToast('Music track updated');
-    } else {
-      state.banner = { type: 'error', text: friendlyError(res) };
-    }
-    await renderDetailsView(id);
+  mainEl.querySelectorAll('[data-select-thumb]').forEach(btn => {
+    btn.addEventListener('click', () => whileBusy(btn, async () => {
+      const asset_id = btn.dataset.selectThumb;
+      const res = await callWrite('cutroom.projects.set_thumbnail', { id, cut_id: project.active_cut, asset_id });
+      if (res.status === 'committed') {
+        state.banner = { type: 'ok', text: `${candidateLabel(cut, asset_id)} is now the active thumbnail.` };
+        showToast('Thumbnail updated');
+      } else {
+        state.banner = { type: 'error', text: friendlyError(res, 'The thumbnail could not be changed.', ctx) };
+      }
+      await renderDetailsView(id);
+    }));
   });
 
-  document.getElementById('vis-form').addEventListener('submit', async e => {
+  document.getElementById('track-form').addEventListener('submit', e => {
     e.preventDefault();
-    const visibility = document.getElementById('vis-select').value;
-    const res = await callTool('cutroom.projects.set_visibility', { id, visibility }, true);
-    if (res.status === 'committed') {
-      state.banner = { type: 'ok', text: `Visibility set to ${visibility}.` };
-      showToast(`Visibility: ${visibility}`);
-    } else {
-      state.banner = { type: 'error', text: friendlyError(res) };
-    }
-    await renderDetailsView(id);
+    whileBusy(document.getElementById('assign-track-btn'), async () => {
+      const track_id = document.getElementById('track-select').value;
+      const res = await callWrite('cutroom.projects.assign_track', { id, track_id });
+      if (res.status === 'committed') {
+        state.banner = { type: 'ok', text: `Music set to "${trackTitle(track_id)}".` };
+        showToast('Music track updated');
+      } else {
+        state.banner = { type: 'error', text: friendlyError(res, 'The music could not be changed.', ctx) };
+      }
+      await renderDetailsView(id);
+    });
   });
 
-  document.getElementById('schedule-form').addEventListener('submit', async e => {
+  document.getElementById('vis-form').addEventListener('submit', e => {
     e.preventDefault();
-    const at = document.getElementById('sched-at').value.trim();
-    const res = await callTool('cutroom.projects.schedule_release', { id, at }, true);
-    if (res.status === 'committed') {
-      state.banner = { type: 'ok', text: `Scheduled public release for ${fmtDateTime(at)}.` };
-      showToast('Release scheduled');
-    } else {
-      state.banner = { type: 'error', text: friendlyError(res) };
-    }
-    await renderDetailsView(id);
+    whileBusy(document.getElementById('save-vis-btn'), async () => {
+      const visibility = document.getElementById('vis-select').value;
+      const res = await callWrite('cutroom.projects.set_visibility', { id, visibility });
+      if (res.status === 'committed') {
+        state.banner = { type: 'ok', text: `Visibility set to ${titleCase(visibility)}.` };
+        showToast(`Visibility: ${titleCase(visibility)}`);
+      } else {
+        state.banner = { type: 'error', text: friendlyError(res, 'Visibility could not be changed.', ctx) };
+      }
+      await renderDetailsView(id);
+    });
+  });
+
+  document.getElementById('schedule-form').addEventListener('submit', e => {
+    e.preventDefault();
+    whileBusy(document.getElementById('schedule-btn'), async () => {
+      const raw = document.getElementById('sched-at').value;
+      const errEl = document.getElementById('sched-error');
+      if (!raw) { errEl.textContent = 'Pick a date and time.'; return; }
+      const at = channelLocalToUtc(raw);
+      if (!at) { errEl.textContent = 'That time does not exist in the channel time zone (clock change). Pick another time.'; return; }
+      errEl.textContent = '';
+      const res = await callWrite('cutroom.projects.schedule_release', { id, at });
+      if (res.status === 'committed') {
+        state.banner = { type: 'ok', text: `Public release scheduled for ${fmtDateTime(at)}.` };
+        showToast('Release scheduled');
+      } else {
+        state.banner = { type: 'error', text: friendlyError(res, 'The release could not be scheduled.', ctx) };
+      }
+      await renderDetailsView(id);
+    });
   });
 
   const overrideForm = document.getElementById('override-form');
@@ -691,31 +814,33 @@ async function renderDetailsView(id) {
         await renderDetailsView(id);
         return;
       }
-      const res = await callTool('cutroom.projects.override_release', { id, reason }, true);
-      if (res.status === 'committed') {
-        state.banner = { type: 'ok', text: 'Release override recorded.' };
-        showToast('Release override recorded');
-      } else {
-        state.banner = { type: 'error', text: friendlyError(res) };
-      }
-      await renderDetailsView(id);
+      await whileBusy(document.getElementById('override-btn'), async () => {
+        const res = await callWrite('cutroom.projects.override_release', { id, reason });
+        if (res.status === 'committed') {
+          state.banner = { type: 'ok', text: 'Release override recorded.' };
+          showToast('Release override recorded');
+        } else {
+          state.banner = { type: 'error', text: friendlyError(res, 'The override could not be recorded.', ctx) };
+        }
+        await renderDetailsView(id);
+      });
     });
   }
 }
 
 async function renderThumbnailsView(id) {
+  const token = routeToken();
   const project = await loadProjectWithAudit(id);
-  if (!project) {
-    mainEl.innerHTML = `<div class="panel panel-pad"><h2>Episode not found</h2></div>`;
-    return;
-  }
+  if (movedOn(token)) return;
+  if (!project) { renderNotFound('episode'); return; }
+  setTitle(project.title, 'Thumbnails');
   const cutId = state.selectedCutByProject.get(id) || project.active_cut;
   const cut = project.cuts.find(c => c.id === cutId) || activeCut(project);
   const resByAsset = new Map((cut?.results || []).map(r => [r.asset_id, r]));
   const bestCtr = (cut?.results || []).reduce((m, r) => Math.max(m, r.ctr), 0);
 
   const cardsHtml = cut && cut.thumbnails.length ? cut.thumbnails.map((aid, idx) => {
-    const label = ['Candidate A', 'Candidate B', 'Candidate C'][idx] || aid;
+    const label = CANDIDATE_LABELS[idx] || 'Thumbnail';
     const isActive = cut.active_thumbnail === aid;
     const r = resByAsset.get(aid);
     const isLeading = r && bestCtr > 0 && r.ctr === bestCtr;
@@ -734,7 +859,6 @@ async function renderThumbnailsView(id) {
               ${isActive ? '<span class="badge badge-public">Active</span>' : ''}
             </div>
           </div>
-          <div class="col-sub">Asset: ${esc(aid)}</div>
           <div class="ab-metrics">
             <div class="metric-box">
               <div class="m-lbl">Click-through</div>
@@ -754,7 +878,7 @@ async function renderThumbnailsView(id) {
         </div>
       </article>
     `;
-  }).join('') : `<div class="panel panel-pad">No thumbnail candidates on cut ${esc(cut?.id || '')}.</div>`;
+  }).join('') : `<div class="panel panel-pad">No thumbnail candidates for this version yet.</div>`;
 
   mainEl.innerHTML = `
     ${projectTabs(project, 'thumbnails')}
@@ -762,12 +886,12 @@ async function renderThumbnailsView(id) {
     <div class="page-header">
       <div>
         <h2 class="ab-section-title">Thumbnail A/B Test</h2>
-        <p class="page-sub">Compare candidate frames, click-through rate (CTR), and watch-time retention for cut ${esc(cut?.id || '')}.</p>
+        <p class="page-sub">Compare candidate frames, click-through rate (CTR), and watch-time retention for ${esc(cutLabel(cut?.id).toLowerCase())}.</p>
       </div>
       <div class="field-row">
-        <label for="ab-cut-select" class="label-inline">Cut:</label>
+        <label for="ab-cut-select" class="label-inline">Version:</label>
         <select id="ab-cut-select" class="cut-select">
-          ${project.cuts.map(c => `<option value="${esc(c.id)}" ${c.id === cut?.id ? 'selected' : ''}>${esc(c.id)}${c.id === project.active_cut ? ' (active)' : ''}</option>`).join('')}
+          ${project.cuts.map(c => `<option value="${esc(c.id)}" ${c.id === cut?.id ? 'selected' : ''}>${esc(cutLabel(c.id))}${c.id === project.active_cut ? ' (current)' : ''}</option>`).join('')}
         </select>
       </div>
     </div>
@@ -780,29 +904,30 @@ async function renderThumbnailsView(id) {
   });
 
   mainEl.querySelectorAll('[data-pick-thumb]').forEach(btn => {
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => whileBusy(btn, async () => {
       const asset_id = btn.dataset.pickThumb;
-      const res = await callTool('cutroom.projects.set_thumbnail', { id, cut_id: cut.id, asset_id }, true);
+      const res = await callWrite('cutroom.projects.set_thumbnail', { id, cut_id: cut.id, asset_id });
       if (res.status === 'committed') {
-        state.banner = { type: 'ok', text: `Selected ${asset_id} as the active thumbnail.` };
+        state.banner = { type: 'ok', text: `${candidateLabel(cut, asset_id)} is now the active thumbnail.` };
         showToast('Active thumbnail updated');
       } else {
-        state.banner = { type: 'error', text: friendlyError(res) };
+        state.banner = { type: 'error', text: friendlyError(res, 'The thumbnail could not be changed.', { project }) };
       }
       await renderThumbnailsView(id);
-    });
+    }));
   });
 }
 
 async function renderReviewView(id) {
+  const token = routeToken();
   const project = await loadProjectWithAudit(id);
-  if (!project) {
-    mainEl.innerHTML = `<div class="panel panel-pad"><h2>Episode not found</h2></div>`;
-    return;
-  }
+  if (movedOn(token)) return;
+  if (!project) { renderNotFound('episode'); return; }
+  setTitle(project.title, 'Review');
   const cutId = state.selectedCutByProject.get(id) || project.active_cut;
   const cut = project.cuts.find(c => c.id === cutId) || activeCut(project);
   const notesRes = await callTool('cutroom.cuts.list_notes', { id, cut_id: cut.id });
+  if (movedOn(token)) return;
   const notes = (notesRes.status === 'ok' ? notesRes.items : cut.notes) || [];
   const filteredNotes = notes.filter(n => {
     if (state.noteFilter === 'open') return !n.resolved_at;
@@ -810,7 +935,8 @@ async function renderReviewView(id) {
     return true;
   });
 
-  const frameAsset = (cut.keyframes && cut.keyframes[0]) || coverAsset(project);
+  const frameKey = cut.keyframes && cut.keyframes[0];
+  const frameImg = frameKey ? { src: assetUrl(frameKey), alt: `Review frame for ${project.title}` } : coverImage(project);
   const openCount = notes.filter(n => !n.resolved_at).length;
   const activeTc = notes[0]?.timecode || '00:00';
 
@@ -822,18 +948,18 @@ async function renderReviewView(id) {
         <div class="stage-bar">
           <div>
             <strong>${esc(project.title)}</strong>
-            <span class="stage-cut-label">Cut ${esc(cut.id)}</span>
+            <span class="stage-cut-label">${esc(cutLabel(cut.id))}</span>
           </div>
           <div class="field-row">
-            <select id="review-cut-select" class="cut-select-dark" aria-label="Select cut version">
-              ${project.cuts.map(c => `<option value="${esc(c.id)}" ${c.id === cut.id ? 'selected' : ''}>Cut ${esc(c.id)}${c.id === project.active_cut ? ' (active)' : ''}</option>`).join('')}
+            <select id="review-cut-select" class="cut-select-dark" aria-label="Select version">
+              ${project.cuts.map(c => `<option value="${esc(c.id)}" ${c.id === cut.id ? 'selected' : ''}>${esc(cutLabel(c.id))}${c.id === project.active_cut ? ' (current)' : ''}</option>`).join('')}
             </select>
           </div>
         </div>
         <div class="stage-frame">
-          ${frameAsset
-            ? `<img src="${assetUrl(frameAsset)}" alt="Review keyframe for ${esc(project.title)}">`
-            : `<div class="thumb-placeholder">No review keyframe attached</div>`}
+          ${frameImg
+            ? `<img src="${esc(frameImg.src)}" alt="${esc(frameImg.alt)}">`
+            : `<div class="thumb-placeholder">No review frame yet</div>`}
           <span class="stage-tc-overlay" id="stage-tc">TC ${esc(activeTc)}</span>
         </div>
         <div class="stage-timeline">
@@ -924,49 +1050,74 @@ async function renderReviewView(id) {
   });
 
   mainEl.querySelectorAll('[data-resolve-note]').forEach(btn => {
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => whileBusy(btn, async () => {
       const note_id = btn.dataset.resolveNote;
-      const res = await callTool('cutroom.cuts.resolve_note', { id, cut_id: cut.id, note_id }, true);
+      const note = notes.find(n => n.id === note_id);
+      const res = await callWrite('cutroom.cuts.resolve_note', { id, cut_id: cut.id, note_id });
       if (res.status === 'committed') {
-        state.banner = { type: 'ok', text: `Resolved note ${note_id}.` };
+        state.banner = { type: 'ok', text: `Resolved the note at ${note ? note.timecode : 'that timecode'}.` };
         showToast('Review note resolved');
       } else {
-        state.banner = { type: 'error', text: friendlyError(res) };
+        state.banner = { type: 'error', text: friendlyError(res, 'The note could not be resolved.', { project }) };
+      }
+      await renderReviewView(id);
+    }));
+  });
+
+  if (state.noteDraft && state.noteDraft.id === id) {
+    document.getElementById('note-tc').value = state.noteDraft.timecode;
+    document.getElementById('note-text').value = state.noteDraft.text;
+  }
+  state.noteDraft = null;
+
+  document.getElementById('add-note-form').addEventListener('submit', e => {
+    e.preventDefault();
+    whileBusy(document.getElementById('add-note-btn'), async () => {
+      const timecode = document.getElementById('note-tc').value.trim();
+      const text = document.getElementById('note-text').value.trim();
+      const errEl = document.getElementById('note-error');
+      if (!/^[0-9]{2}:[0-5][0-9]$/.test(timecode)) {
+        errEl.textContent = 'Timecode must use MM:SS format (e.g., 04:30).';
+        return;
+      }
+      if (!text) {
+        errEl.textContent = 'Comment text is required.';
+        return;
+      }
+      errEl.textContent = '';
+      const note_id = `note-${Date.now().toString(36)}`;
+      const res = await callWrite('cutroom.cuts.add_note', { id, cut_id: cut.id, note_id, timecode, text });
+      if (res.status === 'committed') {
+        state.banner = { type: 'ok', text: `Added a note at ${timecode}.` };
+        showToast(`Note added at ${timecode}`);
+      } else {
+        state.noteDraft = { id, timecode, text };
+        state.banner = { type: 'error', text: friendlyError(res, 'The note could not be posted. Your text is kept below.', { project }) };
       }
       await renderReviewView(id);
     });
   });
-
-  document.getElementById('add-note-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const timecode = document.getElementById('note-tc').value.trim();
-    const text = document.getElementById('note-text').value.trim();
-    const errEl = document.getElementById('note-error');
-    if (!/^[0-9]{2}:[0-5][0-9]$/.test(timecode)) {
-      errEl.textContent = 'Timecode must use MM:SS format (e.g., 04:30).';
-      return;
-    }
-    if (!text) {
-      errEl.textContent = 'Comment text is required.';
-      return;
-    }
-    errEl.textContent = '';
-    const note_id = `note-${Date.now().toString(36)}`;
-    const res = await callTool('cutroom.cuts.add_note', { id, cut_id: cut.id, note_id, timecode, text }, true);
-    if (res.status === 'committed') {
-      state.banner = { type: 'ok', text: `Added note at ${timecode}.` };
-      showToast(`Note added at ${timecode}`);
-    } else {
-      state.banner = { type: 'error', text: friendlyError(res) };
-    }
-    await renderReviewView(id);
-  });
 }
 
 async function renderLibraryView() {
-  if (!state.projects.length) await refreshProjects();
-  const items = await searchLibrary(state.libFilters);
+  const token = routeToken();
+  await refreshProjects();
+  if (movedOn(token)) return;
+  setTitle('Audio & Media Library');
   const f = state.libFilters;
+  const bpmText = String(f.max_bpm ?? '').trim();
+  const bpm = Number(bpmText);
+  const bpmError = bpmText !== '' && !(Number.isInteger(bpm) && bpm >= 1 && bpm <= 240)
+    ? 'Max BPM must be a whole number from 1 to 240.' : '';
+  const items = bpmError ? state.library : await searchLibrary(f);
+  if (movedOn(token)) return;
+  // Episodes a track can be assigned to: unreleased ones first, then the rest by date, by title.
+  const assignable = state.projects.slice().sort((a, b) => {
+    const rank = p => (p.published_at ? 1 : 0);
+    if (rank(a) !== rank(b)) return rank(a) - rank(b);
+    return (b.published_at || b.schedule?.at || '').localeCompare(a.published_at || a.schedule?.at || '');
+  });
+  const stateWord = p => p.published_at ? fmtDate(p.published_at) : p.schedule ? 'Scheduled' : 'Draft';
 
   const rowsHtml = items.length ? items.map(t => {
     const revoked = (t.history || []).some(h => h.status === 'revoked');
@@ -974,9 +1125,9 @@ async function renderLibraryView() {
       <div class="track-row" data-track-id="${esc(t.id)}">
         <div>
           <strong>${esc(t.title)}</strong>
-          <div class="col-sub">${esc(t.id)} &middot; ${esc(kindLabel(t.kind))}${t.visual_tags?.length ? ` &middot; ${esc(t.visual_tags.join(', '))}` : ''}</div>
+          <div class="col-sub">${esc(kindLabel(t.kind))}${t.visual_tags?.length ? ` &middot; ${esc(t.visual_tags.map(titleCase).join(', '))}` : ''}</div>
         </div>
-        <div><span class="badge badge-cut">${esc(t.mood)}</span></div>
+        <div><span class="badge badge-cut">${esc(titleCase(t.mood))}</span></div>
         <div class="col-cell">${t.bpm !== null ? `${t.bpm} BPM` : '—'}</div>
         <div class="col-cell">
           <span class="badge ${t.license_scope === 'commercial_sponsored' ? 'badge-ok' : 'badge-private'}">${esc(scopeLabel(t.license_scope))}</span>
@@ -990,8 +1141,8 @@ async function renderLibraryView() {
         </div>
         <div class="field-row justify-end">
           ${t.kind === 'bgm' ? `
-            <select class="assign-proj-select" data-assign-proj="${esc(t.id)}" aria-label="Target episode">
-              ${state.projects.slice(0, 12).map(p => `<option value="${esc(p.id)}">${esc(p.id)}</option>`).join('')}
+            <select class="assign-proj-select" data-assign-proj="${esc(t.id)}" aria-label="Episode to use ${esc(t.title)} in">
+              ${assignable.map(p => `<option value="${esc(p.id)}">${esc(p.title)} (${esc(stateWord(p))})</option>`).join('')}
             </select>
             <button type="button" class="btn btn-sm btn-primary" data-assign-bgm="${esc(t.id)}">Assign</button>
           ` : '<span class="col-sub">Reference media</span>'}
@@ -1009,7 +1160,7 @@ async function renderLibraryView() {
       <span class="badge badge-cut">${items.length} result${items.length === 1 ? '' : 's'}</span>
     </div>
     ${renderBanner()}
-    <form id="lib-filter-form" class="library-filters">
+    <form id="lib-filter-form" class="library-filters" novalidate>
       <div class="field field-compact">
         <label for="lib-query">Search</label>
         <input id="lib-query" type="search" value="${esc(f.query)}" placeholder="Synth, desk, studio...">
@@ -1033,7 +1184,8 @@ async function renderLibraryView() {
       </div>
       <div class="field field-compact">
         <label for="lib-bpm">Max BPM</label>
-        <input id="lib-bpm" type="number" min="1" max="240" value="${esc(f.max_bpm)}" placeholder="115">
+        <input id="lib-bpm" type="number" min="1" max="240" step="1" value="${esc(f.max_bpm)}" placeholder="115" aria-describedby="lib-bpm-error" ${bpmError ? 'aria-invalid="true"' : ''}>
+        <span id="lib-bpm-error" class="err-inline" role="alert">${esc(bpmError)}</span>
       </div>
       <div class="field field-compact">
         <label for="lib-scope">License scope</label>
@@ -1071,23 +1223,26 @@ async function renderLibraryView() {
   });
 
   mainEl.querySelectorAll('[data-assign-bgm]').forEach(btn => {
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => whileBusy(btn, async () => {
       const track_id = btn.dataset.assignBgm;
+      const track = items.find(t => t.id === track_id);
       const sel = mainEl.querySelector(`[data-assign-proj="${CSS.escape(track_id)}"]`);
-      const projectId = sel ? sel.value : state.projects[0]?.id;
-      const res = await callTool('cutroom.projects.assign_track', { id: projectId, track_id }, true);
+      const projectId = sel ? sel.value : assignable[0]?.id;
+      const res = await callWrite('cutroom.projects.assign_track', { id: projectId, track_id });
+      const name = track ? track.title : 'The track';
       if (res.status === 'committed') {
-        state.banner = { type: 'ok', text: `Assigned ${track_id} to ${projectId}.` };
-        showToast(`Assigned ${track_id} to ${projectId}`);
+        state.banner = { type: 'ok', text: `"${name}" is now the music for "${projectTitle(projectId)}".` };
+        showToast('Music assigned');
       } else {
-        state.banner = { type: 'error', text: friendlyError(res) };
+        state.banner = { type: 'error', text: friendlyError(res, 'The music could not be assigned.', { tracks: items }) };
       }
       await renderLibraryView();
-    });
+    }));
   });
 }
 
 async function render() {
+  state.routeSeq += 1;
   const route = parseRoute();
   updateTopNav(route);
   try {
@@ -1095,7 +1250,8 @@ async function render() {
     else if (route.view === 'thumbnails') await renderThumbnailsView(route.id);
     else if (route.view === 'review') await renderReviewView(route.id);
     else if (route.view === 'library') await renderLibraryView();
-    else await renderContentView();
+    else if (route.view === 'content') await renderContentView();
+    else renderNotFound('page');
   } catch (err) {
     mainEl.innerHTML = `<div class="panel panel-pad"><div class="alert alert-error">Unable to load studio workspace: ${esc(err.message || err)}</div></div>`;
   }
