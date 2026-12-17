@@ -50,10 +50,11 @@ function inSlot(label, year, month, day) {
 const commentDelay = () => (rnd() < 0.6 ? between(4, 240) : between(240, 72 * 60)) * MIN;
 
 const SERIES_COVER_POSTS = {
-  'post-h-2025-01a-brew': { asset_id: 'hist-brew', alt: 'Photograph of a stainless steel French press carafe on a bright counter.' },
+  'post-h-2025-01a-brew': { asset_id: 'hist-brew', alt: 'Photograph of a glass French press of coffee beside a milk jug and an empty mug on a dark table.' },
+  'post-h-2025-03a-brew': { asset_id: 'hist-aeropress', alt: 'Photograph of a hand pressing the plunger of an AeroPress into a glass carafe.' },
   'post-h-2025-01b-bean': { asset_id: 'hist-bean', alt: 'Close-up photograph of freshly roasted specialty coffee beans.' },
   'post-h-2025-02a-kitchen': { asset_id: 'hist-kitchen', alt: 'Photograph of a compact home espresso machine on a kitchen counter.' },
-  'post-h-2025-03b-cafe': { asset_id: 'hist-cafe', alt: 'Photograph of a specialty espresso bar and cafe counter interior.' },
+  'post-h-2025-03b-cafe': { asset_id: 'hist-cafe', alt: 'Photograph of a small drum coffee roaster on a wooden floor inside a cafe, with the counter behind it.' },
   'post-h-2025-02b-myth': { asset_id: 'hist-myth', alt: 'Photograph of a freshly pulled espresso shot with golden crema in a white ceramic cup.' },
   'post-h-2025-04a-trail': { asset_id: 'hist-trail', alt: 'Photograph of a scenic mountain ridge hiking trail under an open sky.' },
 };
@@ -169,7 +170,7 @@ const counts = { planned_slots: plan.posts.length, skipped: plan.posts.filter(e 
 
 const privateSource = {
   source_id: 'synthetic-private', kind: 'synthetic',
-  description: 'Private creator account records (2025-01..2026-12): unpublished drafts, private sponsorship briefs and embargoes, close-friends circles, private engagement metrics, and moderation history. Public posts are grounded in real 2025-2026 specialty-coffee sources (see evidence/data/real-data-report.md).',
+  description: 'Private creator account records (2025-01..2026-12): unpublished drafts, private sponsorship briefs and embargoes, close-friends circles, private engagement metrics, and moderation history.',
   uri: null, license: 'MIT', usage: 'permitted', collection: null,
   generation: { method: 'authored private creator records and seeded schedule/engagement metrics', tool: 'apps/reelpulse/scripts/build-history.cjs', tool_version: VERSION, seed: SEED,
     parameters: { window_start: '2025-01-01', window_end: '2026-12-31', timezone: tz, clock: CLOCK,
@@ -214,8 +215,16 @@ const historyCatalog = {
   ],
 };
 
+const postsSource = {
+  ...coreDataset.sources.find(s => s.source_id === 'synthetic-posts'),
+  description: 'Authored creator posts and their comments for 2025-01..2026-12 (titles, captions, tags, schedules, engagement metrics, follower comments, creator replies), within the approved synthetic scope: proposals/environment/reelpulse.md says "All records and media are synthetic" and "No external collection". No field is copied or derived from a collected page.',
+  generation: { method: 'authored synthetic posts and comments from the series plan', tool: 'apps/reelpulse/scripts/build-history.cjs', tool_version: VERSION, seed: SEED,
+    parameters: { plan: 'apps/reelpulse/scripts/history-posts.json', fixture: 'apps/reelpulse/fixtures/minimal.json' } },
+};
+
 const historySources = [
   ...coreDataset.sources.filter(s => s.kind === 'collected'),
+  postsSource,
   privateSource,
 ];
 
@@ -223,19 +232,19 @@ const dataset = {
   schema_version: 'pale.dataset.v1',
   dataset_id: DATASET_ID,
   version: '2.0.0',
-  description: 'ReelPulse 2025-2026 evaluation dataset grounded in 1,265 real public specialty-coffee posts (rewritten & anonymised, 86.6% mixed/real share on posts), 26 unique real Wikimedia Commons photographs (all 20 fixture assets + 6 history series lead covers, 732 KiB < 1 MiB bundle cap), FTC/platform disclosure rules, and private synthetic drafts/sponsorships. Older archive history posts omit duplicate MCP blobs to respect the 1 MiB bundle limit and reuse licensed series covers in the GUI.',
-  record_source_ids: ['pdg-coffee', 'baristahustle-brew', 'sprudge-coffee', 'dcn-coffee', 'ftc-endorsement-guides', 'synthetic-private'],
+  description: 'ReelPulse 2025-2026 evaluation dataset: authored synthetic posts, comments, drafts and sponsorship briefs within the approved synthetic scope ("All records and media are synthetic", "No external collection"), 27 licensed Wikimedia Commons photographs (20 fixture assets and 7 history covers, under the 1 MiB bundle cap), and disclosure checks that follow the FTC Endorsement Guides. History posts without their own photograph show their series cover in the GUI instead of bundling more images.',
+  record_source_ids: ['synthetic-posts', 'synthetic-private', 'ftc-endorsement-guides'],
   sources: historySources,
   transformations: [
-    'All 20 evaluation fixture posts and their 20 real Wikimedia Commons JPEG photographs are included unchanged alongside 6 additional series lead cover photographs (26 unique MCP-bundled real photos total).',
-    'Published post topics and monthly cadence grounded in real 2025-01..2026-12 public specialty-coffee feeds; all personal/brand identifiers removed and prose rewritten.',
+    'All 20 evaluation fixture posts and their 20 real Wikimedia Commons JPEG photographs are included unchanged alongside 7 history cover photographs (27 bundled Wikimedia Commons photographs in all).',
+    'History posts follow a two-a-month series plan (scripts/history-posts.json); all text is authored, none is copied or derived from a collected page.',
   ],
   expected_counts: { records: seed.posts.length, assets: historyCatalog.assets.length },
   quality_policy: { duplicate_records: 'reject', duplicate_assets: 'reject', missing_assets: 'reject' },
   review: {
-    status: 'approved',
-    reviewer: '@Aria068 (visual contact-sheet inspection and Wikimedia Commons / public feed provenance audit, 2026-12-14)',
-    notes: 'All 26 real photographs visually inspected via contact sheet; real-data share and zero-leak scan verified in evidence/data/real-data-report.md.',
+    status: 'pending',
+    reviewer: null,
+    notes: 'Awaiting a visual and provenance sign-off by a reader other than the contributor; see docs/validation/reelpulse-visual-checks.md.',
   },
 };
 write('seed.json', seed);

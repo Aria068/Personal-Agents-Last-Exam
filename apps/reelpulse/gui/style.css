@@ -823,3 +823,109 @@ dialog h2 { margin: 0 0 12px; font-size: 18px; }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card-stack { grid-template-columns: 1fr; }
 }
+
+/* Profile grid like Instagram: square tiles, picture only, details on hover or keyboard focus. */
+.ig-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.ig-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #efefef;
+}
+.ig-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ig-tile .grid-no-photo { height: 100%; }
+.ig-tile-icon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: #fff;
+  font-size: 15px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.ig-tile-paid {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.ig-tile-hover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.ig-tile:hover .ig-tile-hover,
+.ig-tile:focus-visible .ig-tile-hover { opacity: 1; }
+.ig-tile:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.field-help { color: var(--muted); font-size: 12px; }
+button[aria-busy="true"] { opacity: 0.7; cursor: progress; }
+.not-found { max-width: 520px; margin: 48px auto; text-align: center; }
+.not-found p { color: var(--muted); margin: 8px 0 18px; }
+
+/* On phones, wide tables become one card per row, so nothing sits off screen. */
+@media (max-width: 640px) {
+  .table-card { overflow: visible; }
+  .data-table.stack-on-phone,
+  .data-table.stack-on-phone tbody,
+  .data-table.stack-on-phone tr,
+  .data-table.stack-on-phone td { display: block; width: 100%; box-sizing: border-box; }
+  .data-table.stack-on-phone thead { display: none; }
+  .data-table.stack-on-phone tr { padding: 10px 12px; border-bottom: 1px solid var(--border-soft); }
+  .data-table.stack-on-phone tr:last-child { border-bottom: none; }
+  .data-table.stack-on-phone td { border: none; padding: 3px 0; display: flex; gap: 10px; justify-content: space-between; align-items: center; text-align: right; }
+  .data-table.stack-on-phone td::before { content: attr(data-label); color: var(--muted); font-size: 12px; text-align: left; flex: 0 0 auto; }
+  .ig-grid { gap: 2px; }
+  .ig-tile-hover { display: none; }
+}
+
+/* Utility classes (inline style attributes are blocked by the page's Content Security Policy). */
+.u1 { margin-top:4px; }
+.u2 { align-self:flex-start; }
+.u3 { color: var(--muted); }
+.u4 { color: #94a3b8; text-align: center; padding: 32px; }
+.u5 { margin-left:auto; }
+.u6 { display:flex;gap:4px;align-items:center; }
+.u7 { color:var(--muted); }
+.u8 { display:flex;align-items:center;gap:8px; }
+.u9 { display:flex;gap:6px;flex-wrap:wrap; }
+.u10 { margin:0; }
+.u11 { font-size:12px;color:var(--muted); }
+.u12 { padding:8px 10px;border-radius:8px;background:#fdf2f8;border:1px solid #fbcfe8;font-size:12px; }
+.u13 { margin-bottom:20px; }
+.u14 { margin:0 0 10px;font-size:17px; }
+.u15 { font-weight:700;color:var(--blue); }
+.u16 { display:flex;justify-content:space-between;align-items:center;gap:8px; }
+.u17 { font-size:16px; }
+.u18 { font-size:12.5px;display:flex;flex-direction:column;gap:4px; }
+.u19 { margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border-soft); }
+.u20 { display:flex;flex-direction:column;gap:2px;min-width:0; }
+.u21 { font-size:13px; }
+.u22 { display:flex;justify-content:space-between;align-items:center; }
+.u23 { max-width:480px;margin:48px auto;padding:24px;border:1px solid #dbdbdb;border-radius:12px; }
+.u24 { margin:0 0 8px; }
+.u25 { color:#b91c1c;margin:0; }
+.pill-small { padding: 3px 8px; font-size: 11.5px; }

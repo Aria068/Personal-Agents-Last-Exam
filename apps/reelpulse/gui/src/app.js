@@ -32,7 +32,86 @@ const SERIES_FALLBACK_PHOTO = {
   'slot-h-sun-cafe': '/hist-cafe.jpg',
   'slot-h-wed-myth': '/hist-myth.jpg',
   'slot-h-sat-trail': '/hist-trail.jpg',
+  // Fixture series: a later post without its own photo shows the series' first photo.
+  'slot-mon-water': '/mon-carousel-01.jpg',
+  'slot-wed-filter': '/wed-carousel-01.jpg',
 };
+
+// Labels shown on the page; the stored codes never appear as text.
+const AUDIENCE_LABEL = { public: 'Public', subscribers: 'Subscribers', close_friends: 'Close friends' };
+const STATUS_LABEL = { draft: 'Draft', scheduled: 'Scheduled', published: 'Published' };
+const FORMAT_LABEL = { reel: 'Reel', carousel: 'Carousel' };
+const CIRCLE_LABEL = { close_friends: 'Close friends', subscribers: 'Subscribers', none: 'Not in a circle' };
+const SHARING_LABEL = { close_friends_only: 'Close friends only', subscribers_only: 'Subscribers only', public_allowed: 'Anyone, public posts too' };
+const label = (map, v) => map[v] || (v ? String(v).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : '');
+
+// Hashtags: the service accepts # followed by 1-60 letters, numbers or underscores.
+const TAG_RE = /^#[A-Za-z0-9_]{1,60}$/;
+function parseTags(text) {
+  const raw = String(text || '').split(/[\s,]+/).map(x => x.trim()).filter(Boolean).map(t => (t.startsWith('#') ? t : '#' + t));
+  const bad = raw.filter(t => !TAG_RE.test(t));
+  return { tags: [...new Set(raw)], bad };
+}
+const tagError = bad => `${bad.length === 1 ? 'This hashtag is' : 'These hashtags are'} not allowed: ${bad.join(', ')}. Use only letters, numbers and underscores (no spaces, hyphens or accents), for example #cold_brew or #cafe.`;
+
+// Plain sentences for service errors, by code. Service and schema text is never shown.
+function friendlyMessage(code, rawMessage = '') {
+  if (code === 'stale_version') return 'This account was changed in another tab or by the assistant. The page now shows the latest data; check it and try again.';
+  if (code === 'invalid_time') return 'The scheduled time must be in the future.';
+  if (code === 'not_found') return /comment|member/i.test(rawMessage) ? 'That item no longer exists. The page now shows the latest data.' : 'This post does not exist or was deleted.';
+  if (code === 'comment_not_found') return 'That comment no longer exists.';
+  if (code === 'comment_hidden') return 'Hidden comments cannot be pinned.';
+  if (code === 'post_not_published') return 'This post is not published yet, so it cannot have replies or a pinned comment.';
+  if (code === 'invalid_state') {
+    if (/already a draft/i.test(rawMessage)) return 'This post is already a draft.';
+    if (/already published/i.test(rawMessage)) return 'This post is already published. Use Audience to change who can see it.';
+    if (/cannot be scheduled/i.test(rawMessage)) return 'Published posts cannot be scheduled.';
+    if (/no audience/i.test(rawMessage)) return 'Drafts have no audience yet. Schedule or publish the post first.';
+    if (/Only draft/i.test(rawMessage)) return 'Only drafts can be edited.';
+    return 'This action is not possible for the post in its current state.';
+  }
+  if (code === 'duplicate_id') return 'That item already exists. Refresh and try again.';
+  if (code === 'invalid_arguments') return 'Some of the values entered are not valid. Check them and try again.';
+  return 'The action could not be completed. Try again.';
+}
+
+// Pacific Time <-> UTC for the schedule picker (datetime-local values are wall-clock times).
+function zonedParts(date) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(date);
+  const get = t => Number(parts.find(p => p.type === t).value);
+  return { y: get('year'), mo: get('month'), d: get('day'), h: get('hour'), mi: get('minute'), s: get('second') };
+}
+function ptLocalToUtc(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value || ''));
+  if (!m) return null;
+  const [y, mo, d, h, mi] = m.slice(1).map(Number);
+  const wall = Date.UTC(y, mo - 1, d, h, mi);
+  let guess = wall;
+  for (let i = 0; i < 3; i++) {
+    const p = zonedParts(new Date(guess));
+    guess += wall - Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s);
+  }
+  const c = zonedParts(new Date(guess));
+  if (c.y !== y || c.mo !== mo || c.d !== d || c.h !== h || c.mi !== mi) return null;
+  return new Date(guess).toISOString().replace('.000Z', 'Z');
+}
+function utcToPtLocal(iso) {
+  const t = Date.parse(iso || '');
+  if (Number.isNaN(t)) return '';
+  const p = zonedParts(new Date(t));
+  const z = n => String(n).padStart(2, '0');
+  return `${p.y}-${z(p.mo)}-${z(p.d)}T${z(p.h)}:${z(p.mi)}`;
+}
+
+// Search runs over the loaded posts: title, caption and hashtags ("#frenchpress" or "frenchpress").
+function postMatches(p, query) {
+  const q = String(query || '').trim().toLowerCase().replace(/^#/, '');
+  if (!q) return true;
+  return (p.title || '').toLowerCase().includes(q)
+    || (p.caption || '').toLowerCase().includes(q)
+    || (p.tags || []).some(t => t.toLowerCase().replace(/^#/, '').includes(q));
+}
 
 const TZ = 'America/Los_Angeles';
 
@@ -45,7 +124,7 @@ const state = {
   summary: null,
   slots: [],
   circles: null,
-  query: '',
+  query: new URLSearchParams(location.search).get('q') || '',
   gridFilter: 'all',
   commentFilter: 'all',
   slideIndex: 0,
@@ -67,7 +146,7 @@ async function request(url, method = 'GET', bodyObj) {
   return data;
 }
 
-async function callTool(name, args = {}) {
+async function callTool(name, args = {}, opts = {}) {
   const payload = { ...args };
   const tool = state.tools.find(t => t.name === name);
   if (tool?.inputSchema?.properties?.expected_version && payload.expected_version === undefined) {
@@ -76,13 +155,19 @@ async function callTool(name, args = {}) {
   if (tool?.inputSchema?.properties?.request_id && !payload.request_id) {
     payload.request_id = 'web-' + crypto.randomUUID();
   }
-  const out = await request('/api/call', 'POST', { name, arguments: payload });
+  let out = await request('/api/call', 'POST', { name, arguments: payload });
   if (out.version !== undefined && out.version !== null) {
     state.version = out.version;
   }
+  // A single-intent write (create, schedule, hide...) is sent once more at the current version
+  // after an outside change. Draft edits opt out (opts.noRetry) and compare fields instead.
+  if (out.status === 'stale_version' && payload.expected_version !== undefined && !opts.noRetry) {
+    payload.expected_version = state.version;
+    out = await request('/api/call', 'POST', { name, arguments: payload });
+    if (out.version !== undefined && out.version !== null) state.version = out.version;
+  }
   if (!['ok', 'committed', 'ready'].includes(out.status)) {
-    const msg = out.message || out.error || out.status;
-    throw Object.assign(new Error(msg), { code: out.status });
+    throw Object.assign(new Error(friendlyMessage(out.status, out.message || '')), { code: out.status, raw: out.message });
   }
   return out;
 }
@@ -124,20 +209,31 @@ function coverUrlFor(post) {
 
 function parseRoute() {
   const p = location.pathname.replace(/\/+$/, '') || '/';
-  if (p.startsWith('/posts/')) return { view: 'post', id: decodeURIComponent(p.slice(7)) };
-  if (p === '/planner') return { view: 'planner' };
-  if (p === '/sponsors') return { view: 'sponsors' };
-  if (p === '/insights') return { view: 'insights' };
-  if (p === '/circles') return { view: 'circles' };
-  return { view: 'profile' };
+  const m = /^\/posts\/([^/]+)$/.exec(p);
+  if (m) {
+    try { return { view: 'post', id: decodeURIComponent(m[1]) }; } catch { return { view: 'not_found' }; }
+  }
+  const views = { '/': 'profile', '/planner': 'planner', '/sponsors': 'sponsors', '/insights': 'insights', '/circles': 'circles' };
+  return { view: views[p] || 'not_found' };
 }
 
+// Every navigation re-reads the account, so a change made elsewhere (another tab, the assistant)
+// shows on the next page without a manual refresh.
 function navigate(path) {
-  if (location.pathname !== path) {
-    history.pushState(null, '', path);
+  const target = path + (state.query && !path.startsWith('/posts/') ? '?q=' + encodeURIComponent(state.query) : '');
+  if (location.pathname + location.search !== target) {
+    history.pushState(null, '', target);
   }
   state.slideIndex = 0;
-  renderCurrent().catch(setError);
+  reloadAll();
+}
+
+function renderNotFound(main, what = 'page') {
+  document.title = (what === 'post' ? 'Post not found' : 'Page not found') + ' · ReelPulse';
+  main.replaceChildren(el('section', { class: 'not-found' },
+    el('h1', {}, what === 'post' ? 'Post not found' : 'Page not found'),
+    el('p', {}, what === 'post' ? 'This post does not exist or was deleted.' : 'This page does not exist in Creator Studio.'),
+    el('a', { class: 'btn primary', href: '/', onclick: ev => { ev.preventDefault(); navigate('/'); } }, 'Back to profile')));
 }
 
 function setStatus(msg, isErr = false) {
@@ -157,9 +253,7 @@ function setError(err) {
 async function refreshCore() {
   const disc = await request('/api/tools');
   state.tools = disc.tools || [];
-  const listRes = state.query && hasTool(TOOLS.postsSearch)
-    ? await callTool(TOOLS.postsSearch, { query: state.query })
-    : await callTool(TOOLS.postsList, {});
+  const listRes = await callTool(TOOLS.postsList, {});
   state.posts = listRes.items || [];
   const [spRes, sumRes, slotRes, circRes] = await Promise.all([
     hasTool(TOOLS.sponsorsList) ? callTool(TOOLS.sponsorsList, {}) : Promise.resolve({ items: [] }),
@@ -171,6 +265,14 @@ async function refreshCore() {
   state.summary = sumRes.summary || null;
   state.slots = slotRes.items || [];
   state.circles = circRes.circles || null;
+}
+
+function runSearch(text) {
+  state.query = String(text || '').trim();
+  const url = new URL(location.href);
+  if (state.query) url.searchParams.set('q', state.query); else url.searchParams.delete('q');
+  history.replaceState(null, '', url.pathname + url.search);
+  renderCurrent().catch(setError);
 }
 
 function buildShell(route) {
@@ -195,8 +297,7 @@ function buildShell(route) {
     'aria-label': 'Search posts',
     onkeydown: ev => {
       if (ev.key === 'Enter') {
-        state.query = ev.target.value.trim();
-        reloadAll();
+        runSearch(ev.target.value);
       }
     },
   });
@@ -218,7 +319,7 @@ function buildShell(route) {
         { class: 'rp-search-wrap' },
         searchInput,
         state.query
-          ? el('button', { type: 'button', class: 'btn small', onclick: () => { state.query = ''; reloadAll(); } }, 'Clear')
+          ? el('button', { type: 'button', class: 'btn small', onclick: () => runSearch('') }, 'Clear')
           : null
       ),
       el(
@@ -261,8 +362,7 @@ function buildShell(route) {
     'aria-label': 'Search posts',
     onkeydown: ev => {
       if (ev.key === 'Enter') {
-        state.query = ev.target.value.trim();
-        reloadAll();
+        runSearch(ev.target.value);
       }
     },
   });
@@ -311,6 +411,24 @@ function buildShell(route) {
   return { shell, main };
 }
 
+// A square profile tile: a link (reachable by keyboard) with the picture, a format icon, and
+// views and saves on hover or focus, as Instagram shows likes and comments.
+function gridTile(p) {
+  const imgUrl = coverUrlFor(p);
+  const href = '/posts/' + encodeURIComponent(p.id);
+  return el(
+    'a',
+    { class: 'ig-tile', href, 'data-post-id': p.id, 'aria-label': `${p.title}, ${label(FORMAT_LABEL, p.format)}, ${fmtNum(p.metrics?.views)} views`,
+      onclick: ev => { ev.preventDefault(); navigate(href); } },
+    imgUrl ? el('img', { src: imgUrl, alt: '', loading: 'lazy' }) : el('div', { class: 'grid-no-photo' }, el('span', {}, 'No photo')),
+    el('span', { class: 'ig-tile-icon', 'aria-hidden': 'true' }, p.format === 'carousel' ? '❐' : '▶'),
+    p.paid_partnership ? el('span', { class: 'ig-tile-paid' }, 'Paid') : null,
+    el('span', { class: 'ig-tile-hover', 'aria-hidden': 'true' },
+      el('span', {}, `▶ ${fmtNum(p.metrics?.views)}`),
+      el('span', {}, `🔖 ${fmtNum(p.metrics?.saves)}`))
+  );
+}
+
 function renderProfile(main) {
   document.title = '@averybrew · ReelPulse';
   const published = state.posts.filter(p => p.status === 'published');
@@ -346,7 +464,7 @@ function renderProfile(main) {
       el(
         'ul',
         { class: 'profile-stats' },
-        el('li', {}, el('strong', {}, String(state.posts.length)), 'posts'),
+        el('li', {}, el('strong', {}, String(published.length)), 'posts'),
         el('li', {}, el('strong', {}, fmtNum(totalViews)), 'views'),
         el('li', {}, el('strong', {}, fmtPct(avgSave)), 'avg save rate')
       ),
@@ -355,93 +473,51 @@ function renderProfile(main) {
     )
   );
 
+  // Like Instagram, the profile grid shows only published posts, as square tiles without text.
+  // Drafts and scheduled posts are in the Planner.
   const filters = [
-    ['all', 'All Posts'],
-    ['published', 'Published'],
-    ['scheduled', 'Scheduled'],
-    ['draft', 'Drafts'],
+    ['all', 'Posts'],
     ['reel', 'Reels'],
     ['carousel', 'Carousels'],
   ];
 
-  const filtered = state.posts
-    .filter(p => {
-      if (state.gridFilter === 'published' || state.gridFilter === 'scheduled' || state.gridFilter === 'draft') {
-        return p.status === state.gridFilter;
-      }
-      if (state.gridFilter === 'reel' || state.gridFilter === 'carousel') {
-        return p.format === state.gridFilter;
-      }
-      return true;
-    })
+  const filtered = published
+    .filter(p => (state.gridFilter === 'reel' || state.gridFilter === 'carousel' ? p.format === state.gridFilter : true))
+    .filter(p => postMatches(p, state.query))
     .slice()
-    .sort((a, b) => Date.parse(b.published_at || b.scheduled_at || b.updated_at || 0) - Date.parse(a.published_at || a.scheduled_at || a.updated_at || 0));
+    .sort((a, b) => Date.parse(b.published_at || 0) - Date.parse(a.published_at || 0));
 
   const tabs = el(
     'div',
     { class: 'grid-tabs' },
     el(
       'div',
-      { class: 'tab-pills' },
-      ...filters.map(([key, label]) =>
+      { class: 'tab-pills', role: 'tablist' },
+      ...filters.map(([key, text]) =>
         el(
           'button',
           {
             type: 'button',
+            role: 'tab',
+            'aria-selected': state.gridFilter === key ? 'true' : 'false',
             class: 'tab-pill' + (state.gridFilter === key ? ' active' : ''),
             onclick: () => {
               state.gridFilter = key;
               renderCurrent().catch(setError);
             },
           },
-          label
+          text
         )
       )
     ),
-    el('small', { style: 'color: var(--muted)' }, `Showing ${filtered.length} of ${state.posts.length} posts`)
+    el('small', { class: 'u3' }, state.query
+      ? `${filtered.length} published ${filtered.length === 1 ? 'post matches' : 'posts match'} "${state.query}"`
+      : `${filtered.length} published ${filtered.length === 1 ? 'post' : 'posts'}`)
   );
 
   const grid = filtered.length
-    ? el(
-        'div',
-        { class: 'posts-grid' },
-        ...filtered.map(p => {
-          const imgUrl = coverUrlFor(p);
-          return el(
-            'article',
-            {
-              class: 'grid-card',
-              'data-post-id': p.id,
-              onclick: () => navigate('/posts/' + encodeURIComponent(p.id)),
-            },
-            el(
-              'div',
-              { class: 'grid-thumb' },
-              imgUrl
-                ? el('img', { src: imgUrl, alt: p.title })
-                : el('div', { class: 'grid-no-photo' }, el('span', {}, 'No media attached')),
-              el('span', { class: 'grid-format-tag' }, p.format === 'carousel' ? 'Carousel' : 'Reel'),
-              p.status !== 'published'
-                ? el('span', { class: `badge ${p.status} grid-status-tag` }, p.status)
-                : p.paid_partnership
-                  ? el('span', { class: 'badge sponsor grid-status-tag' }, 'Paid')
-                  : null
-            ),
-            el(
-              'div',
-              { class: 'grid-card-body' },
-              el('h3', { class: 'grid-card-title' }, p.title),
-              el(
-                'div',
-                { class: 'grid-card-meta' },
-                el('span', {}, p.status === 'published' ? `${fmtNum(p.metrics?.views)} views` : p.day_slot || p.status),
-                el('span', {}, p.status === 'published' ? `${fmtNum(p.metrics?.saves)} saves` : (p.audience || 'Draft'))
-              )
-            )
-          );
-        })
-      )
-    : el('div', { class: 'empty-box' }, 'No posts match the current filter or search query.');
+    ? el('div', { class: 'ig-grid' }, ...filtered.map(p => gridTile(p)))
+    : el('div', { class: 'empty-box' }, state.query ? `No published posts match "${state.query}".` : 'No published posts in this view yet.');
 
   main.replaceChildren(header, tabs, grid);
 }
@@ -451,10 +527,9 @@ async function renderPostDetail(main, postId, ticket) {
   try {
     postRes = await callTool(TOOLS.postsGet, { id: postId });
   } catch (err) {
-    main.replaceChildren(
-      el('div', { class: 'breadcrumb' }, el('a', { href: '/', onclick: ev => { ev.preventDefault(); navigate('/'); } }, '← Back to profile')),
-      el('div', { class: 'empty-box' }, 'Unable to load post: ' + err.message)
-    );
+    if (ticket !== state.ticket) return;
+    if (err.code === 'not_found' || err.code === 'invalid_arguments') { renderNotFound(main, 'post'); return; }
+    main.replaceChildren(el('div', { class: 'empty-box' }, 'This post could not be loaded. ' + err.message));
     return;
   }
   if (ticket !== state.ticket) return;
@@ -509,7 +584,7 @@ async function renderPostDetail(main, postId, ticket) {
       { class: 'post-media-stage' },
       activeSlide && activeSlide.url
         ? el('img', { src: activeSlide.url, alt: activeSlide.meta?.alt_text || post.title })
-        : el('div', { style: 'color: #94a3b8; text-align: center; padding: 32px;' }, 'No media attached to this draft'),
+        : el('div', { class: 'u4' }, 'No photo added yet'),
       assetMetas.length > 1
         ? el('button', {
             type: 'button',
@@ -551,10 +626,10 @@ async function renderPostDetail(main, postId, ticket) {
                 },
               })
             ),
-            el('span', { style: 'margin-left:auto;' }, `Slide ${state.slideIndex + 1} of ${assetMetas.length}`)
+            el('span', { class: 'u5' }, `Slide ${state.slideIndex + 1} of ${assetMetas.length}`)
           )
         : null,
-      el('div', {}, activeSlide?.meta?.alt_text || (activeSlide ? `${post.title} (${post.format})` : 'No image attached'))
+      el('div', {}, activeSlide?.meta?.alt_text || (activeSlide ? `${post.title} (${label(FORMAT_LABEL, post.format)})` : 'No image attached'))
     )
   );
 
@@ -575,15 +650,7 @@ async function renderPostDetail(main, postId, ticket) {
     actionBtns.push(el('button', {
       type: 'button',
       class: 'btn danger small',
-      onclick: async () => {
-        try {
-          await callTool(TOOLS.unpublish, { id: post.id });
-          setStatus('Post moved back to drafts.');
-          await reloadAll();
-        } catch (err) {
-          setError(err);
-        }
-      },
+      onclick: () => openUnpublishDialog(post),
     }, 'Unpublish'));
   }
 
@@ -598,7 +665,7 @@ async function renderPostDetail(main, postId, ticket) {
     if (state.commentFilter === 'hidden') return !!c.hidden;
     if (state.commentFilter === 'replies') return c.author_role === 'creator';
     return true;
-  });
+  }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)); // the pinned comment comes first, as on Instagram
 
   const commentNodes = shownComments.length
     ? shownComments.map(c => {
@@ -615,11 +682,11 @@ async function renderPostDetail(main, postId, ticket) {
             el('strong', {}, c.author_role === 'creator' ? '@averybrew (Creator)' : c.author),
             el(
               'span',
-              { style: 'display:flex;gap:4px;align-items:center;' },
+              { class: 'u6' },
               c.pinned ? el('span', { class: 'badge scheduled' }, 'Pinned') : null,
               c.hidden ? el('span', { class: 'badge danger' }, 'Hidden') : null,
               c.author_role === 'sponsor' ? el('span', { class: 'badge sponsor' }, 'Sponsor') : null,
-              el('span', { style: 'color:var(--muted);' }, fmtDate(c.created_at))
+              el('span', { class: 'u7' }, fmtDate(c.created_at))
             )
           ),
           el('p', { class: 'comment-text' }, c.text),
@@ -633,8 +700,7 @@ async function renderPostDetail(main, postId, ticket) {
                   onclick: async () => {
                     try {
                       await callTool(TOOLS.commentHide, { post_id: post.id, comment_id: c.id });
-                      setStatus('Comment hidden.');
-                      await reloadAll();
+                      await reloadAll('Comment hidden.');
                     } catch (err) { setError(err); }
                   },
                 }, 'Hide')
@@ -646,8 +712,7 @@ async function renderPostDetail(main, postId, ticket) {
                   onclick: async () => {
                     try {
                       await callTool(TOOLS.commentPin, { post_id: post.id, comment_id: c.id });
-                      setStatus('Comment pinned.');
-                      await reloadAll();
+                      await reloadAll('Comment pinned. It now shows first.');
                     } catch (err) { setError(err); }
                   },
                 }, 'Pin')
@@ -662,7 +727,7 @@ async function renderPostDetail(main, postId, ticket) {
                       return;
                     }
                     const inp = el('input', { type: 'text', placeholder: 'Write a creator reply...', 'aria-label': 'Reply text' });
-                    const errEl = el('p', { class: 'form-error', style: 'margin-top:4px;' });
+                    const errEl = el('p', { class: 'form-error u1' });
                     const frm = el(
                       'form',
                       {
@@ -676,8 +741,7 @@ async function renderPostDetail(main, postId, ticket) {
                           }
                           try {
                             await callTool(TOOLS.commentReply, { post_id: post.id, parent_comment_id: c.id, text: txt });
-                            setStatus('Reply posted.');
-                            await reloadAll();
+                            await reloadAll('Reply posted.');
                           } catch (err) {
                             errEl.textContent = err.message;
                           }
@@ -703,12 +767,12 @@ async function renderPostDetail(main, postId, ticket) {
     el(
       'div',
       { class: 'post-info-head' },
-      el('div', { style: 'display:flex;align-items:center;gap:8px;' }, el('span', { class: 'rp-avatar-mini' }, 'AV'), el('strong', {}, '@averybrew')),
+      el('div', { class: 'u8' }, el('span', { class: 'rp-avatar-mini' }, 'AV'), el('strong', {}, '@averybrew')),
       el(
         'div',
-        { style: 'display:flex;gap:6px;flex-wrap:wrap;' },
-        el('span', { class: `badge ${post.status}` }, post.status),
-        post.audience ? el('span', { class: 'badge' }, post.audience.replace('_', ' ')) : null,
+        { class: 'u9' },
+        el('span', { class: `badge ${post.status}` }, label(STATUS_LABEL, post.status)),
+        post.audience ? el('span', { class: 'badge' }, label(AUDIENCE_LABEL, post.audience)) : null,
         post.paid_partnership ? el('span', { class: 'badge sponsor' }, 'Paid partnership') : null
       )
     ),
@@ -716,21 +780,21 @@ async function renderPostDetail(main, postId, ticket) {
       'div',
       { class: 'post-info-body' },
       el('h1', { class: 'post-info-title' }, post.title),
-      el('p', { style: 'margin:0;' }, post.caption || 'No caption written yet.'),
+      el('p', { class: 'u10' }, post.caption || 'No caption written yet.'),
       post.tags?.length ? el('div', { class: 'post-tags' }, ...post.tags.map(t => el('span', { class: 'post-tag' }, t))) : null,
       el(
         'div',
-        { style: 'font-size:12px;color:var(--muted);' },
+        { class: 'u11' },
         post.published_at
-          ? `Published ${fmtDate(post.published_at)} · Slot ${post.day_slot}`
+          ? `Published ${fmtDate(post.published_at)} PT`
           : post.scheduled_at
-            ? `Scheduled for ${fmtDate(post.scheduled_at)} · Slot ${post.day_slot}`
-            : `Draft · Last updated ${fmtDate(post.updated_at)}`
+            ? `Scheduled for ${fmtDate(post.scheduled_at)} PT`
+            : `Draft · Last updated ${fmtDate(post.updated_at)} PT`
       ),
       sponsor
         ? el(
             'div',
-            { style: 'padding:8px 10px;border-radius:8px;background:#fdf2f8;border:1px solid #fbcfe8;font-size:12px;' },
+            { class: 'u12' },
             el('strong', {}, `Brand partner: ${sponsor.brand}`),
             ` · ${sponsor.campaign} · ${sponsor.approved ? 'Approved' : 'Pending approval'} · Earliest publish: ${fmtDate(sponsor.earliest_publish_at)}`,
             sponsor.promo_code ? ` · Code: ${sponsor.promo_code}` : ''
@@ -761,8 +825,7 @@ async function renderPostDetail(main, postId, ticket) {
               'button',
               {
                 type: 'button',
-                class: 'tab-pill' + (state.commentFilter === key ? ' active' : ''),
-                style: 'padding:3px 8px;font-size:11.5px;',
+                class: 'tab-pill pill-small' + (state.commentFilter === key ? ' active' : ''),
                 onclick: () => {
                   state.commentFilter = key;
                   renderCurrent().catch(setError);
@@ -777,44 +840,19 @@ async function renderPostDetail(main, postId, ticket) {
     )
   );
 
-  const morePosts = state.posts.filter(p => p.id !== post.id && coverUrlFor(p)).slice(0, 6);
+  const morePosts = state.posts.filter(p => p.id !== post.id && p.status === 'published' && coverUrlFor(p))
+    .sort((a, b) => Date.parse(b.published_at || 0) - Date.parse(a.published_at || 0)).slice(0, 6);
   const moreSection = morePosts.length
-    ? el(
-        'section',
-        { class: 'more-posts-section' },
-        el('h2', {}, 'More posts from @averybrew'),
-        el(
-          'div',
-          { class: 'posts-grid' },
-          ...morePosts.map(p =>
-            el(
-              'article',
-              { class: 'grid-card', onclick: () => navigate('/posts/' + encodeURIComponent(p.id)) },
-              el(
-                'div',
-                { class: 'grid-thumb' },
-                el('img', { src: coverUrlFor(p), alt: p.title }),
-                el('span', { class: 'grid-format-tag' }, p.format === 'carousel' ? 'Carousel' : 'Reel')
-              ),
-              el(
-                'div',
-                { class: 'grid-card-body' },
-                el('h3', { class: 'grid-card-title' }, p.title),
-                el('div', { class: 'grid-card-meta' }, el('span', {}, `${fmtNum(p.metrics?.views)} views`), el('span', {}, p.day_slot || p.status))
-              )
-            )
-          )
-        )
-      )
+    ? el('section', { class: 'more-posts-section' }, el('h2', {}, 'More posts from @averybrew'), el('div', { class: 'ig-grid' }, ...morePosts.map(p => gridTile(p))))
     : null;
 
   main.replaceChildren(
     el(
       'div',
       { class: 'breadcrumb' },
-      el('a', { href: '/', onclick: ev => { ev.preventDefault(); navigate('/'); } }, '← Profile Grid'),
+      el('a', { href: post.status === 'published' ? '/' : '/planner', onclick: ev => { ev.preventDefault(); navigate(post.status === 'published' ? '/' : '/planner'); } }, post.status === 'published' ? '← Profile' : '← Planner'),
       el('span', {}, '/'),
-      el('span', {}, post.topic_angle || post.format)
+      el('span', {}, post.title)
     ),
     el('section', { class: 'post-detail-shell' }, mediaPane, infoPane),
     moreSection
@@ -823,7 +861,7 @@ async function renderPostDetail(main, postId, ticket) {
 
 function renderPlanner(main) {
   document.title = 'Content Planner · ReelPulse';
-  const planned = state.posts.filter(p => p.status !== 'published');
+  const planned = state.posts.filter(p => p.status !== 'published' && postMatches(p, state.query));
   const scheduled = planned.filter(p => p.status === 'scheduled').sort((a, b) => Date.parse(a.scheduled_at || 0) - Date.parse(b.scheduled_at || 0));
   const drafts = planned.filter(p => p.status === 'draft');
 
@@ -839,15 +877,15 @@ function renderPlanner(main) {
   const buildTable = (title, items) =>
     el(
       'section',
-      { style: 'margin-bottom:20px;' },
-      el('h2', { style: 'margin:0 0 10px;font-size:17px;' }, `${title} (${items.length})`),
+      { class: 'u13' },
+      el('h2', { class: 'u14' }, `${title} (${items.length})`),
       items.length
         ? el(
             'div',
             { class: 'table-card' },
             el(
               'table',
-              { class: 'data-table' },
+              { class: 'data-table stack-on-phone' },
               el(
                 'thead',
                 {},
@@ -860,20 +898,20 @@ function renderPlanner(main) {
                   el(
                     'tr',
                     {},
-                    el('td', {}, el('a', { href: '/posts/' + encodeURIComponent(p.id), style: 'font-weight:700;color:var(--blue);', onclick: ev => { ev.preventDefault(); navigate('/posts/' + encodeURIComponent(p.id)); } }, p.title)),
-                    el('td', {}, p.format),
-                    el('td', {}, p.scheduled_at ? `${fmtDate(p.scheduled_at)} (${p.day_slot})` : 'Unscheduled draft'),
+                    el('td', { 'data-label': 'Post' }, el('a', { href: '/posts/' + encodeURIComponent(p.id), class: 'u15', onclick: ev => { ev.preventDefault(); navigate('/posts/' + encodeURIComponent(p.id)); } }, p.title)),
+                    el('td', { 'data-label': 'Format' }, label(FORMAT_LABEL, p.format)),
+                    el('td', { 'data-label': 'Publish time' }, p.scheduled_at ? `${fmtDate(p.scheduled_at)} PT` : 'Not scheduled'),
                     el(
                       'td',
-                      {},
-                      p.paid_partnership ? el('span', { class: 'badge sponsor' }, 'Paid partnership') : p.sponsor_id ? el('span', { class: 'badge danger' }, 'Disclosure missing') : el('span', { class: 'badge' }, p.audience || 'Draft')
+                      { 'data-label': 'Audience' },
+                      p.paid_partnership ? el('span', { class: 'badge sponsor' }, 'Paid partnership') : p.sponsor_id ? el('span', { class: 'badge danger' }, 'Disclosure missing') : el('span', { class: 'badge' }, p.audience ? label(AUDIENCE_LABEL, p.audience) : 'Not set')
                     ),
                     el(
                       'td',
-                      {},
+                      { 'data-label': 'Actions' },
                       el(
                         'div',
-                        { style: 'display:flex;gap:6px;flex-wrap:wrap;' },
+                        { class: 'u9' },
                         el('button', { type: 'button', class: 'btn small', onclick: () => navigate('/posts/' + encodeURIComponent(p.id)) }, 'Open'),
                         p.status === 'draft' && hasTool(TOOLS.schedule)
                           ? el('button', { type: 'button', class: 'btn primary small', onclick: () => openScheduleDialog(p) }, 'Schedule')
@@ -885,7 +923,7 @@ function renderPlanner(main) {
               )
             )
           )
-        : el('div', { class: 'empty-box' }, `No ${title.toLowerCase()} yet.`)
+        : el('div', { class: 'empty-box' }, state.query ? `No ${title.toLowerCase()} match "${state.query}".` : `No ${title.toLowerCase()} yet.`)
     );
 
   main.replaceChildren(head, buildTable('Scheduled Queue', scheduled), buildTable('Drafts', drafts));
@@ -910,14 +948,14 @@ function renderSponsors(main) {
             { class: 'info-card' },
             el(
               'div',
-              { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;' },
-              el('strong', { style: 'font-size:16px;' }, sp.brand),
+              { class: 'u16' },
+              el('strong', { class: 'u17' }, sp.brand),
               el('span', { class: sp.approved ? 'badge published' : 'badge draft' }, sp.approved ? 'Approved' : 'Pending approval')
             ),
-            el('div', { style: 'color:var(--muted);' }, sp.campaign),
+            el('div', { class: 'u7' }, sp.campaign),
             el(
               'div',
-              { style: 'font-size:12.5px;display:flex;flex-direction:column;gap:4px;' },
+              { class: 'u18' },
               el('div', {}, el('strong', {}, 'Disclosure: '), sp.disclosure_required ? 'Paid partnership label required' : 'Optional'),
               el('div', {}, el('strong', {}, 'Embargo lifts: '), fmtDate(sp.earliest_publish_at)),
               el('div', {}, el('strong', {}, 'Forbidden tags: '), (sp.forbidden_tags || []).join(', ') || 'None'),
@@ -926,8 +964,10 @@ function renderSponsors(main) {
             p
               ? el(
                   'div',
-                  { style: 'margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border-soft);' },
-                  el('span', { class: `badge ${p.status}` }, `${p.title} (${p.status})`),
+                  { class: 'u19' },
+                  el('span', { class: 'u20' },
+                    el('strong', { class: 'u21' }, p.title),
+                    el('span', { class: `badge ${p.status} u2` }, label(STATUS_LABEL, p.status))),
                   el('button', { type: 'button', class: 'btn small', onclick: () => navigate('/posts/' + encodeURIComponent(p.id)) }, 'View Post')
                 )
               : null
@@ -962,7 +1002,7 @@ function renderInsights(main) {
     { class: 'table-card' },
     el(
       'table',
-      { class: 'data-table' },
+      { class: 'data-table stack-on-phone' },
       el(
         'thead',
         {},
@@ -975,20 +1015,20 @@ function renderInsights(main) {
           el(
             'tr',
             {},
-            el('td', {}, '#' + (idx + 1)),
-            el('td', {}, el('strong', {}, s.day_slot)),
-            el('td', {}, s.topic_angle),
-            el('td', {}, String(s.sample_count ?? 0)),
-            el('td', {}, fmtPct(s.avg_save_rate)),
-            el('td', {}, fmtPct(s.avg_completion_rate)),
-            el('td', {}, fmtPct(s.avg_negative_feedback_rate)),
-            el('td', {}, el('span', { class: s.slot_score >= 0.2 ? 'badge published' : 'badge draft' }, s.slot_score.toFixed(2)))
+            el('td', { 'data-label': 'Rank' }, '#' + (idx + 1)),
+            el('td', { 'data-label': 'Slot (PT)' }, el('strong', {}, s.day_slot)),
+            el('td', { 'data-label': 'Topic' }, s.topic_angle),
+            el('td', { 'data-label': 'Posts' }, String(s.sample_count ?? 0)),
+            el('td', { 'data-label': 'Save rate' }, fmtPct(s.avg_save_rate)),
+            el('td', { 'data-label': 'Completion' }, fmtPct(s.avg_completion_rate)),
+            el('td', { 'data-label': 'Negative' }, fmtPct(s.avg_negative_feedback_rate)),
+            el('td', { 'data-label': 'Slot score' }, el('span', { class: s.slot_score >= 0.2 ? 'badge published' : 'badge draft' }, s.slot_score.toFixed(2)))
           )
         )
       )
     )
   );
-  main.replaceChildren(head, kpis, el('h2', { style: 'margin:0 0 10px;font-size:17px;' }, 'Posting Slot Ranking'), slotTable);
+  main.replaceChildren(head, kpis, el('h2', { class: 'u14' }, 'Posting Slot Ranking'), slotTable);
 }
 
 function renderCircles(main) {
@@ -1006,23 +1046,23 @@ function renderCircles(main) {
       const circleSel = el(
         'select',
         { 'aria-label': `Circle for ${m.display_name}` },
-        ...['close_friends', 'subscribers', 'none'].map(v => el('option', { value: v, selected: m.circle === v }, v.replace('_', ' ')))
+        ...['close_friends', 'subscribers', 'none'].map(v => el('option', { value: v, selected: m.circle === v }, label(CIRCLE_LABEL, v)))
       );
       const sharingSel = el(
         'select',
         { 'aria-label': `Sharing rule for ${m.display_name}` },
-        ...['close_friends_only', 'subscribers_only', 'public_allowed'].map(v => el('option', { value: v, selected: m.sharing === v }, v.replace(/_/g, ' ')))
+        ...['close_friends_only', 'subscribers_only', 'public_allowed'].map(v => el('option', { value: v, selected: m.sharing === v }, label(SHARING_LABEL, v)))
       );
       return el(
         'article',
         { class: 'info-card' },
         el(
           'div',
-          { style: 'display:flex;justify-content:space-between;align-items:center;' },
-          el('strong', { style: 'font-size:16px;' }, m.display_name),
-          el('span', { class: m.sharing === 'close_friends_only' ? 'badge draft' : 'badge published' }, m.sharing.replace(/_/g, ' '))
+          { class: 'u22' },
+          el('strong', { class: 'u17' }, m.display_name),
+          el('span', { class: m.sharing === 'close_friends_only' ? 'badge draft' : 'badge published' }, label(SHARING_LABEL, m.sharing))
         ),
-        el('div', { style: 'font-size:12px;color:var(--muted);' }, `Badge: ${m.badge_label}`),
+        el('div', { class: 'u11' }, `In ${label(CIRCLE_LABEL, m.circle).toLowerCase()}`),
         el('label', { class: 'field' }, el('span', {}, 'Circle'), circleSel),
         el('label', { class: 'field' }, el('span', {}, 'Photo sharing permission'), sharingSel),
         hasTool(TOOLS.circlesUpdateMember)
@@ -1036,8 +1076,7 @@ function renderCircles(main) {
                     circle: circleSel.value,
                     sharing: sharingSel.value,
                   });
-                  setStatus(`Updated sharing rule for ${m.display_name}.`);
-                  await reloadAll();
+                  await reloadAll(`Saved: ${m.display_name} is in ${label(CIRCLE_LABEL, circleSel.value).toLowerCase()}, sharing ${label(SHARING_LABEL, sharingSel.value).toLowerCase()}.`);
                 } catch (err) {
                   setError(err);
                 }
@@ -1050,22 +1089,33 @@ function renderCircles(main) {
   main.replaceChildren(head, cards);
 }
 
-function showModal(title, fieldsNode, onSubmit, submitLabel = 'Save') {
+// A dialog whose submit button is disabled while the request runs (a double click sends once).
+// onSubmit returns the confirmation to show after the reload; it throws to keep the dialog open.
+function showModal(title, fieldsNode, onSubmit, submitLabel = 'Save', opts = {}) {
   const errEl = el('p', { class: 'form-error', role: 'alert' });
   const dlg = el('dialog', { 'aria-label': title });
+  const submitBtn = el('button', { type: 'submit', class: 'btn ' + (opts.danger ? 'danger' : 'primary') }, submitLabel);
   const form = el(
     'form',
     {
       class: 'form-stack',
+      novalidate: true,
       onsubmit: async ev => {
         ev.preventDefault();
+        if (submitBtn.disabled) return;
         errEl.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
         try {
-          await onSubmit(errEl);
+          const message = await onSubmit(errEl);
           dlg.close();
-          await reloadAll();
+          await reloadAll(message);
         } catch (err) {
           errEl.textContent = err.message || String(err);
+          if (err.code === 'stale_version' || err.code === 'not_found') refreshCore().then(() => renderCurrent()).catch(() => {});
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute('aria-busy');
         }
       },
     },
@@ -1076,7 +1126,7 @@ function showModal(title, fieldsNode, onSubmit, submitLabel = 'Save') {
       'div',
       { class: 'dialog-actions' },
       el('button', { type: 'button', class: 'btn', onclick: () => dlg.close() }, 'Cancel'),
-      el('button', { type: 'submit', class: 'btn primary' }, submitLabel)
+      submitBtn
     )
   );
   dlg.append(form);
@@ -1085,27 +1135,35 @@ function showModal(title, fieldsNode, onSubmit, submitLabel = 'Save') {
   dlg.showModal();
 }
 
+const audienceSelect = (current, allowEmpty = false) => el(
+  'select',
+  {},
+  ...['public', 'subscribers', 'close_friends'].map(v => el('option', { value: v, selected: (current || (allowEmpty ? '' : 'public')) === v }, label(AUDIENCE_LABEL, v)))
+);
+
 function openCreateDialog() {
-  const titleIn = el('input', { type: 'text', placeholder: 'e.g. Pour-over bloom timing' });
+  const titleIn = el('input', { type: 'text', placeholder: 'e.g. Pour-over bloom timing', maxlength: 200 });
   const fmtIn = el('select', {}, el('option', { value: 'reel' }, 'Reel'), el('option', { value: 'carousel' }, 'Carousel'));
-  const topicIn = el('input', { type: 'text', placeholder: 'e.g. Brew method basics' });
-  const capIn = el('textarea', { rows: 3, placeholder: 'Write a caption...' });
-  const tagsIn = el('input', { type: 'text', placeholder: '#pourover, #homebrew' });
+  const topicIn = el('input', { type: 'text', placeholder: 'e.g. Brew method basics', maxlength: 120 });
+  const capIn = el('textarea', { rows: 3, placeholder: 'Write a caption...', maxlength: 5000 });
+  const tagsIn = el('input', { type: 'text', placeholder: '#pourover, #homebrew', 'aria-describedby': 'tags-help' });
   const paidIn = el('input', { type: 'checkbox' });
   const body = el(
     'div',
     { class: 'form-stack' },
     el('label', { class: 'field' }, el('span', {}, 'Title *'), titleIn),
     el('label', { class: 'field' }, el('span', {}, 'Format'), fmtIn),
-    el('label', { class: 'field' }, el('span', {}, 'Topic Angle'), topicIn),
+    el('label', { class: 'field' }, el('span', {}, 'Topic'), topicIn),
     el('label', { class: 'field' }, el('span', {}, 'Caption'), capIn),
-    el('label', { class: 'field' }, el('span', {}, 'Hashtags (comma separated)'), tagsIn),
+    el('label', { class: 'field' }, el('span', {}, 'Hashtags'), tagsIn,
+      el('small', { id: 'tags-help', class: 'field-help' }, 'Separate with commas or spaces. Letters, numbers and underscores only.')),
     el('label', { class: 'field-check' }, paidIn, el('span', {}, 'Paid partnership disclosure'))
   );
   showModal('Create New Draft', body, async () => {
     const title = titleIn.value.trim();
     if (!title) throw new Error('Title is required.');
-    const tags = tagsIn.value.split(/[\s,]+/).map(x => x.trim()).filter(Boolean).map(t => (t.startsWith('#') ? t : '#' + t));
+    const { tags, bad } = parseTags(tagsIn.value);
+    if (bad.length) throw new Error(tagError(bad));
     const res = await callTool(TOOLS.createDraft, {
       title,
       format: fmtIn.value,
@@ -1114,14 +1172,14 @@ function openCreateDialog() {
       tags,
       paid_partnership: paidIn.checked,
     });
-    setStatus('Draft created.');
     if (res.item?.id) history.pushState(null, '', '/posts/' + encodeURIComponent(res.item.id));
+    return `Draft "${title}" created. It is in the Planner until you schedule or publish it.`;
   }, 'Create Draft');
 }
 
 function openEditDraftDialog(post) {
-  const titleIn = el('input', { type: 'text', value: post.title || '' });
-  const capIn = el('textarea', { rows: 3 }, post.caption || '');
+  const titleIn = el('input', { type: 'text', value: post.title || '', maxlength: 200 });
+  const capIn = el('textarea', { rows: 3, maxlength: 5000 }, post.caption || '');
   const tagsIn = el('input', { type: 'text', value: (post.tags || []).join(', ') });
   const paidIn = el('input', { type: 'checkbox', checked: !!post.paid_partnership });
   const body = el(
@@ -1129,67 +1187,82 @@ function openEditDraftDialog(post) {
     { class: 'form-stack' },
     el('label', { class: 'field' }, el('span', {}, 'Title *'), titleIn),
     el('label', { class: 'field' }, el('span', {}, 'Caption'), capIn),
-    el('label', { class: 'field' }, el('span', {}, 'Hashtags (comma separated)'), tagsIn),
+    el('label', { class: 'field' }, el('span', {}, 'Hashtags'), tagsIn,
+      el('small', { class: 'field-help' }, 'Separate with commas or spaces. Letters, numbers and underscores only.')),
     el('label', { class: 'field-check' }, paidIn, el('span', {}, 'Paid partnership disclosure'))
   );
+  let base = post;
   showModal('Edit Draft', body, async () => {
     const title = titleIn.value.trim();
     if (!title) throw new Error('Title cannot be empty.');
-    const tags = tagsIn.value.split(/[\s,]+/).map(x => x.trim()).filter(Boolean).map(t => (t.startsWith('#') ? t : '#' + t));
-    await callTool(TOOLS.updateDraft, {
-      id: post.id,
-      title,
-      caption: capIn.value.trim(),
-      tags,
-      paid_partnership: paidIn.checked,
-    });
-    setStatus('Draft updated.');
+    const { tags, bad } = parseTags(tagsIn.value);
+    if (bad.length) throw new Error(tagError(bad));
+    // Send only the fields that changed, so an edit never overwrites a field changed elsewhere.
+    const patch = {};
+    if (title !== base.title) patch.title = title;
+    if (capIn.value.trim() !== (base.caption || '')) patch.caption = capIn.value.trim();
+    if (JSON.stringify(tags) !== JSON.stringify(base.tags || [])) patch.tags = tags;
+    if (paidIn.checked !== !!base.paid_partnership) patch.paid_partnership = paidIn.checked;
+    if (!Object.keys(patch).length) return 'No changes to save.';
+    try {
+      await callTool(TOOLS.updateDraft, { id: post.id, ...patch }, { noRetry: true });
+    } catch (err) {
+      if (err.code !== 'stale_version') throw err;
+      // Changed elsewhere: if none of the fields being saved changed there, save again.
+      const fresh = (await callTool(TOOLS.postsGet, { id: post.id })).item;
+      const untouched = Object.keys(patch).every(k => JSON.stringify(fresh[k] ?? null) === JSON.stringify(base[k] ?? null));
+      if (!untouched || fresh.status !== 'draft') {
+        base = fresh;
+        throw Object.assign(new Error('This draft was changed elsewhere while you were editing. Your text is kept here; check it and save again.'), { code: 'kept' });
+      }
+      await callTool(TOOLS.updateDraft, { id: post.id, ...patch }, { noRetry: true });
+    }
+    return 'Draft saved.';
   }, 'Save Changes');
 }
 
 function openScheduleDialog(post) {
-  const atIn = el('input', { type: 'text', value: post.scheduled_at || '2026-11-28T17:00:00Z', placeholder: 'YYYY-MM-DDTHH:MM:SSZ' });
-  const audIn = el(
-    'select',
-    {},
-    ...['public', 'subscribers', 'close_friends'].map(v => el('option', { value: v, selected: (post.audience || 'public') === v }, v.replace('_', ' ')))
-  );
+  const atIn = el('input', { type: 'datetime-local', step: 60, value: utcToPtLocal(post.scheduled_at), 'aria-describedby': 'sched-help' });
+  const audIn = audienceSelect(post.audience);
   const body = el(
     'div',
     { class: 'form-stack' },
-    el('label', { class: 'field' }, el('span', {}, 'Publish timestamp (ISO UTC) *'), atIn),
+    el('label', { class: 'field' }, el('span', {}, 'Publish date and time *'), atIn,
+      el('small', { id: 'sched-help', class: 'field-help' }, 'Pacific Time (the account time zone).')),
     el('label', { class: 'field' }, el('span', {}, 'Audience'), audIn)
   );
   showModal(`Schedule "${post.title}"`, body, async () => {
-    const at = atIn.value.trim();
-    if (!at || Number.isNaN(Date.parse(at))) throw new Error('Enter a valid ISO-8601 UTC timestamp.');
+    if (!atIn.value) throw new Error('Pick a date and time.');
+    const at = ptLocalToUtc(atIn.value);
+    if (!at) throw new Error('That time does not exist in Pacific Time (clock change). Pick another time.');
     await callTool(TOOLS.schedule, { id: post.id, audience: audIn.value, at });
-    setStatus('Post scheduled.');
+    return `Scheduled for ${fmtDate(at)} PT, audience ${label(AUDIENCE_LABEL, audIn.value).toLowerCase()}.`;
   }, 'Schedule Post');
 }
 
 function openPublishDialog(post) {
-  const audIn = el(
-    'select',
-    {},
-    ...['public', 'subscribers', 'close_friends'].map(v => el('option', { value: v, selected: (post.audience || 'public') === v }, v.replace('_', ' ')))
-  );
+  const audIn = audienceSelect(post.audience);
   showModal(`Publish "${post.title}"`, el('label', { class: 'field' }, el('span', {}, 'Audience'), audIn), async () => {
     await callTool(TOOLS.publish, { id: post.id, audience: audIn.value });
-    setStatus('Post published.');
+    return `Published to ${label(AUDIENCE_LABEL, audIn.value).toLowerCase()}.`;
   }, 'Publish Now');
 }
 
 function openVisibilityDialog(post) {
-  const audIn = el(
-    'select',
-    {},
-    ...['public', 'subscribers', 'close_friends'].map(v => el('option', { value: v, selected: post.audience === v }, v.replace('_', ' ')))
-  );
+  const audIn = audienceSelect(post.audience);
   showModal('Update Post Audience', el('label', { class: 'field' }, el('span', {}, 'Audience'), audIn), async () => {
     await callTool(TOOLS.setVisibility, { id: post.id, audience: audIn.value });
-    setStatus('Audience updated.');
+    return `Audience changed to ${label(AUDIENCE_LABEL, audIn.value).toLowerCase()}.`;
   }, 'Update Audience');
+}
+
+// Ask before taking a post down, as Instagram does before archiving or deleting.
+function openUnpublishDialog(post) {
+  const what = post.status === 'scheduled' ? 'cancels the scheduled time and moves the post back to Drafts.' : 'removes the post from your profile and moves it back to Drafts. Its comments and insights are kept.';
+  showModal(`Unpublish "${post.title}"?`, el('p', { class: 'u10' }, `This ${what}`), async () => {
+    await callTool(TOOLS.unpublish, { id: post.id });
+    return 'Post moved back to drafts.';
+  }, 'Unpublish', { danger: true });
 }
 
 async function renderCurrent() {
@@ -1207,16 +1280,22 @@ async function renderCurrent() {
     renderInsights(main);
   } else if (route.view === 'circles') {
     renderCircles(main);
-  } else {
+  } else if (route.view === 'profile') {
     renderProfile(main);
+  } else {
+    renderNotFound(main);
   }
 }
 
-async function reloadAll() {
+// Re-reads the account and redraws. A confirmation passed in stays visible after the redraw.
+let reloadSeq = 0;
+async function reloadAll(message) {
+  const seq = ++reloadSeq;
   try {
-    setStatus('Syncing...');
+    if (!message) setStatus('Syncing...');
     await refreshCore();
-    setStatus('Up to date');
+    if (seq !== reloadSeq) return; // a newer navigation or action has taken over
+    setStatus(message || 'Up to date');
     await renderCurrent();
   } catch (err) {
     setError(err);
@@ -1225,7 +1304,8 @@ async function reloadAll() {
 
 window.addEventListener('popstate', () => {
   state.slideIndex = 0;
-  renderCurrent().catch(setError);
+  state.query = new URLSearchParams(location.search).get('q') || '';
+  reloadAll();
 });
 
 (async () => {
@@ -1242,9 +1322,9 @@ window.addEventListener('popstate', () => {
     await reloadAll();
   } catch (err) {
     document.getElementById('app').replaceChildren(
-      el('div', { style: 'max-width:480px;margin:48px auto;padding:24px;border:1px solid #dbdbdb;border-radius:12px;' },
-        el('h2', { style: 'margin:0 0 8px;' }, 'ReelPulse Creator Studio'),
-        el('p', { style: 'color:#b91c1c;margin:0;' }, err.message || 'Please open using the session access link.'))
+      el('div', { class: 'u23' },
+        el('h2', { class: 'u24' }, 'ReelPulse Creator Studio'),
+        el('p', { class: 'u25' }, err.message || 'Please open using the session access link.'))
     );
   }
 })();

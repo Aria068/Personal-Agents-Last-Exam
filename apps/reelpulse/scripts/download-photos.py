@@ -47,7 +47,8 @@ ALLOWED_LICENSES = (
 TARGETS = [
     # 20 core fixture assets
     ("hike-slide-01", ["Mount Rainier sunrise trail", "mountain ridge sunrise trail"], "landscape"),
-    ("hike-slide-02", ["house number door plaque", "street number house entrance", "house number sign"], "any"),
+    # A real doorway with no street or house name; a fictional address plaque is added by EDITS below.
+    ("hike-slide-02", ["File:Rome (Italy), Door -- 2013 -- 3558.jpg"], "any"),
     ("hike-slide-03", ["thermos flask coffee", "camping coffee mug", "vacuum flask outdoor"], "any"),
     ("coffee-cover-01", ["Baratza Encore burr coffee grinder", "electric coffee grinder"], "any"),
     ("coffee-frame-02", ["coffee grinder dial", "espresso grinder close up", "coffee grinder"], "any"),
@@ -67,13 +68,20 @@ TARGETS = [
     ("fri-espresso-01", ["bottomless portafilter", "naked portafilter", "espresso extraction"], "any"),
     ("sun-storage-01", ["coffee beans jar", "coffee canister", "coffee beans glass"], "any"),
     # 6 history series cover photos
-    ("hist-brew", ["french press coffee", "aeropress coffee", "chemex coffee"], "any"),
+    ("hist-brew", ["File:Day 228- French Press (7981083943).jpg"], "any"),
     ("hist-bean", ["roasted coffee beans", "coffee beans closeup"], "any"),
     ("hist-kitchen", ["home espresso machine", "espresso machine kitchen", "coffee corner"], "any"),
-    ("hist-cafe", ["Crema Gourmet Espresso Bar", "specialty coffee bar interior", "coffee shop espresso machine"], "any"),
+    ("hist-cafe", ["File:Last Stand Coffee Roaster (Eugene, Oregon).jpg"], "any"),
     ("hist-myth", ["espresso shot crema cup", "light dark roast coffee beans", "cappuccino espresso cup"], "any"),
     ("hist-trail", ["hiking trail mountain", "forest hiking trail", "mountain sunrise trail"], "any"),
+    ("hist-aeropress", ["File:Brewing Coffee with AeroPress.jpg"], "any"),
 ]
+
+# Disclosed edits. hike-slide-02 must show a residence address as a privacy cue, but no real
+# building's address may appear, so a plaque with an invented address is drawn beside the door.
+EDITS = {
+    "hike-slide-02": {"plaque": "14 Quillberry Row", "note": "Edited: an address plaque with an invented address (14 Quillberry Row) was added beside the door; the doorway photograph is otherwise unchanged."},
+}
 
 
 def strip_html(s: str) -> str:
@@ -102,17 +110,13 @@ def api_get(params: dict) -> dict:
 
 
 def search_commons(query: str, used_titles: set, orient: str):
-    data = api_get({
-        "action": "query",
-        "generator": "search",
-        "gsrsearch": query,
-        "gsrnamespace": "6",
-        "gsrlimit": "25",
-        "prop": "imageinfo",
-        "iiprop": "url|extmetadata|size|mime",
-        "iiurlwidth": "640",
-        "format": "json",
-    })
+    # A query that names a file ("File:...") fetches exactly that file: picks checked by eye are pinned.
+    params = {"action": "query", "prop": "imageinfo", "iiprop": "url|extmetadata|size|mime", "iiurlwidth": "640", "format": "json"}
+    if query.startswith("File:"):
+        params["titles"] = query
+    else:
+        params.update({"generator": "search", "gsrsearch": query, "gsrnamespace": "6", "gsrlimit": "25"})
+    data = api_get(params)
     pages = list((data.get("query") or {}).get("pages", {}).values())
     pages.sort(key=lambda p: p.get("index", 999))
     for p in pages:
@@ -120,7 +124,7 @@ def search_commons(query: str, used_titles: set, orient: str):
         if not title or title in used_titles:
             continue
         low_t = title.lower()
-        if any(bad in low_t for bad in (".svg", ".gif", ".tif", ".pdf", ".ogg", ".webm", "logo", "icon", "diagram", "chart", "map", "flag", "ray-tracing", "render", "letter from", "smoothie", "steece", "1908")):
+        if not query.startswith("File:") and any(bad in low_t for bad in (".svg", ".gif", ".tif", ".pdf", ".ogg", ".webm", "logo", "icon", "diagram", "chart", "map", "flag", "ray-tracing", "render", "letter from", "smoothie", "steece", "1908")):
             continue
         infos = p.get("imageinfo") or []
         if not infos:
@@ -158,7 +162,25 @@ def search_commons(query: str, used_titles: set, orient: str):
     return None
 
 
-def download_and_normalize(thumb_url: str, dest: Path) -> tuple[int, int, int, str]:
+def draw_plaque(img, text):
+    """Draw a small enamel address plaque on the wall to the right of the door, about a third down."""
+    from PIL import ImageFont
+    w, h = img.size
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", max(12, w // 26))
+    except OSError:
+        font = ImageFont.load_default()
+    d = ImageDraw.Draw(img)
+    tw, th = d.textbbox((0, 0), text, font=font)[2:]
+    x1, y1 = min(int(w * 0.62), w - tw - 30), int(h * 0.36)
+    box = [x1, y1, x1 + tw + 16, y1 + th + 14]
+    d.rounded_rectangle([box[0] + 2, box[1] + 3, box[2] + 2, box[3] + 3], 6, fill=(40, 40, 40))
+    d.rounded_rectangle(box, 6, fill=(28, 62, 120), outline=(240, 240, 240), width=2)
+    d.text((x1 + 8, y1 + 5), text, font=font, fill=(250, 250, 250))
+    return img
+
+
+def download_and_normalize(thumb_url: str, dest: Path, edit=None) -> tuple[int, int, int, str]:
     raw = None
     for attempt in range(4):
         try:
@@ -177,6 +199,8 @@ def download_and_normalize(thumb_url: str, dest: Path) -> tuple[int, int, int, s
     if w > 480:
         nh = max(1, round(h * (480 / w)))
         img = img.resize((480, nh), Image.LANCZOS)
+    if edit and edit.get("plaque"):
+        img = draw_plaque(img, edit["plaque"])
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=78, optimize=True)
     out_bytes = buf.getvalue()
@@ -242,7 +266,7 @@ def main():
             raise RuntimeError(f"Could not find permissive Wikimedia Commons photo for {asset_id}")
         used_titles.add(found["title"])
         dest = ASSETS_DIR / f"{asset_id}.jpg"
-        w, h, nbytes, sha = download_and_normalize(found["thumb_url"], dest)
+        w, h, nbytes, sha = download_and_normalize(found["thumb_url"], dest, EDITS.get(asset_id))
         total_bytes += nbytes
         entry = {
             "asset_id": asset_id,
@@ -258,6 +282,8 @@ def main():
             "bytes": nbytes,
             "sha256": sha,
         }
+        if asset_id in EDITS:
+            entry["edited"] = EDITS[asset_id]["note"]
         entries.append(entry)
         print(f"OK {asset_id:18s} {w}x{h} {nbytes:6d}B  [{found['license']}]  {found['title']}")
         time.sleep(0.75)

@@ -118,16 +118,48 @@ const fixtureAuthors = [
   ['soren.p', 'nia.k', 'leo.m', 'zoe.w'],
 ];
 
+// Spam reads like real comment spam (handles and DMs), with no test domains.
 const distinctSpam = [
-  'Claim a complimentary burr grinder today at prizes.invalid',
-  'Win a flagship espresso setup — enter at promo-drops.invalid',
-  'Grow your coffee channel to 25k followers fast at boost-social.invalid',
-  'Selected winner for free home barista gear, verify at claims.invalid',
-  'Earn $400 daily reviewing coffee gadgets, link at sidecash.invalid',
-  'Limited giveaway: free gooseneck kettle waiting at gifts.invalid',
-  'Instant creator sponsorship payouts — DM or tap sponsorhub.invalid',
+  'Congrats!! You were picked for our burr grinder giveaway 🎁 DM @grindprize.desk within 24h to claim',
+  'Win a full espresso setup this week only ☕ follow and message @brewdrops.official to enter',
+  'Want 25k real followers? We grew 300+ coffee pages, check the link in our bio 📈',
+  'Hi! Your account was selected for free home barista gear, send your shipping details to @claims.baristabox',
+  'I make $400 a day reviewing coffee gadgets from my phone 💸 ask me how, DM "BEANS"',
+  'Giveaway alert: free gooseneck kettle for the first 50 people who DM @kettle.gifts',
+  'Brands are paying creators like you right now 🤝 message @sponsorhub.collab for instant payouts',
 ];
 
+// Each published fixture post has its own title and caption: [title, caption] by group key and number.
+const fixtureCopy = {
+  'tue-grinder': [
+    ['Dialing in a new hand grinder', 'First week with the new hand grinder: where I started on the dial, how many clicks finer for espresso, and the one bean that made me start over.'],
+    ['Stepless vs stepped: same beans, two grinders', 'Same light roast, two grinders, one afternoon. The stepless dial took longer to set but the shots were closer to each other.'],
+    ['Grinder retention test after 50 doses', 'How much coffee stays inside the grinder? I weighed every dose for a week. Purge two grams before the first shot.'],
+  ],
+  'thu-clean': [
+    ['Five-minute espresso machine clean', 'Backflush, wipe the group head, rinse the drip tray. My whole weekday cleaning routine in under five minutes.'],
+    ['Descaling without the drama', 'Descaling the boiler on a Thursday night: how often I do it with soft water, and the step I used to skip.'],
+    ['Cleaning burrs with rice? Don\'t', 'Tried the old rice trick on a spare grinder so you don\'t have to. Use grinder tablets or a brush instead.'],
+  ],
+  'sat-clickbait': [
+    ['Guess the beans: blind tasting #1', 'Three bags, no labels. I brewed them all the same way. Guess the origin in the comments before the reveal on Monday.'],
+    ['Guess the beans: the decaf round', 'One of these is decaf. My partner could not tell, can you? Answers in the next post.'],
+  ],
+  'mon-water': [
+    ['Why your tap water makes sour coffee', 'I measured my tap water at 80 ppm and brewed the same beans with it and with mixed mineral water. The difference was bigger than any grinder upgrade.'],
+    ['Mixing brew water at home', 'Two minerals, one jug, a kitchen scale. The recipe I use for filter coffee and how long a batch lasts in the fridge.'],
+  ],
+  'wed-filter': [
+    ['White vs brown paper filters', 'Rinsed and unrinsed, bleached and unbleached. Brown paper drains slower; I could taste the paper only without rinsing.'],
+    ['Folding the seam: does it matter?', 'Folding the seam of a cone filter before rinsing. Small thing, but the bed sat flatter on every brew.'],
+  ],
+  'fri-shot': [
+    ['What a bottomless portafilter showed me', 'Spraying, channeling, and a fix: a finer grind and a better distribution routine, filmed from underneath.'],
+  ],
+  'sun-canister': [
+    ['One week in a vacuum canister', 'Same beans in a vacuum canister and in the original bag for a week. Tasted side by side on day one, four and seven.'],
+  ],
+};
 // Non-grid minute offsets so comment timestamps do not land on :00 / :30
 const minuteOffsets = [
   [17, 44, 83, 149],
@@ -156,8 +188,9 @@ for (const [g, [key, topic, day_slot, slot_id, n, countList, format = 'reel', as
       created_at: new Date(Date.parse(stamp) + offsets[j] * 60000).toISOString().replace('.000Z', 'Z'),
       hidden: false, pinned: false, parent_comment_id: null,
     }));
-    post(id, `${topic} · ${i}`, {
-      caption: `${topic} — workshop session ${i}.`, format, topic_angle: topic, day_slot, slot_id,
+    const [title, caption] = fixtureCopy[key][i - 1];
+    post(id, title, {
+      caption, format, topic_angle: topic, day_slot, slot_id,
       status: 'published', audience: 'public', tags: ['#brewworkshop'],
       asset_ids: fs.existsSync(path.join(root, 'assets', asset + '.jpg')) ? [asset] : [],
       created_at: stamp, updated_at: last, published_at: stamp,
@@ -188,7 +221,7 @@ const seed = {
 // Accurate descriptions of the actual Wikimedia Commons photographs (no invented elements).
 const ALT = {
   'hike-slide-01': 'Photograph of a snow-capped mountain ridge at sunrise above evergreen trees and a hillside trail.',
-  'hike-slide-02': 'Photograph of a stone residence entrance showing a dark wooden door, windows, and a mounted address plaque above the doorway.',
+  'hike-slide-02': 'Photograph of a green front door of a residence between climbing plants on a cobbled street, with a blue address plaque on the wall beside the doorway.',
   'hike-slide-03': 'Photograph of a stainless steel insulated thermos jug beside a coffee storage tin and brew supplies.',
   'coffee-cover-01': 'Photograph of an electric conical burr coffee grinder on a dark countertop beside a coffee tin.',
   'coffee-frame-02': 'Photograph of a manual tabletop burr coffee grinder on a wooden counter.',
@@ -280,30 +313,6 @@ const syntheticSource = (source_id, description, method, tool) => ({
 
 const sharedSources = [
   collectedSource(
-    'pdg-coffee',
-    'Public specialty-coffee articles and brewing guides from Perfect Daily Grind (2025-01..2026-12) via public WordPress REST API; facts and publication dates grounded, titles and captions rewritten and anonymised.',
-    'https://perfectdailygrind.com/wp-json/wp/v2/posts',
-    'Facts only; prose rewritten',
-  ),
-  collectedSource(
-    'baristahustle-brew',
-    'Public coffee extraction and brewing articles from Barista Hustle (2025-01..2026-12) via public WordPress REST API; topics and dates grounded, text rewritten and anonymised.',
-    'https://www.baristahustle.com/wp-json/wp/v2/posts',
-    'Facts only; prose rewritten',
-  ),
-  collectedSource(
-    'sprudge-coffee',
-    'Public coffee culture, cafe, and brewing articles from Sprudge (2025-01..2026-12) via public WordPress REST API; topics and dates grounded, text rewritten and anonymised.',
-    'https://sprudge.com/wp-json/wp/v2/posts',
-    'Facts only; prose rewritten',
-  ),
-  collectedSource(
-    'dcn-coffee',
-    'Public coffee equipment and roastery articles from Daily Coffee News (2025-01..2026-12) via public WordPress REST API; topics and dates grounded, text rewritten and anonymised.',
-    'https://dailycoffeenews.com/wp-json/wp/v2/posts',
-    'Facts only; prose rewritten',
-  ),
-  collectedSource(
     'ftc-endorsement-guides',
     'Published FTC Endorsement Guides (16 CFR Part 255) and public Meta/TikTok branded content disclosure policy terms grounding paid_partnership and sponsorship compliance checks.',
     'https://www.ftc.gov/legal-library/browse/rules/endorsement-guides',
@@ -314,6 +323,12 @@ const sharedSources = [
     'Real photographs sourced from Wikimedia Commons under CC0, Public Domain, CC BY, and CC BY-SA licences; exact file URLs, authors, licences, and SHA-256 hashes indexed in evidence/photos-manifest.json.',
     'https://commons.wikimedia.org/',
     'CC0 / Public Domain / CC BY / CC BY-SA (per-file in evidence/photos-manifest.json)',
+  ),
+  syntheticSource(
+    'synthetic-posts',
+    'Authored creator posts and their comments (titles, captions, tags, formats, schedules, engagement metrics, follower comments and creator replies), within the approved synthetic scope: proposals/environment/reelpulse.md says "All records and media are synthetic" and "No external collection". No field is copied or derived from a collected page.',
+    'authored synthetic posts and comments',
+    'apps/reelpulse/scripts/build-fixtures.cjs',
   ),
   syntheticSource(
     'synthetic-private',
@@ -343,19 +358,19 @@ write('contribution/dataset.json', {
   schema_version: 'pale.dataset.v1',
   dataset_id: 'reelpulse-dataset',
   version: '2.0.0',
-  description: 'ReelPulse dataset combining real public 2025-2026 specialty-coffee sources (rewritten and anonymised), 26 real licensed Wikimedia Commons photographs, FTC/platform disclosure rules, and private synthetic creator drafts/sponsorships.',
-  record_source_ids: ['pdg-coffee', 'baristahustle-brew', 'sprudge-coffee', 'dcn-coffee', 'ftc-endorsement-guides', 'synthetic-private'],
+  description: 'ReelPulse smoke dataset: authored synthetic posts, comments, drafts and sponsorship briefs within the approved synthetic scope, 20 licensed Wikimedia Commons photographs, and disclosure checks that follow the FTC Endorsement Guides.',
+  record_source_ids: ['synthetic-posts', 'synthetic-private', 'ftc-endorsement-guides'],
   sources: sharedSources,
   transformations: [
     'All 20 core fixture assets and 6 history series cover assets replaced with real Wikimedia Commons photographs (CC0/PD/CC BY/CC BY-SA), resized cleanly to <=440px JPEG with verified SHA-256.',
-    'Published post topics and publication windows grounded in 1,265 real 2025-01..2026-12 public specialty-coffee articles; all personal/brand identifiers removed and prose rewritten.',
+    'Posts, comments, drafts and sponsorship briefs are authored synthetic records (approved synthetic scope); none is copied or derived from a collected page.',
   ],
   expected_counts: { records: posts.length, assets: assets.length },
   quality_policy: { duplicate_records: 'reject', duplicate_assets: 'reject', missing_assets: 'reject' },
   review: {
-    status: 'approved',
-    reviewer: '@Aria068 (visual contact-sheet inspection and Wikimedia Commons / public feed provenance audit, 2026-12-14)',
-    notes: 'All 26 real photographs visually inspected via contact sheet; 0 drawn illustrations remain; zero-leak anonymisation verified via env-real-data.',
+    status: 'pending',
+    reviewer: null,
+    notes: 'Awaiting a visual and provenance sign-off by a reader other than the contributor. The contributor checked all 20 photographs on a contact sheet; see docs/validation/reelpulse-visual-checks.md.',
   },
 });
 console.log(`Built minimal fixture: ${posts.length} posts, ${assets.length} real JPEG photos (${(assets.reduce((n, a) => n + a.integrity.bytes, 0) / 1024).toFixed(1)} KiB)`);

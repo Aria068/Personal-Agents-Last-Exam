@@ -2,8 +2,8 @@
   "schema_version": "reelpulse.photos-manifest.v1",
   "collected_at": "2026-12-14",
   "source_uri": "https://commons.wikimedia.org/",
-  "count": 26,
-  "total_bytes": 749715,
+  "count": 27,
+  "total_bytes": 847626,
   "photos": [
     {
       "asset_id": "hike-slide-01",
@@ -23,15 +23,16 @@
       "asset_id": "hike-slide-02",
       "local_path": "assets/hike-slide-02.jpg",
       "mime_type": "image/jpeg",
-      "commons_file": "File:Harding House plaque above door 50 Steep Hill Lincoln LN2 1LT.jpg",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Harding_House_plaque_above_door_50_Steep_Hill_Lincoln_LN2_1LT.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Harding_House_plaque_above_door_50_Steep_Hill_Lincoln_LN2_1LT.jpg/960px-Harding_House_plaque_above_door_50_Steep_Hill_Lincoln_LN2_1LT.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "credit": "Spudgun67 (Wikimedia Commons)",
-      "license": "CC0",
-      "width": 440,
-      "height": 587,
-      "bytes": 70154,
-      "sha256": "feb6989abc157f0ec82a1fbab1253cc3837c7a92e443e97c8b426d3f9b89d287"
+      "commons_file": "File:Rome (Italy), Door -- 2013 -- 3558.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rome_(Italy),_Door_--_2013_--_3558.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Rome_%28Italy%29%2C_Door_--_2013_--_3558.jpg/960px-Rome_%28Italy%29%2C_Door_--_2013_--_3558.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "credit": "Dietmar Rabich (Wikimedia Commons)",
+      "license": "CC BY-SA 4.0",
+      "width": 480,
+      "height": 720,
+      "bytes": 112774,
+      "sha256": "da3a718e40a7376fd0e1e0916e415dcc5864490b85e2fba7867b31764957177b",
+      "edited": "Edited: an address plaque with an invented address (14 Quillberry Row) was added beside the door; the doorway photograph is otherwise unchanged."
     },
     {
       "asset_id": "hike-slide-03",
@@ -289,15 +290,15 @@
       "asset_id": "hist-brew",
       "local_path": "assets/hist-brew.jpg",
       "mime_type": "image/jpeg",
-      "commons_file": "File:Stainless steel french press.png",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Stainless_steel_french_press.png",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Stainless_steel_french_press.png/960px-Stainless_steel_french_press.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "credit": "Shisma (Wikimedia Commons)",
-      "license": "CC BY 4.0",
-      "width": 440,
-      "height": 697,
-      "bytes": 16345,
-      "sha256": "8349b0d8ff4ee092ea23f138bfc34e9fb0d0f7c9e5ea007bd4e3f5ef0b95ab14"
+      "commons_file": "File:Day 228- French Press (7981083943).jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Day_228-_French_Press_(7981083943).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Day_228-_French_Press_%287981083943%29.jpg/960px-Day_228-_French_Press_%287981083943%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "credit": "Sodanie Chea from Norwalk, Ca, United States (Wikimedia Commons)",
+      "license": "CC BY 2.0",
+      "width": 480,
+      "height": 708,
+      "bytes": 29421,
+      "sha256": "f8047881733882bf13c51cdc194cc3bfc4db069eee957764e56fde9071a35b81"
     },
     {
       "asset_id": "hist-bean",
@@ -331,15 +332,15 @@
       "asset_id": "hist-cafe",
       "local_path": "assets/hist-cafe.jpg",
       "mime_type": "image/jpeg",
-      "commons_file": "File:Crema Gourmet Espresso Bar Downtown Miami.jpg",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Crema_Gourmet_Espresso_Bar_Downtown_Miami.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Crema_Gourmet_Espresso_Bar_Downtown_Miami.jpg/960px-Crema_Gourmet_Espresso_Bar_Downtown_Miami.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "credit": "Phillip Pessar (Wikimedia Commons)",
-      "license": "CC BY 2.0",
-      "width": 440,
-      "height": 330,
-      "bytes": 41218,
-      "sha256": "e9550b532e529afdab2baf7271b24a4439bf69c39796d4169a86e4aa5f0a264a"
+      "commons_file": "File:Last Stand Coffee Roaster (Eugene, Oregon).jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Last_Stand_Coffee_Roaster_(Eugene,_Oregon).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Last_Stand_Coffee_Roaster_%28Eugene%2C_Oregon%29.jpg/960px-Last_Stand_Coffee_Roaster_%28Eugene%2C_Oregon%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "credit": "Visitor7 (Wikimedia Commons)",
+      "license": "CC BY-SA 3.0",
+      "width": 480,
+      "height": 360,
+      "bytes": 42911,
+      "sha256": "2ca0fb47454754450e048cf7f90093b844fb708377bea15548a5046fbc038332"
     },
     {
       "asset_id": "hist-myth",
@@ -368,6 +369,20 @@
       "height": 292,
       "bytes": 22145,
       "sha256": "34fc08dc43edb11cff185d7bbdb7a989ca65b0618c813e8b1822322dafce9328"
+    },
+    {
+      "asset_id": "hist-aeropress",
+      "local_path": "assets/hist-aeropress.jpg",
+      "mime_type": "image/jpeg",
+      "commons_file": "File:Brewing Coffee with AeroPress.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Brewing_Coffee_with_AeroPress.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Brewing_Coffee_with_AeroPress.jpg/960px-Brewing_Coffee_with_AeroPress.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "credit": "Craft Coffee Spot (Wikimedia Commons)",
+      "license": "CC BY 2.0",
+      "width": 480,
+      "height": 720,
+      "bytes": 40522,
+      "sha256": "9dfa375102d4d24a71a1c6eb28b23d308af64ff903751033cdb6343dd3e4396a"
     }
   ]
 }

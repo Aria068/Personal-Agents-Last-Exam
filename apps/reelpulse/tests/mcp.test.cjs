@@ -15,7 +15,7 @@ function runtimeRoot() {
 const { prepare } = require(path.join(runtimeRoot(), 'prepare.cjs'));
 const { Client } = require(path.join(runtimeRoot(), 'client.cjs'));
 
-test('real MCP verifies scheduling, parent authorization and PNG integrity', async () => {
+test('real MCP verifies scheduling, parent authorization and image integrity', async () => {
   const prepared = prepare(path.resolve(__dirname, '..'));
   const clients = [];
   const run = 'reelpulse-evidence';

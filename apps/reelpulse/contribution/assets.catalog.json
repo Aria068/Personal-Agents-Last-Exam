@@ -100,18 +100,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Photograph of a stone residence entrance showing a dark wooden door, windows, and a mounted address plaque above the doorway. Photo: Spudgun67 (Wikimedia Commons) (CC0)."
+        "alt_text": "Photograph of a green front door of a residence between climbing plants on a cobbled street, with a blue address plaque on the wall beside the doorway. Photo: Dietmar Rabich (Wikimedia Commons) (CC BY-SA 4.0)."
       },
       "media": {
         "image": {
-          "width": 440,
-          "height": 587
+          "width": 480,
+          "height": 720
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 70154,
-        "sha256": "feb6989abc157f0ec82a1fbab1253cc3837c7a92e443e97c8b426d3f9b89d287"
+        "bytes": 112774,
+        "sha256": "da3a718e40a7376fd0e1e0916e415dcc5864490b85e2fba7867b31764957177b"
       }
     },
     {

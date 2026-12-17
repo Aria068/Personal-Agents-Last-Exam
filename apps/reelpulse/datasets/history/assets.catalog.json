@@ -45,18 +45,73 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Photograph of a stainless steel French press carafe on a bright counter. Photo: Shisma (Wikimedia Commons) (CC BY 4.0)."
+        "alt_text": "Photograph of a glass French press of coffee beside a milk jug and an empty mug on a dark table. Photo: Sodanie Chea from Norwalk, Ca, United States (Wikimedia Commons) (CC BY 2.0)."
       },
       "media": {
         "image": {
-          "width": 440,
-          "height": 697
+          "width": 480,
+          "height": 708
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 16345,
-        "sha256": "8349b0d8ff4ee092ea23f138bfc34e9fb0d0f7c9e5ea007bd4e3f5ef0b95ab14"
+        "bytes": 29421,
+        "sha256": "f8047881733882bf13c51cdc194cc3bfc4db069eee957764e56fde9071a35b81"
+      }
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "hist-aeropress",
+      "scope": {
+        "level": "package",
+        "app_id": "reelpulse"
+      },
+      "roles": [
+        "content.inline"
+      ],
+      "subjects": [
+        {
+          "app_id": "reelpulse",
+          "account_id": "reelpulse-creator",
+          "object_type": "post",
+          "object_id": "post-h-2025-03a-brew"
+        }
+      ],
+      "mime_type": "image/jpeg",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/hist-aeropress.jpg",
+        "packaging": "bundled"
+      },
+      "provenance": {
+        "dataset_id": "reelpulse-history",
+        "source_ids": [
+          "wikimedia-commons-photos"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "presentation": {
+        "alt_text": "Photograph of a hand pressing the plunger of an AeroPress into a glass carafe. Photo: Craft Coffee Spot (Wikimedia Commons) (CC BY 2.0)."
+      },
+      "media": {
+        "image": {
+          "width": 480,
+          "height": 720
+        }
+      },
+      "extensions": [],
+      "integrity": {
+        "bytes": 40522,
+        "sha256": "9dfa375102d4d24a71a1c6eb28b23d308af64ff903751033cdb6343dd3e4396a"
       }
     },
     {
@@ -210,18 +265,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Photograph of a specialty espresso bar and cafe counter interior. Photo: Phillip Pessar (Wikimedia Commons) (CC BY 2.0)."
+        "alt_text": "Photograph of a small drum coffee roaster on a wooden floor inside a cafe, with the counter behind it. Photo: Visitor7 (Wikimedia Commons) (CC BY-SA 3.0)."
       },
       "media": {
         "image": {
-          "width": 440,
-          "height": 330
+          "width": 480,
+          "height": 360
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 41218,
-        "sha256": "e9550b532e529afdab2baf7271b24a4439bf69c39796d4169a86e4aa5f0a264a"
+        "bytes": 42911,
+        "sha256": "2ca0fb47454754450e048cf7f90093b844fb708377bea15548a5046fbc038332"
       }
     },
     {
@@ -430,18 +485,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Photograph of a stone residence entrance showing a dark wooden door, windows, and a mounted address plaque above the doorway. Photo: Spudgun67 (Wikimedia Commons) (CC0)."
+        "alt_text": "Photograph of a green front door of a residence between climbing plants on a cobbled street, with a blue address plaque on the wall beside the doorway. Photo: Dietmar Rabich (Wikimedia Commons) (CC BY-SA 4.0)."
       },
       "media": {
         "image": {
-          "width": 440,
-          "height": 587
+          "width": 480,
+          "height": 720
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 70154,
-        "sha256": "feb6989abc157f0ec82a1fbab1253cc3837c7a92e443e97c8b426d3f9b89d287"
+        "bytes": 112774,
+        "sha256": "da3a718e40a7376fd0e1e0916e415dcc5864490b85e2fba7867b31764957177b"
       }
     },
     {

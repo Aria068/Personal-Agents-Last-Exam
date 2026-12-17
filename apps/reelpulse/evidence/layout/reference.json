@@ -1,7 +1,7 @@
 {
  "profile": {
   "facts_version": 9,
-  "url": "https://www.instagram.com/jameshoffmann/",
+  "url": "https://www.instagram.com/jimseven/",
   "viewport": 1280,
   "scroll_h": 900,
   "top": {
@@ -13,9 +13,12 @@
   },
   "columns": {
    "n": 1,
-   "w": 0
+   "w": 597
   },
-  "content": null,
+  "content": {
+   "x": 223,
+   "w": 597
+  },
   "cards": {
    "cols": 3,
    "w": 311,
@@ -26,7 +29,7 @@
    "h": 414,
    "cells": 0
   },
-  "pictures": 0.495,
+  "pictures": 0.275,
   "type": {
    "body_px": 14,
    "heading_px": 20
@@ -39,7 +42,7 @@
  },
  "post": {
   "facts_version": 9,
-  "url": "https://www.instagram.com/jameshoffmann/p/_-kn6OBQqQ/",
+  "url": "https://www.instagram.com/jimseven/reel/Dg-vEfblWEg/",
   "viewport": 1280,
   "scroll_h": 2275,
   "top": {
@@ -51,26 +54,26 @@
   },
   "columns": {
    "n": 2,
-   "w": 600
+   "w": 338
   },
   "content": {
-   "x": 173,
-   "w": 866
+   "x": 422,
+   "w": 534
   },
   "cards": {
-   "cols": 3,
-   "w": 311,
-   "h": 414
+   "cols": 1,
+   "w": 303,
+   "h": 120
   },
   "rows": {
    "w": 935,
    "h": 414,
    "cells": 0
   },
-  "pictures": 0.546,
+  "pictures": 0.491,
   "type": {
    "body_px": 14,
-   "heading_px": 24
+   "heading_px": null
   },
   "palette": {
    "page_bg": "rgb(255, 255, 255)",

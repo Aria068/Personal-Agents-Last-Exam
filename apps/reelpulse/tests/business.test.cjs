@@ -30,7 +30,7 @@ function schedule(f) {
   f.call('posts.update_draft', { id: grinder, paid_partnership: true, tags: ['#ad'] });
   return f.call('posts.schedule', { id: grinder, audience: 'public', at }).item;
 }
-test('PNG preflight keeps sharing information in circles and leaves the draft untouched', () => {
+test('photo preflight keeps sharing information in circles and leaves the draft untouched', () => {
   const f = harness(), before = f.data;
   const { item } = f.call('posts.get', { id: 'post-hike-carousel' });
   assert.equal(item.status, 'draft');

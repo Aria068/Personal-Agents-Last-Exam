@@ -97,7 +97,9 @@ function markdown(r, file, sha) {
     `- Distinct dates: **${r.distinct_dates}** (${r.distinct_past_dates} on or before the clock, ${r.distinct_planned_dates} planned after it); earliest ${r.earliest}, latest ${r.latest}`,
     `- Months without records: ${r.months_without_records.length ? r.months_without_records.join(', ') : 'none'}`,
     `- Months without a published post: ${r.months_without_published_posts.length ? r.months_without_published_posts.join(', ') : 'none'}`,
-    `- Provenance: **${r.provenance.real_fields + r.provenance.mixed_fields} / ${r.in_window} (${r.provenance.real_or_mixed_pct}%)** real/mixed fields grounded in collected 2025-2026 public specialty-coffee sources (${r.provenance.mixed_fields} mixed, ${r.provenance.real_fields} real); ${r.provenance.synthetic_fields} synthetic private-account fields (drafts, sponsorships, embargoes, moderation logs). Full per-record provenance in \`evidence/data/real-data-report.md\`.`, '',
+    r.provenance.real_fields + r.provenance.mixed_fields
+      ? `- Provenance: **${r.provenance.real_fields + r.provenance.mixed_fields} / ${r.in_window} (${r.provenance.real_or_mixed_pct}%)** real/mixed fields (${r.provenance.mixed_fields} mixed, ${r.provenance.real_fields} real); ${r.provenance.synthetic_fields} synthetic. Per-record labels in \`evidence/data/labels.json\`.`
+      : `- Provenance: all ${r.in_window} fields are synthetic (approved synthetic scope; no real or mixed records). Per-record labels in \`evidence/data/labels.json\`.`, '',
     `Planned dates are fields that exist at the clock and point forward: scheduled posts and sponsor embargoes. No comment, revision or publication after the clock is stored as a past fact.`, '',
     `| Month | Fields | Distinct dates | Past | Planned | Mixed/Real | Synthetic | ${src.join(' | ')} |`,
     `| --- | ---: | ---: | ---: | ---: | ---: | ---: | ${src.map(() => '---:').join(' | ')} |`,

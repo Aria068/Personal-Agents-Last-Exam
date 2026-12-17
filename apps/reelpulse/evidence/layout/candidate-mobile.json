@@ -1,9 +1,9 @@
 {
  "profile": {
   "facts_version": 9,
-  "url": "http://127.0.0.1:58565/",
+  "url": "http://127.0.0.1:36089/",
   "viewport": 390,
-  "scroll_h": 5605,
+  "scroll_h": 2909,
   "top": {
    "h": 112,
    "bg": "rgb(255, 255, 255)"
@@ -13,15 +13,15 @@
   },
   "columns": {
    "n": 1,
-   "w": 356
+   "w": 348
   },
   "content": {
-   "x": 17,
-   "w": 356
+   "x": 24,
+   "w": 348
   },
   "cards": null,
   "rows": null,
-  "pictures": 0.562,
+  "pictures": 0.8,
   "type": {
    "body_px": 14,
    "heading_px": 18
@@ -34,9 +34,9 @@
  },
  "post": {
   "facts_version": 9,
-  "url": "http://127.0.0.1:58565/posts/post-pub-tue-grinder-1",
+  "url": "http://127.0.0.1:36089/posts/post-pub-tue-grinder-1",
   "viewport": 390,
-  "scroll_h": 1827,
+  "scroll_h": 1634,
   "top": {
    "h": 112,
    "bg": "rgb(255, 255, 255)"
@@ -46,11 +46,11 @@
   },
   "columns": {
    "n": 1,
-   "w": 348
+   "w": 329
   },
   "content": {
-   "x": 17,
-   "w": 348
+   "x": 25,
+   "w": 329
   },
   "cards": {
    "cols": 1,
@@ -58,7 +58,7 @@
    "h": 99
   },
   "rows": null,
-  "pictures": 0.303,
+  "pictures": 0.282,
   "type": {
    "body_px": 14,
    "heading_px": 18
