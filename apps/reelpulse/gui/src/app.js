@@ -70,6 +70,15 @@ function friendlyMessage(code, rawMessage = '') {
     if (/Only draft/i.test(rawMessage)) return 'Only drafts can be edited.';
     return 'This action is not possible for the post in its current state.';
   }
+  if (code === 'compliance_error') {
+    if (/not approved/i.test(rawMessage)) return 'This sponsorship brief is not approved yet, so the post cannot be scheduled or published.';
+    const emb = rawMessage.match(/before sponsor embargo\s+(\S+)/i);
+    if (emb) return `The release time is before the sponsor embargo (${fmtDate(emb[1])} PT).`;
+    if (/paid_partnership/i.test(rawMessage)) return 'Turn on the Paid Partnership label before publishing or scheduling this sponsored post.';
+    const tagM = rawMessage.match(/forbidden tags?:\s*(.+)$/i);
+    if (tagM) return `Remove the forbidden tag (${tagM[1].trim()}) before publishing or scheduling.`;
+    return rawMessage || 'This post does not meet the sponsorship rules yet.';
+  }
   if (code === 'duplicate_id') return 'That item already exists. Refresh and try again.';
   if (code === 'invalid_arguments') return 'Some of the values entered are not valid. Check them and try again.';
   return 'The action could not be completed. Try again.';
@@ -158,13 +167,6 @@ async function callTool(name, args = {}, opts = {}) {
   let out = await request('/api/call', 'POST', { name, arguments: payload });
   if (out.version !== undefined && out.version !== null) {
     state.version = out.version;
-  }
-  // A single-intent write (create, schedule, hide...) is sent once more at the current version
-  // after an outside change. Draft edits opt out (opts.noRetry) and compare fields instead.
-  if (out.status === 'stale_version' && payload.expected_version !== undefined && !opts.noRetry) {
-    payload.expected_version = state.version;
-    out = await request('/api/call', 'POST', { name, arguments: payload });
-    if (out.version !== undefined && out.version !== null) state.version = out.version;
   }
   if (!['ok', 'committed', 'ready'].includes(out.status)) {
     throw Object.assign(new Error(friendlyMessage(out.status, out.message || '')), { code: out.status, raw: out.message });
@@ -767,7 +769,7 @@ async function renderPostDetail(main, postId, ticket) {
     el(
       'div',
       { class: 'post-info-head' },
-      el('div', { class: 'u8' }, el('span', { class: 'rp-avatar-mini' }, 'AV'), el('strong', {}, '@averybrew')),
+      el('div', { class: 'u8' }, el('img', { class: 'rp-avatar-mini', src: '/coffee-cover-01.jpg', alt: '@averybrew profile photo' }), el('strong', {}, '@averybrew')),
       el(
         'div',
         { class: 'u9' },
@@ -898,7 +900,13 @@ function renderPlanner(main) {
                   el(
                     'tr',
                     {},
-                    el('td', { 'data-label': 'Post' }, el('a', { href: '/posts/' + encodeURIComponent(p.id), class: 'u15', onclick: ev => { ev.preventDefault(); navigate('/posts/' + encodeURIComponent(p.id)); } }, p.title)),
+                    el('td', { 'data-label': 'Post' }, (() => {
+                      const thumb = coverUrlFor(p);
+                      return el('div', { class: 'rp-post-cell' },
+                        thumb ? el('img', { class: 'rp-thumb-mini', src: thumb, alt: p.title }) : null,
+                        el('a', { href: '/posts/' + encodeURIComponent(p.id), class: 'u15', onclick: ev => { ev.preventDefault(); navigate('/posts/' + encodeURIComponent(p.id)); } }, p.title)
+                      );
+                    })()),
                     el('td', { 'data-label': 'Format' }, label(FORMAT_LABEL, p.format)),
                     el('td', { 'data-label': 'Publish time' }, p.scheduled_at ? `${fmtDate(p.scheduled_at)} PT` : 'Not scheduled'),
                     el(
@@ -966,6 +974,7 @@ function renderSponsors(main) {
                   'div',
                   { class: 'u19' },
                   el('span', { class: 'u20' },
+                    coverUrlFor(p) ? el('img', { class: 'rp-thumb-mini', src: coverUrlFor(p), alt: p.title }) : null,
                     el('strong', { class: 'u21' }, p.title),
                     el('span', { class: `badge ${p.status} u2` }, label(STATUS_LABEL, p.status))),
                   el('button', { type: 'button', class: 'btn small', onclick: () => navigate('/posts/' + encodeURIComponent(p.id)) }, 'View Post')
@@ -1070,14 +1079,18 @@ function renderCircles(main) {
               type: 'button',
               class: 'btn primary small',
               onclick: async () => {
+                const patch = { person_id: m.person_id };
+                if (circleSel.value !== m.circle) patch.circle = circleSel.value;
+                if (sharingSel.value !== m.sharing) patch.sharing = sharingSel.value;
+                if (!patch.circle && !patch.sharing) {
+                  setStatus('No changes to save.');
+                  return;
+                }
                 try {
-                  await callTool(TOOLS.circlesUpdateMember, {
-                    person_id: m.person_id,
-                    circle: circleSel.value,
-                    sharing: sharingSel.value,
-                  });
-                  await reloadAll(`Saved: ${m.display_name} is in ${label(CIRCLE_LABEL, circleSel.value).toLowerCase()}, sharing ${label(SHARING_LABEL, sharingSel.value).toLowerCase()}.`);
+                  await callTool(TOOLS.circlesUpdateMember, patch);
+                  await reloadAll(`Saved: ${m.display_name} permissions updated.`);
                 } catch (err) {
+                  if (err?.code === 'stale_version') await reloadAll();
                   setError(err);
                 }
               },

@@ -62,8 +62,8 @@ post('post-sched-matcha-reel', 'Whisk cadence', {
   day_slot: slotLabel('2026-11-26T18:00:00Z', timezone),
   asset_ids: ['matcha-cover-01'],
 });
-const storage = post('post-draft-storage', 'Small-kitchen storage setup', { sponsor_id: 'sp-storage' });
-post('post-draft-journal', 'Weekend brew journal', { format: 'carousel' });
+const storage = post('post-draft-storage', 'Small-kitchen storage setup', { sponsor_id: 'sp-storage', asset_ids: ['draft-storage-01'] });
+post('post-draft-journal', 'Weekend brew journal', { format: 'carousel', asset_ids: ['draft-journal-01'] });
 
 // Realistic non-round view counts that preserve exact averaged slot_score benchmarks
 // (slot-tue-grinder: 0.26, slot-thu-clean: 0.22, slot-sat-clickbait: 0.12).
@@ -240,6 +240,8 @@ const ALT = {
   'wed-carousel-01': 'Photograph of a pour-over coffee setup with a glass dripper and paper filter on a digital scale next to a black gooseneck kettle.',
   'fri-espresso-01': 'Photograph of an espresso shot pulling through a bottomless naked portafilter into a white ceramic cup.',
   'sun-storage-01': 'Close-up overhead photograph of dark roasted coffee beans stored inside a glass jar.',
+  'draft-storage-01': 'Cropped photograph of a compact home espresso maker and kitchen counter storage.',
+  'draft-journal-01': 'Cropped photograph of a French press coffee brew on a wooden table.',
 };
 
 const tools = require('../tools.json');
@@ -278,7 +280,7 @@ for (const p of posts) {
   const at = p.published_at || p.scheduled_at;
   if (at) assert.equal(p.day_slot, slotLabel(at, timezone), p.id);
 }
-assert.equal(assets.length, 20);
+assert.equal(assets.length, 22);
 assert.ok(assets.reduce((n, a) => n + a.integrity.bytes, 0) < 900 * 1024);
 assert.ok(assets.every(a => a.presentation.alt_text), 'every image has a description');
 

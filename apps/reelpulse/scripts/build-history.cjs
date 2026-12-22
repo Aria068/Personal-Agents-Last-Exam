@@ -206,13 +206,19 @@ const extraHistoryAssets = Object.entries(SERIES_COVER_POSTS).map(([postId, meta
   };
 });
 
+const assetMap = new Map();
+for (const a of [
+  ...extraHistoryAssets,
+  ...catalog.assets.map(a => ({ ...a, provenance: { ...a.provenance, dataset_id: DATASET_ID, source_ids: ['wikimedia-commons-photos'] } })),
+]) {
+  const prev = assetMap.get(a.asset_id);
+  if (prev) prev.subjects = [...prev.subjects, ...a.subjects];
+  else assetMap.set(a.asset_id, { ...a, subjects: [...a.subjects] });
+}
 const historyCatalog = {
   ...catalog,
   catalog_id: 'reelpulse-history-assets',
-  assets: [
-    ...extraHistoryAssets,
-    ...catalog.assets.map(a => ({ ...a, provenance: { ...a.provenance, dataset_id: DATASET_ID, source_ids: ['wikimedia-commons-photos'] } })),
-  ],
+  assets: [...assetMap.values()],
 };
 
 const postsSource = {

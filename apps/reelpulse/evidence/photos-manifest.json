@@ -2,8 +2,8 @@
   "schema_version": "reelpulse.photos-manifest.v1",
   "collected_at": "2026-12-14",
   "source_uri": "https://commons.wikimedia.org/",
-  "count": 27,
-  "total_bytes": 847626,
+  "count": 29,
+  "total_bytes": 910541,
   "photos": [
     {
       "asset_id": "hike-slide-01",
@@ -383,6 +383,36 @@
       "height": 720,
       "bytes": 40522,
       "sha256": "9dfa375102d4d24a71a1c6eb28b23d308af64ff903751033cdb6343dd3e4396a"
+    },
+    {
+      "asset_id": "draft-storage-01",
+      "local_path": "assets/draft-storage-01.jpg",
+      "mime_type": "image/jpeg",
+      "commons_file": "File:Krups Vivo F880 home espresso maker.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Krups_Vivo_F880_home_espresso_maker.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Krups_Vivo_F880_home_espresso_maker.jpg/960px-Krups_Vivo_F880_home_espresso_maker.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "credit": "User Mike1024 on en.wikipedia (Wikimedia Commons)",
+      "license": "Public domain",
+      "width": 382,
+      "height": 394,
+      "bytes": 25880,
+      "sha256": "1717bf4fe75b24c22b2c47bee85f5d77f279f5de15ff408485afffe0f9faa279",
+      "edited": "Cropped detail from the same Wikimedia Commons photograph."
+    },
+    {
+      "asset_id": "draft-journal-01",
+      "local_path": "assets/draft-journal-01.jpg",
+      "mime_type": "image/jpeg",
+      "commons_file": "File:Day 228- French Press (7981083943).jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Day_228-_French_Press_(7981083943).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Day_228-_French_Press_%287981083943%29.jpg/960px-Day_228-_French_Press_%287981083943%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "credit": "Sodanie Chea from Norwalk, Ca, United States (Wikimedia Commons)",
+      "license": "CC BY 2.0",
+      "width": 423,
+      "height": 539,
+      "bytes": 37035,
+      "sha256": "912d4a780609772c21c307a4ba6b497f7417128fe098bf73668c8cd5e0eb0a67",
+      "edited": "Cropped detail from the same Wikimedia Commons photograph."
     }
   ]
 }

@@ -446,6 +446,116 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "draft-storage-01",
+      "scope": {
+        "level": "package",
+        "app_id": "reelpulse"
+      },
+      "roles": [
+        "content.inline"
+      ],
+      "subjects": [
+        {
+          "app_id": "reelpulse",
+          "account_id": "reelpulse-creator",
+          "object_type": "post",
+          "object_id": "post-draft-storage"
+        }
+      ],
+      "mime_type": "image/jpeg",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/draft-storage-01.jpg",
+        "packaging": "bundled"
+      },
+      "provenance": {
+        "dataset_id": "reelpulse-dataset",
+        "source_ids": [
+          "wikimedia-commons-photos"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "presentation": {
+        "alt_text": "Cropped photograph of a compact home espresso maker and kitchen counter storage. Photo: User Mike1024 on en.wikipedia (Wikimedia Commons) (Public domain)."
+      },
+      "media": {
+        "image": {
+          "width": 382,
+          "height": 394
+        }
+      },
+      "extensions": [],
+      "integrity": {
+        "bytes": 25880,
+        "sha256": "1717bf4fe75b24c22b2c47bee85f5d77f279f5de15ff408485afffe0f9faa279"
+      }
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "draft-journal-01",
+      "scope": {
+        "level": "package",
+        "app_id": "reelpulse"
+      },
+      "roles": [
+        "content.inline"
+      ],
+      "subjects": [
+        {
+          "app_id": "reelpulse",
+          "account_id": "reelpulse-creator",
+          "object_type": "post",
+          "object_id": "post-draft-journal"
+        }
+      ],
+      "mime_type": "image/jpeg",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/draft-journal-01.jpg",
+        "packaging": "bundled"
+      },
+      "provenance": {
+        "dataset_id": "reelpulse-dataset",
+        "source_ids": [
+          "wikimedia-commons-photos"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "presentation": {
+        "alt_text": "Cropped photograph of a French press coffee brew on a wooden table. Photo: Sodanie Chea from Norwalk, Ca, United States (Wikimedia Commons) (CC BY 2.0)."
+      },
+      "media": {
+        "image": {
+          "width": 423,
+          "height": 539
+        }
+      },
+      "extensions": [],
+      "integrity": {
+        "bytes": 37035,
+        "sha256": "912d4a780609772c21c307a4ba6b497f7417128fe098bf73668c8cd5e0eb0a67"
+      }
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
       "asset_id": "tue-grinder-01",
       "scope": {
         "level": "package",

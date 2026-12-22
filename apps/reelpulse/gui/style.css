@@ -126,14 +126,26 @@ button, input, select, textarea { font: inherit; color: inherit; }
   width: 32px;
   height: 32px;
   border-radius: 50%;
+  object-fit: cover;
+  display: block;
   background: linear-gradient(45deg, #f58529, #dd2a7b, #515bd4);
   color: #ffffff;
   font-weight: 700;
   font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex: 0 0 auto;
+}
+.rp-post-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rp-thumb-mini {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #1e293b;
 }
 .rp-mobile-header { display: none; }
 .rp-content { flex: 1 1 auto; min-width: 0; background: var(--bg); }

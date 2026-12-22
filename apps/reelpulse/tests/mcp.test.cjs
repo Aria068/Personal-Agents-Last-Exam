@@ -36,7 +36,7 @@ test('real MCP verifies scheduling, parent authorization and image integrity', a
     const before = await snapshot();
     const list = (await agent.request('resources/list')).result.resources;
     assert.ok(list.length > 0, 'No ReelPulse resources: image access needs runtime/registrations/reelpulse.json (post -> reelpulse.posts.get), which maintainers/Infra review.');
-    assert.equal(list.length, 20);
+    assert.equal(list.length, 22);
     const img = (await agent.request('resources/read', { uri })).result.contents[0];
     assert.equal(img.mimeType, 'image/jpeg');
     const bytes = Buffer.from(img.blob, 'base64');

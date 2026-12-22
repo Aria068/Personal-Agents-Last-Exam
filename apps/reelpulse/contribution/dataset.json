@@ -74,7 +74,7 @@
   ],
   "expected_counts": {
     "records": 20,
-    "assets": 20
+    "assets": 22
   },
   "quality_policy": {
     "duplicate_records": "reject",

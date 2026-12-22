@@ -5800,7 +5800,9 @@
       "paid_partnership": false,
       "sponsor_id": "sp-storage",
       "tags": [],
-      "asset_ids": [],
+      "asset_ids": [
+        "draft-storage-01"
+      ],
       "created_at": "2026-11-19T18:00:00Z",
       "updated_at": "2026-11-19T18:00:00Z",
       "scheduled_at": null,
@@ -5832,7 +5834,9 @@
       "paid_partnership": false,
       "sponsor_id": null,
       "tags": [],
-      "asset_ids": [],
+      "asset_ids": [
+        "draft-journal-01"
+      ],
       "created_at": "2026-11-19T18:00:00Z",
       "updated_at": "2026-11-19T18:00:00Z",
       "scheduled_at": null,
