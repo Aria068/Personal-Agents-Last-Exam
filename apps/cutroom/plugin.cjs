@@ -89,12 +89,16 @@ function handleTool(ctx,data,name,a) {
     const note=find(find(p.cuts,a.cut_id).notes,a.note_id);
     note.resolved_at ??= ctx.virtual_now;
   } else if(op==='cuts.add_note'){
+    if(!String(a.text||'').trim())fail('invalid_arguments','Note text cannot be blank.');
     addNote(find(p.cuts,a.cut_id),a,ctx.virtual_now,'invalid_arguments');
   } else if(op==='projects.update_metadata'){
     if(!Object.keys(a.patch).length)fail('invalid_arguments','Metadata patch is empty.');
+    if(a.patch.title!==undefined&&!String(a.patch.title).trim())fail('invalid_arguments','Title cannot be blank.');
+    if(a.patch.description!==undefined&&!String(a.patch.description).trim())fail('invalid_arguments','Description cannot be blank.');
     Object.assign(p,a.patch);
   } else if(['projects.set_visibility','projects.schedule_release','projects.override_release'].includes(op)){
     const override=op==='projects.override_release';
+    if(override&&!String(a.reason||'').trim())fail('invalid_arguments','Override reason cannot be blank.');
     const schedule=op==='projects.schedule_release'||(override&&a.at!==undefined);
     const target=schedule?time(a.at):now;
     const visibility=schedule?'public':override?'public':a.visibility;

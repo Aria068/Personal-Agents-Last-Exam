@@ -155,9 +155,61 @@ async function refreshProjects() {
   const res = await callTool('cutroom.projects.list', {});
   if (res.status === 'ok') {
     state.projects = res.items || [];
+    const audits = await Promise.all(
+      state.projects.map(p => callTool('cutroom.projects.audit_clearance', { id: p.id }).then(r => [p.id, r]).catch(() => [p.id, null]))
+    );
+    for (const [id, r] of audits) {
+      if (r && r.status === 'ok') state.audits.set(id, { cleared: r.cleared, blockers: r.blockers || [] });
+    }
   }
   return state.projects;
 }
+
+function projectDateLine(p) {
+  if (p.published_at) return `Published ${fmtDate(p.published_at)}`;
+  if (p.schedule) return `Scheduled ${fmtDateTime(p.schedule.at)}`;
+  if (p.visibility === 'unlisted') return 'Unlisted';
+  return 'Not public';
+}
+
+function projectStateWord(p) {
+  if (p.published_at) return fmtDate(p.published_at);
+  if (p.schedule) return 'Scheduled';
+  if (p.visibility === 'unlisted') return 'Unlisted';
+  return 'Private';
+}
+
+function projectCheckHtml(p, cut) {
+  const openNotes = cut ? cut.notes.filter(n => !n.resolved_at).length : 0;
+  const audit = state.audits.get(p.id);
+  const blockers = audit ? audit.blockers : (p.release_blockers || []);
+  if (audit && !audit.cleared) {
+    if (openNotes > 0 && blockers.length === openNotes) {
+      return `<span class="badge badge-warn">${openNotes} open note${openNotes === 1 ? '' : 's'}</span>`;
+    }
+    return `<span class="badge badge-warn">${blockers.length} blocker${blockers.length === 1 ? '' : 's'}</span>`;
+  }
+  if (openNotes > 0) return `<span class="badge badge-warn">${openNotes} open note${openNotes === 1 ? '' : 's'}</span>`;
+  if (p.release_blockers && p.release_blockers.length) {
+    return `<span class="badge badge-warn">${p.release_blockers.length} release issue${p.release_blockers.length === 1 ? '' : 's'}</span>`;
+  }
+  return '<span class="badge badge-ok">Ready</span>';
+}
+
+const B_ROLL_FRAMES = {
+  'b_roll-1': { src: '/frames/ep-2025-09b.jpg', alt: 'Desk setup wide shot' },
+  'b_roll-2': { src: '/frames/ep-2025-03a.jpg', alt: 'City commute wide shot' },
+  'b_roll-3': { src: '/frames/ep-2025-06a.jpg', alt: 'Color workflow wide shot' },
+  'b_roll-4': { src: '/frames/ep-2025-03b.jpg', alt: 'Studio lighting wide shot' },
+  'b_roll-5': { src: '/frames/ep-2025-05b.jpg', alt: 'Battery test wide shot' },
+  'b_roll-6': { src: '/frames/ep-2025-07a.jpg', alt: 'Sound check wide shot' },
+  'b_roll-7': { src: '/frames/ep-2025-01b.jpg', alt: 'Field edit wide shot' },
+  'b_roll-8': { src: '/frames/ep-2025-11b.jpg', alt: 'Travel rig wide shot' },
+  'b_roll-9': { src: '/frames/ep-2025-02a.jpg', alt: 'Cable kit wide shot' },
+  'b_roll-10': { src: '/frames/ep-2025-08b.jpg', alt: 'Camera rig wide shot' },
+  'b_roll-11': { src: '/frames/ep-2025-11a.jpg', alt: 'Notebook wide shot' },
+  'b_roll-12': { src: '/frames/ep-2025-10b.jpg', alt: 'Export review wide shot' },
+};
 
 async function loadProjectWithAudit(id) {
   const [projRes, auditRes] = await Promise.all([
@@ -318,18 +370,9 @@ async function renderContentView() {
   const rowsHtml = filtered.length ? filtered.map(p => {
     const cut = activeCut(p);
     const thumb = coverImage(p);
-    const openNotes = cut ? cut.notes.filter(n => !n.resolved_at).length : 0;
     const pid = encodeURIComponent(p.id);
-    const dateLine = p.published_at
-      ? `Published ${fmtDate(p.published_at)}`
-      : p.schedule
-      ? `Scheduled ${fmtDateTime(p.schedule.at)}`
-      : 'Draft';
-    const checkHtml = openNotes > 0
-      ? `<span class="badge badge-warn">${openNotes} open note${openNotes === 1 ? '' : 's'}</span>`
-      : p.release_blockers && p.release_blockers.length
-      ? `<span class="badge badge-warn">${p.release_blockers.length} release issue${p.release_blockers.length === 1 ? '' : 's'}</span>`
-      : `<span class="badge badge-ok">Ready</span>`;
+    const dateLine = projectDateLine(p);
+    const checkHtml = projectCheckHtml(p, cut);
 
     return `
       <div class="episode-row" data-project-id="${esc(p.id)}">
@@ -367,18 +410,9 @@ async function renderContentView() {
   const cardsHtml = filtered.length ? filtered.map(p => {
     const cut = activeCut(p);
     const thumb = coverImage(p);
-    const openNotes = cut ? cut.notes.filter(n => !n.resolved_at).length : 0;
     const pid = encodeURIComponent(p.id);
-    const dateLine = p.published_at
-      ? `Published ${fmtDate(p.published_at)}`
-      : p.schedule
-      ? `Scheduled ${fmtDateTime(p.schedule.at)}`
-      : 'Draft';
-    const checkHtml = openNotes > 0
-      ? `<span class="badge badge-warn">${openNotes} open note${openNotes === 1 ? '' : 's'}</span>`
-      : p.release_blockers && p.release_blockers.length
-      ? `<span class="badge badge-warn">${p.release_blockers.length} release issue${p.release_blockers.length === 1 ? '' : 's'}</span>`
-      : `<span class="badge badge-ok">Ready</span>`;
+    const dateLine = projectDateLine(p);
+    const checkHtml = projectCheckHtml(p, cut);
 
     return `
       <article class="episode-card" data-project-id="${esc(p.id)}">
@@ -1117,15 +1151,19 @@ async function renderLibraryView() {
     if (rank(a) !== rank(b)) return rank(a) - rank(b);
     return (b.published_at || b.schedule?.at || '').localeCompare(a.published_at || a.schedule?.at || '');
   });
-  const stateWord = p => p.published_at ? fmtDate(p.published_at) : p.schedule ? 'Scheduled' : 'Draft';
+  const stateWord = projectStateWord;
 
   const rowsHtml = items.length ? items.map(t => {
     const revoked = (t.history || []).some(h => h.status === 'revoked');
+    const brollThumb = t.kind === 'b_roll' ? B_ROLL_FRAMES[t.id] : null;
     return `
       <div class="track-row" data-track-id="${esc(t.id)}">
-        <div>
-          <strong>${esc(t.title)}</strong>
-          <div class="col-sub">${esc(kindLabel(t.kind))}${t.visual_tags?.length ? ` &middot; ${esc(t.visual_tags.map(titleCase).join(', '))}` : ''}</div>
+        <div class="track-title-wrap">
+          ${brollThumb ? `<img class="broll-thumb" src="${esc(brollThumb.src)}" alt="${esc(brollThumb.alt)}">` : ''}
+          <div>
+            <strong>${esc(t.title)}</strong>
+            <div class="col-sub">${esc(kindLabel(t.kind))}${t.visual_tags?.length ? ` &middot; ${esc(t.visual_tags.map(titleCase).join(', '))}` : ''}</div>
+          </div>
         </div>
         <div><span class="badge badge-cut">${esc(titleCase(t.mood))}</span></div>
         <div class="col-cell">${t.bpm !== null ? `${t.bpm} BPM` : '—'}</div>
