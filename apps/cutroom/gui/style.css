@@ -146,6 +146,15 @@ button, input, select, textarea {
   background: var(--surface);
 }
 
+.channel-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
 /* Main workspace container */
 .studio-main {
   max-width: 1240px;
@@ -1045,6 +1054,14 @@ button, input, select, textarea {
     padding: 8px 12px;
     gap: 8px;
     flex-wrap: wrap;
+  }
+  /* The avatar stays at the right end of the brand row, as in the YouTube app. */
+  .channel-avatar {
+    order: 1;
+    margin-left: auto;
+  }
+  .topnav {
+    order: 2;
   }
   /* Search stays available on phones: its own full-width row under the brand and tabs. */
   .topbar-search {

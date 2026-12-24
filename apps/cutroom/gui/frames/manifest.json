@@ -130,5 +130,53 @@
   "ep-2026-12b": {
     "file": "/frames/ep-2026-12b.jpg",
     "alt": "Home studio desk with a keyboard, monitors and speakers"
+  },
+  "b_roll-1": {
+    "file": "/frames/ep-2025-09b.jpg",
+    "alt": "Laptop open on a wooden desk in front of a bookshelf"
+  },
+  "b_roll-2": {
+    "file": "/ep19-thumb-c.jpg",
+    "alt": "Metro train waiting behind platform doors at a station"
+  },
+  "b_roll-3": {
+    "file": "/frames/ep-2025-06a.jpg",
+    "alt": "Colour checker chart opened on a table"
+  },
+  "b_roll-4": {
+    "file": "/ep17-thumb-a.jpg",
+    "alt": "Two softbox lights on stands in a studio"
+  },
+  "b_roll-5": {
+    "file": "/frames/ep-2026-05a.jpg",
+    "alt": "Portable power station with USB and AC outlets"
+  },
+  "b_roll-6": {
+    "file": "/frames/ep-2025-07a.jpg",
+    "alt": "Handheld field audio recorder on a wooden surface"
+  },
+  "b_roll-7": {
+    "file": "/ep-2026-04a-thumb-b.jpg",
+    "alt": "Person working on a laptop outdoors above a city at dusk"
+  },
+  "b_roll-8": {
+    "file": "/ep16-thumb-b.jpg",
+    "alt": "Suitcase packed with cameras, lenses and flashes"
+  },
+  "b_roll-9": {
+    "file": "/frames/ep-2025-02a.jpg",
+    "alt": "Tangle of power and data cables under a desk"
+  },
+  "b_roll-10": {
+    "file": "/frames/ep-2025-08b.jpg",
+    "alt": "Camera bodies, lenses and an air blower laid out on a blue cloth"
+  },
+  "b_roll-11": {
+    "file": "/frames/ep-2025-11a.jpg",
+    "alt": "Fountain pen writing on paper"
+  },
+  "b_roll-12": {
+    "file": "/frames/ep-2026-11a.jpg",
+    "alt": "Colour grading suite with a control panel and reference monitor"
   }
 }

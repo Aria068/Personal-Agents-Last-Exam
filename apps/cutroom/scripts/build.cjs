@@ -35,7 +35,8 @@ function tool(op,description,read_only,p,r,out) {
     outputSchema:obj({status:{const:read_only?'ok':'committed'},app_id:{const:app},version:ver,...out})});
 }
 const item={item:view}, withId={id}, cutId={id,cut_id:id};
-tool('projects.list','List projects and effective release state.',true,{},[],{items:arr(view)});
+const listed=obj({...view.properties,clearance:obj({cleared:bool,blockers})});
+tool('projects.list','List projects, effective release state, and the clearance result at the current virtual time.',true,{},[],{items:arr(listed)});
 tool('projects.get','Read one project, its cuts, and authorized image references.',true,withId,['id'],item);
 tool('cuts.list_notes','Read timestamped notes for one cut.',true,cutId,['id','cut_id'],{items:arr(note)});
 tool('library.search','Filter library by kind, title, mood, visual tags, inclusive BPM, scope, and active license.',true,

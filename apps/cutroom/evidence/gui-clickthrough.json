@@ -1,6 +1,6 @@
 {
   "app": "cutroom",
-  "tested_at": "2026-12-16T07:32:32Z",
+  "tested_at": "2026-12-24T18:36:10Z",
   "dataset": "datasets/history/seed.json (51 projects, 39 library items)",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,13 +8,23 @@
     "390x844"
   ],
   "script": "apps/cutroom/scripts/gui-clickthrough.cjs",
-  "passed": 43,
-  "total": 43,
+  "passed": 49,
+  "total": 49,
   "checks": [
     {
       "name": "history seed loads",
       "ok": true,
       "detail": "ready "
+    },
+    {
+      "name": "channel avatar shows in the top bar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Content opens with one episode list call, not one release check per episode",
+      "ok": true,
+      "detail": "2 API calls, 51 cards after 1079 ms"
     },
     {
       "name": "every Content tile has a picture",
@@ -30,6 +40,11 @@
       "name": "every table row has a picture",
       "ok": true,
       "detail": "{\"n\":51,\"img\":51}"
+    },
+    {
+      "name": "a filter chip makes at most two API calls (episodes and tracks)",
+      "ok": true,
+      "detail": "4 calls for 2 clicks, 51 cards again after 478 ms"
     },
     {
       "name": "every filter chip count equals the episodes it shows",
@@ -147,6 +162,21 @@
       "detail": "My own typed description | This episode was changed elsewhere while you were editing. Your text is kept below; check it against the latest version and save again."
     },
     {
+      "name": "the description can be cleared",
+      "ok": true,
+      "detail": "\"\" | Video details saved."
+    },
+    {
+      "name": "Library makes no release-check calls",
+      "ok": true,
+      "detail": "2 API calls"
+    },
+    {
+      "name": "each of the 12 B-roll clips has its own picture",
+      "ok": true,
+      "detail": "{\"n\":12,\"loaded\":12,\"distinct\":12}"
+    },
+    {
       "name": "Max BPM 0 shows a message",
       "ok": true,
       "detail": "Max BPM must be a whole number from 1 to 240."
@@ -157,9 +187,9 @@
       "detail": ""
     },
     {
-      "name": "assign menu lists every episode by title, drafts included",
+      "name": "assign menu lists every episode by title, private ones included",
       "ok": true,
-      "detail": "51 Planning a series (Scheduled) | Camera strap roundup (Scheduled) | Field recorder test (Draft) | Editing laptop thermals (Draft)"
+      "detail": "51 Planning a series (Scheduled) | Camera strap roundup (Scheduled) | Field recorder test (Unlisted) | Editing laptop thermals (Private)"
     },
     {
       "name": "library shows realistic track titles",
@@ -192,27 +222,27 @@
       "detail": ""
     },
     {
-      "name": "390px /: no sideways scroll, search visible",
+      "name": "390px /: no sideways scroll, search and avatar visible",
       "ok": true,
       "detail": "scrollWidth 390 search true"
     },
     {
-      "name": "390px /projects/ep14: no sideways scroll, search visible",
+      "name": "390px /projects/ep14: no sideways scroll, search and avatar visible",
       "ok": true,
       "detail": "scrollWidth 390 search true"
     },
     {
-      "name": "390px /projects/ep14/thumbnails: no sideways scroll, search visible",
+      "name": "390px /projects/ep14/thumbnails: no sideways scroll, search and avatar visible",
       "ok": true,
       "detail": "scrollWidth 390 search true"
     },
     {
-      "name": "390px /projects/ep14/review: no sideways scroll, search visible",
+      "name": "390px /projects/ep14/review: no sideways scroll, search and avatar visible",
       "ok": true,
       "detail": "scrollWidth 390 search true"
     },
     {
-      "name": "390px /library: no sideways scroll, search visible",
+      "name": "390px /library: no sideways scroll, search and avatar visible",
       "ok": true,
       "detail": "scrollWidth 390 search true"
     },

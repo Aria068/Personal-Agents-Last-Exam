@@ -140,3 +140,25 @@ test('a seed whose history is dated after the clock is rejected; plans may point
   plans.library[0].expires_at='2027-01-01T00:00:00Z';
   app.validateSeed(ctx(initial),plans);
 });
+
+test('projects.list carries the same clearance result as projects.audit_clearance for every project',()=>{
+  const f=fixture();
+  revoke(f,'2026-11-20T00:00:00Z');
+  const items=f.call('projects.list').items;
+  assert.ok(items.some(p=>p.clearance.cleared)&&items.some(p=>!p.clearance.cleared));
+  for(const p of items)assert.deepEqual(p.clearance,f.call('projects.audit_clearance',{id:p.id}),p.id);
+  assert.equal('clearance' in f.call('projects.get',{id:'ep14'}).item,false);
+});
+
+test('a description may be cleared; one of only spaces is stored as empty; a blank title is refused',()=>{
+  const f=fixture();
+  for(const description of ['','  \n\t \u00a0']){
+    f.call('projects.update_metadata',{id:'ep14',patch:{description:'Some text'}});
+    assert.equal(f.call('projects.update_metadata',{id:'ep14',patch:{description}}).item.description,'');
+    assert.equal(f.call('projects.get',{id:'ep14'}).item.description,'');
+  }
+  const before=f.snapshot();
+  for(const title of [' ','\t\n','\u00a0'])
+    assert.throws(()=>f.call('projects.update_metadata',{id:'ep14',patch:{title,description:''}}),{code:'invalid_arguments'});
+  assert.deepEqual(f.snapshot(),before);
+});

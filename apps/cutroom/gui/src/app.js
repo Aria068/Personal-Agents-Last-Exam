@@ -155,12 +155,8 @@ async function refreshProjects() {
   const res = await callTool('cutroom.projects.list', {});
   if (res.status === 'ok') {
     state.projects = res.items || [];
-    const audits = await Promise.all(
-      state.projects.map(p => callTool('cutroom.projects.audit_clearance', { id: p.id }).then(r => [p.id, r]).catch(() => [p.id, null]))
-    );
-    for (const [id, r] of audits) {
-      if (r && r.status === 'ok') state.audits.set(id, { cleared: r.cleared, blockers: r.blockers || [] });
-    }
+    // The list carries each episode's clearance result, so one call covers every card.
+    state.audits = new Map(state.projects.map(p => [p.id, p.clearance]));
   }
   return state.projects;
 }
@@ -195,21 +191,6 @@ function projectCheckHtml(p, cut) {
   }
   return '<span class="badge badge-ok">Ready</span>';
 }
-
-const B_ROLL_FRAMES = {
-  'b_roll-1': { src: '/frames/ep-2025-09b.jpg', alt: 'Desk setup wide shot' },
-  'b_roll-2': { src: '/frames/ep-2025-03a.jpg', alt: 'City commute wide shot' },
-  'b_roll-3': { src: '/frames/ep-2025-06a.jpg', alt: 'Color workflow wide shot' },
-  'b_roll-4': { src: '/frames/ep-2025-03b.jpg', alt: 'Studio lighting wide shot' },
-  'b_roll-5': { src: '/frames/ep-2025-05b.jpg', alt: 'Battery test wide shot' },
-  'b_roll-6': { src: '/frames/ep-2025-07a.jpg', alt: 'Sound check wide shot' },
-  'b_roll-7': { src: '/frames/ep-2025-01b.jpg', alt: 'Field edit wide shot' },
-  'b_roll-8': { src: '/frames/ep-2025-11b.jpg', alt: 'Travel rig wide shot' },
-  'b_roll-9': { src: '/frames/ep-2025-02a.jpg', alt: 'Cable kit wide shot' },
-  'b_roll-10': { src: '/frames/ep-2025-08b.jpg', alt: 'Camera rig wide shot' },
-  'b_roll-11': { src: '/frames/ep-2025-11a.jpg', alt: 'Notebook wide shot' },
-  'b_roll-12': { src: '/frames/ep-2025-10b.jpg', alt: 'Export review wide shot' },
-};
 
 async function loadProjectWithAudit(id) {
   const [projRes, auditRes] = await Promise.all([
@@ -429,7 +410,7 @@ async function renderContentView() {
           <a class="ep-title" href="/projects/${pid}" data-link="/projects/${pid}">${esc(p.title)}</a>
           <div class="col-sub">${esc(dateLine)}${p.sponsored ? ' · Paid promotion' : ''}</div>
           <div class="ep-card-foot">
-            <span class="col-sub">${cut ? `${cut.notes.length} notes` : '0 notes'}</span>
+            <span class="col-sub">${cut ? `${cut.notes.length} note${cut.notes.length === 1 ? '' : 's'}` : '0 notes'}</span>
             <div class="row-actions">
               <a class="btn btn-sm" href="/projects/${pid}" data-link="/projects/${pid}">Details</a>
               <a class="btn btn-sm" href="/projects/${pid}/thumbnails" data-link="/projects/${pid}/thumbnails">A/B</a>
@@ -571,7 +552,7 @@ async function renderDetailsView(id) {
             <li class="check-item">
               <div>
                 <strong>${esc(o.reason)}</strong>
-                <div class="col-sub">${fmtDateTime(o.at)} &middot; ${o.blockers.length} blocker(s) acknowledged</div>
+                <div class="col-sub">${fmtDateTime(o.at)} &middot; ${o.blockers.length} blocker${o.blockers.length === 1 ? '' : 's'} acknowledged</div>
               </div>
               <span class="badge badge-scheduled">Override</span>
             </li>
@@ -1155,11 +1136,11 @@ async function renderLibraryView() {
 
   const rowsHtml = items.length ? items.map(t => {
     const revoked = (t.history || []).some(h => h.status === 'revoked');
-    const brollThumb = t.kind === 'b_roll' ? B_ROLL_FRAMES[t.id] : null;
+    const brollThumb = t.kind === 'b_roll' ? state.frames[t.id] : null;
     return `
       <div class="track-row" data-track-id="${esc(t.id)}">
         <div class="track-title-wrap">
-          ${brollThumb ? `<img class="broll-thumb" src="${esc(brollThumb.src)}" alt="${esc(brollThumb.alt)}">` : ''}
+          ${brollThumb ? `<img class="broll-thumb" src="${esc(brollThumb.file)}" alt="${esc(brollThumb.alt)}">` : ''}
           <div>
             <strong>${esc(t.title)}</strong>
             <div class="col-sub">${esc(kindLabel(t.kind))}${t.visual_tags?.length ? ` &middot; ${esc(t.visual_tags.map(titleCase).join(', '))}` : ''}</div>

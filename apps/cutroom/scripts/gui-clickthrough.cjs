@@ -61,7 +61,14 @@ async function cdp(wsUrl) {
     const RAW = /\bep\d{2}\b|\bep-20\d\d-\d\d[ab]\b|\bbgm-[a-z0-9-]+|\bthumb-[abc]\b|\bb_roll-\d+|\btranscript-\d+|\bguest-ep|\bunresolved_note\b|\binvalid_license\b|\bv\d\b|\bUTC\b|inputSchema|\bupbeat\b|\bcalm\b|No thumbnail/;
 
     await setSize(1280, 900);
-    await page.send('Page.navigate', { url: host.accessUrl }); await ready();
+    const apiCalls = () => page.events.filter(e => e.method === 'Network.requestWillBeSent' && /\/api\/call$/.test(e.params.request.url)).length;
+    const cardsAfter = async n => { const t0 = Date.now(); while (Date.now() - t0 < 20000) { if (await page.ev(`document.querySelectorAll('.episode-card').length`).catch(() => 0) === n) break; await sleep(20); } return Date.now() - t0; };
+    await page.send('Page.navigate', { url: host.accessUrl });
+    const loadMs = await cardsAfter(51); await ready();
+    const loadCalls = apiCalls();
+    const avatarShown = () => page.ev(`(()=>{const i=document.querySelector('.topbar .channel-avatar');const r=i.getBoundingClientRect();return i.naturalWidth>0&&r.width===32&&r.left>=0&&r.right<=innerWidth&&r.top>=0})()`);
+    check('channel avatar shows in the top bar', await avatarShown());
+    check('Content opens with one episode list call, not one release check per episode', loadCalls <= 4 && loadMs < 3000, `${loadCalls} API calls, 51 cards after ${loadMs} ms`);
 
     // 1. thumbnails on every tile
     const tiles = await page.ev(`(()=>{const c=[...document.querySelectorAll('.episode-card')];return {n:c.length,img:c.filter(x=>x.querySelector('img')).length}})()`);
@@ -84,6 +91,12 @@ async function cdp(wsUrl) {
       chips.push(await page.ev(`(()=>{const c=document.querySelector('[data-filter="${k}"]');return ['${k}',Number((/\\((\\d+)\\)/.exec(c.textContent)||[])[1]),document.querySelectorAll('.episode-card').length]})()`));
     }
     await page.ev(`document.querySelector('[data-filter="all"]').click()`); await sleep(200); await ready();
+    const c0 = apiCalls();
+    await page.ev(`document.querySelector('[data-filter="public"]').click()`); await sleep(200); await ready();
+    const publicShown = await page.ev(`document.querySelectorAll('.episode-card').length`);
+    await page.ev(`document.querySelector('[data-filter="all"]').click()`);
+    const chipMs = await cardsAfter(51); await ready();
+    check('a filter chip makes at most two API calls (episodes and tracks)', publicShown < 51 && apiCalls() - c0 <= 4 && chipMs < 1000, `${apiCalls() - c0} calls for 2 clicks, 51 cards again after ${chipMs} ms`);
     check('every filter chip count equals the episodes it shows', chips.every(([k, n, shown]) => n === shown), JSON.stringify(chips));
 
     // 2/3/5. no raw IDs, codes or UTC on any page
@@ -150,8 +163,22 @@ async function cdp(wsUrl) {
     const cb = await page.ev(`document.querySelector('.alert')?.innerText||''`);
     check('conflicting edit keeps the typed text and explains', kept === 'My own typed description' && /Your text is kept/.test(cb), kept + ' | ' + cb);
 
-    // 9. library: bpm validation, assign menu
+    // an empty description is allowed; only spaces is saved as empty
+    await go('/projects/ep15');
+    await page.ev(`document.getElementById('meta-desc').value='   '; document.getElementById('meta-form').requestSubmit()`); await sleep(300); await ready();
+    const cleared = (await agent.call('cutroom.projects.get', { id: 'ep15' })).item.description;
+    const eb = await page.ev(`document.querySelector('.alert')?.innerText||''`);
+    check('the description can be cleared', cleared === '' && eb === 'Video details saved.', JSON.stringify(cleared) + ' | ' + eb);
+
+    // 9. library: bpm validation, assign menu, a picture for every B-roll clip
+    const l0 = apiCalls();
     await go('/library');
+    const libCalls = apiCalls() - l0;
+    check('Library makes no release-check calls', libCalls <= 4, `${libCalls} API calls`);
+    const broll = await page.ev(`(async()=>{const i=[...document.querySelectorAll('.broll-thumb')];await Promise.all(i.map(x=>{x.loading='eager';return x.decode().catch(()=>{})}));return {n:i.length,loaded:i.filter(x=>x.naturalWidth>0).length,distinct:new Set(i.map(x=>x.src)).size}})()`);
+    check('each of the 12 B-roll clips has its own picture', broll.n === 12 && broll.loaded === 12 && broll.distinct === 12, JSON.stringify(broll));
+    await page.ev(`document.querySelector('.broll-thumb').scrollIntoView({block:'start'})`); await sleep(300); await shot('desktop-library-broll');
+    await page.ev(`scrollTo(0,0)`);
     await page.ev(`document.getElementById('lib-bpm').value='0'; document.getElementById('lib-filter-form').requestSubmit()`); await sleep(300); await ready();
     const be = await page.ev(`document.getElementById('lib-bpm-error').innerText`);
     check('Max BPM 0 shows a message', /whole number from 1 to 240/.test(be), be);
@@ -159,7 +186,7 @@ async function cdp(wsUrl) {
     check('Max BPM -5 shows a message', /whole number/.test(await page.ev(`document.getElementById('lib-bpm-error').innerText`)));
     await page.ev(`document.getElementById('lib-bpm').value=''; document.getElementById('lib-filter-form').requestSubmit()`); await sleep(300); await ready();
     const opts = await page.ev(`[...document.querySelector('.assign-proj-select').options].map(o=>o.text)`);
-    check('assign menu lists every episode by title, drafts included', opts.length === 51 && opts.some(o => /Laptop battery-life review \(Draft\)/.test(o)) && !opts.some(o => /^ep/.test(o)), opts.length + ' ' + opts.slice(0, 4).join(' | '));
+    check('assign menu lists every episode by title, private ones included', opts.length === 51 && opts.some(o => /Laptop battery-life review \((Private|Unlisted)\)/.test(o)) && !opts.some(o => /^ep/.test(o)), opts.length + ' ' + opts.slice(0, 4).join(' | '));
     const lt = await text();
     check('library shows realistic track titles', !/Expired synth|Fast synth|Upbeat synth|Bright synth/.test(lt) && /Afterglow Drive/.test(lt));
 
@@ -187,7 +214,7 @@ async function cdp(wsUrl) {
       await go(r);
       const sw = await page.ev('document.documentElement.scrollWidth');
       const search = await page.ev(`(()=>{const e=document.getElementById('global-search');const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none'})()`);
-      check(`390px ${r}: no sideways scroll, search visible`, sw <= 390 && search, `scrollWidth ${sw} search ${search}`);
+      check(`390px ${r}: no sideways scroll, search and avatar visible`, sw <= 390 && search && await avatarShown(), `scrollWidth ${sw} search ${search}`);
       await shot('mobile-' + (r === '/' ? 'content' : r.split('/').filter(Boolean).slice(-1)[0].replace('ep14', 'details')));
     }
     // mobile search works

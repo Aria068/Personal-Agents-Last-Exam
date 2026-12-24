@@ -1,7 +1,7 @@
 [
   {
     "name": "cutroom.projects.list",
-    "description": "List projects and effective release state.",
+    "description": "List projects, effective release state, and the clearance result at the current virtual time.",
     "read_only": true,
     "scope": "cutroom.projects.list",
     "resource_target": "current studio",
@@ -409,6 +409,49 @@
                   "minLength": 1,
                   "maxLength": 320
                 }
+              },
+              "clearance": {
+                "type": "object",
+                "properties": {
+                  "cleared": {
+                    "type": "boolean"
+                  },
+                  "blockers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "unresolved_note",
+                            "invalid_license",
+                            "missing_guest_release"
+                          ]
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2200
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "target_id",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "cleared",
+                  "blockers"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -426,7 +469,8 @@
               "guest_releases",
               "overrides",
               "asset_ids",
-              "resource_uris"
+              "resource_uris",
+              "clearance"
             ],
             "additionalProperties": false
           }

@@ -6,17 +6,23 @@ topic and fetched by exact file title (no search, so the result is reproducible)
 local GUI files served from gui/frames/ by the Web Host; they are not MCP assets, so the Agent
 asset bundle (and its 64-asset limit) is unchanged.
 
+The Library's B-roll clips and the channel avatar reuse photographs the App already has: B_ROLL_SPEC
+and AVATAR_SPEC name the file, and the source, credit and licence are copied from its record.
+`--records-only` rewrites those records (and the avatar crop) without downloading anything.
+
 Writes:
   apps/cutroom/gui/frames/<episode_id>.jpg   (480x270, 16:9 centre crop)
-  apps/cutroom/gui/frames/manifest.json      (episode -> file and alt text, read by the GUI)
+  apps/cutroom/gui/channel-avatar.jpg        (96x96 crop)
+  apps/cutroom/gui/frames/manifest.json      (episode or B-roll clip -> file and alt text, read by the GUI)
   apps/cutroom/evidence/frames-manifest.json (source page, credit, licence, sha256 per frame)
 Run from the repository root:
-  python3 apps/cutroom/scripts/download-frames.py
+  python3 apps/cutroom/scripts/download-frames.py [--records-only]
 """
 import hashlib
 import io
 import json
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -69,6 +75,25 @@ FRAMES_SPEC = {
 }
 
 
+# B-roll clip -> (picture file, alt text describing what the photo shows)
+B_ROLL_SPEC = {
+    "b_roll-1": ("gui/frames/ep-2025-09b.jpg", "Laptop open on a wooden desk in front of a bookshelf"),
+    "b_roll-2": ("assets/ep19-thumb-c.jpg", "Metro train waiting behind platform doors at a station"),
+    "b_roll-3": ("gui/frames/ep-2025-06a.jpg", "Colour checker chart opened on a table"),
+    "b_roll-4": ("assets/ep17-thumb-a.jpg", "Two softbox lights on stands in a studio"),
+    "b_roll-5": ("gui/frames/ep-2026-05a.jpg", "Portable power station with USB and AC outlets"),
+    "b_roll-6": ("gui/frames/ep-2025-07a.jpg", "Handheld field audio recorder on a wooden surface"),
+    "b_roll-7": ("assets/ep-2026-04a-thumb-b.jpg", "Person working on a laptop outdoors above a city at dusk"),
+    "b_roll-8": ("assets/ep16-thumb-b.jpg", "Suitcase packed with cameras, lenses and flashes"),
+    "b_roll-9": ("gui/frames/ep-2025-02a.jpg", "Tangle of power and data cables under a desk"),
+    "b_roll-10": ("gui/frames/ep-2025-08b.jpg", "Camera bodies, lenses and an air blower laid out on a blue cloth"),
+    "b_roll-11": ("gui/frames/ep-2025-11a.jpg", "Fountain pen writing on paper"),
+    "b_roll-12": ("gui/frames/ep-2026-11a.jpg", "Colour grading suite with a control panel and reference monitor"),
+}
+# Channel avatar: (picture file, crop box in that file, alt text). No person and no real channel's logo.
+AVATAR_SPEC = ("gui/frames/ep-2025-03a.jpg", (125, 0, 395, 270), "Handheld gimbal camera on a white background")
+
+
 def get_json(params):
     url = API + "?" + urllib.parse.urlencode(params)
     for attempt in range(5):
@@ -109,10 +134,38 @@ def crop(img):
     return img.resize(SIZE, Image.Resampling.LANCZOS)
 
 
+def reuse_records(frames):
+    """Records for pictures reused from the frames above or from the MCP assets."""
+    photos = json.loads((ROOT / "evidence" / "photos-manifest.json").read_text())["assets"]
+    known = {r["path"]: r for r in [*photos, *frames]}
+    seed = json.loads((ROOT / "datasets" / "history" / "seed.json").read_text())
+    titles = {t["id"]: t["title"] for t in seed["library"]}
+
+    def record(path, source, alt):
+        data = (ROOT / path).read_bytes()
+        width, height = Image.open(io.BytesIO(data)).size
+        return {"path": path, "width": width, "height": height, "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+                **{k: known[source][k] for k in ("wikimedia_title", "source_url", "credit", "license")},
+                "description": alt}
+
+    b_roll = [{"item_id": i, "title": titles[i], **record(path, path, alt)} for i, (path, alt) in B_ROLL_SPEC.items()]
+    source, box, alt = AVATAR_SPEC
+    Image.open(ROOT / source).convert("RGB").crop(box).resize((96, 96), Image.Resampling.LANCZOS).save(
+        ROOT / "gui" / "channel-avatar.jpg", format="JPEG", quality=88, optimize=True)
+    avatar = {**record("gui/channel-avatar.jpg", source, alt), "edited": f"Square crop of {source}, resized to 96x96"}
+    return b_roll, avatar
+
+
 def main():
+    records_only = "--records-only" in sys.argv[1:]
+    old = json.loads((ROOT / "evidence" / "frames-manifest.json").read_text()) if records_only else None
     FRAMES.mkdir(parents=True, exist_ok=True)
     gui_manifest, evidence = {}, []
-    for ep, (title, alt) in FRAMES_SPEC.items():
+    if records_only:
+        evidence = old["frames"]
+        gui_manifest = {r["episode_id"]: {"file": f"/frames/{r['episode_id']}.jpg", "alt": r["description"]} for r in evidence}
+    for ep, (title, alt) in ({} if records_only else FRAMES_SPEC).items():
         page = next(iter(get_json({"action": "query", "format": "json", "titles": title, "prop": "imageinfo",
                                    "iiprop": "url|extmetadata|mime", "iiurlwidth": 960})["query"]["pages"].values()))
         info = page["imageinfo"][0]
@@ -135,11 +188,15 @@ def main():
         })
         print(ep, licence, len(data), flush=True)
         time.sleep(0.5)
+    b_roll, avatar = reuse_records(evidence)
+    for r in b_roll:
+        gui_manifest[r["item_id"]] = {"file": "/" + r["path"].split("/", 1)[1], "alt": r["description"]}
     (FRAMES / "manifest.json").write_text(json.dumps(gui_manifest, indent=2, ensure_ascii=False) + "\n")
     (ROOT / "evidence" / "frames-manifest.json").write_text(json.dumps({
-        "schema_version": 1, "source": "Wikimedia Commons", "collected_at": time.strftime("%Y-%m-%d"),
+        "schema_version": 1, "source": "Wikimedia Commons", "collected_at": old["collected_at"] if old else time.strftime("%Y-%m-%d"),
         "purpose": "Content-page frames for history episodes without a thumbnail asset; local GUI files, not MCP assets.",
         "total_frames": len(evidence), "total_bytes": sum(e["bytes"] for e in evidence), "frames": evidence,
+        "b_roll": b_roll, "channel_avatar": avatar,
     }, indent=2, ensure_ascii=False) + "\n")
 
 

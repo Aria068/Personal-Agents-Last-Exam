@@ -2,7 +2,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 function runtimeRoot() {
   if (process.env.PALE_RUNTIME_ROOT) return path.resolve(process.env.PALE_RUNTIME_ROOT);
@@ -155,4 +157,46 @@ test('CutRoom Web GUI serves static files, real JPEG assets, enforces CSRF/Infra
     await host.close();
     prep.cleanup();
   }
+});
+
+test('the registry named in the README starts the Web GUI at the App clock', async () => {
+  const appDir = path.resolve(__dirname, '..');
+  const registry = path.join(appDir, 'cutroom.registry.json');
+  assert.match(fs.readFileSync(path.join(appDir, 'README.md'), 'utf8'),
+    /server\.cjs --app cutroom --registry apps\/cutroom\/cutroom\.registry\.json/);
+  assert.equal(JSON.parse(fs.readFileSync(registry, 'utf8')).initial_time,
+    JSON.parse(fs.readFileSync(path.join(appDir, 'fixtures/clock.json'), 'utf8')).initial_time);
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cutroom-readme-'));
+  let host;
+  try {
+    host = await start({ app: 'cutroom', registry, stateDir, run: 'cutroom-readme', profile: 'sandbox' });
+    const web = await openSession(host);
+    assert.equal((await web.call('cutroom.projects.list')).body.status, 'ok');
+  } finally {
+    await host?.close();
+    fs.rmSync(stateDir, { recursive: true, force: true });
+  }
+});
+
+test('every B-roll clip and the channel avatar has a recorded, licensed picture that the GUI serves', () => {
+  const appDir = path.resolve(__dirname, '..');
+  const read = file => JSON.parse(fs.readFileSync(path.join(appDir, file), 'utf8'));
+  const gui = read('gui/frames/manifest.json');
+  const evidence = read('evidence/frames-manifest.json');
+  const clips = read('datasets/history/seed.json').library.filter(t => t.kind === 'b_roll');
+  assert.deepEqual(evidence.b_roll.map(r => r.item_id), clips.map(t => t.id));
+  assert.equal(new Set(evidence.b_roll.map(r => r.path)).size, clips.length, 'each clip has its own picture');
+  for (const r of [...evidence.b_roll, evidence.channel_avatar]) {
+    const bytes = fs.readFileSync(path.join(appDir, r.path));
+    assert.equal(bytes.length, r.bytes, r.path);
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), r.sha256, r.path);
+    assert.match(r.license, /^(CC0|CC BY|Public domain)/i, r.path);
+    assert.match(r.source_url, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, r.path);
+    assert.ok(r.credit && r.description, r.path);
+  }
+  for (const r of evidence.b_roll) {
+    assert.equal(r.title, clips.find(t => t.id === r.item_id).title);
+    assert.deepEqual(gui[r.item_id], { file: r.path.replace(/^(gui|assets)\//, '/'), alt: r.description });
+  }
+  assert.match(fs.readFileSync(path.join(appDir, 'gui/index.html'), 'utf8'), /<img class="channel-avatar" src="\/channel-avatar\.jpg"/);
 });

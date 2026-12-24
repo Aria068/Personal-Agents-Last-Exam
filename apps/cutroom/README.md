@@ -10,7 +10,8 @@ Run from the PALE checkout with Node.js 18 or later and public runtime 1.6.0 (Co
 npm --prefix apps/cutroom test
 node --test apps/cutroom/tests/gui.test.cjs
 node runtime/cli.cjs verify --app apps/cutroom
-node runtime/web/server.cjs --app cutroom --profile sandbox
+# Web GUI: open the access link it prints
+node runtime/web/server.cjs --app cutroom --registry apps/cutroom/cutroom.registry.json --run cutroom-demo --profile sandbox
 node apps/cutroom/service.cjs --role agent
 ```
 
@@ -27,7 +28,7 @@ Use `--role infra` for fixture load, events, clock, and reset. At release time a
 
 - **Synthetic records (`evidence/data/`):** All 51 projects and 39 library items are authored synthetic records, as the approved proposal sets out ("All records and media are synthetic", "No external collection"). Every record is labelled `synthetic` with that reason in `evidence/data/labels.json`; no record is labelled real or mixed, and no outside page was collected. `evidence/coverage.md` covers all 24 months of 2025–2026 (587 dated fields, 347 distinct dates). Library tracks have invented titles, tempos and licence terms.
 - **48 real photographs (`evidence/photos-manifest.json`):** All 24 core and 24 history A/B images are real Wikimedia Commons photographs under permissive licences (`CC0`, `Public Domain`, `CC BY`, `CC BY-SA`), totaling `583.0 KiB` (`<= 1 MiB`), with 12 A/B episodes spread across 6 odd and 6 even months (`2025-01`–`2026-10`). `ep16-keyframe.jpg` is visibly soft-focus and low-contrast at `480×270` to match its review note.
-- **33 Content-page frames (`evidence/frames-manifest.json`):** Released episodes without a thumbnail asset show a Wikimedia Commons frame from `gui/frames/` (GUI-only static files, not MCP assets).
+- **33 Content-page frames (`evidence/frames-manifest.json`):** Released episodes without a thumbnail asset show a Wikimedia Commons frame from `gui/frames/` (GUI-only static files, not MCP assets). The same manifest records the picture of each of the 12 Library B-roll clips (`b_roll`) and the channel avatar in the top bar (`channel_avatar`), with file, source, credit and licence.
 - **Independent visual & provenance review:** pending. A reader other than the commit author still needs to sign off; see `review/visual-checks.md`.
 
 ## Web GUI & visual layout evidence

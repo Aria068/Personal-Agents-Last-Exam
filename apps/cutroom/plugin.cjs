@@ -61,7 +61,7 @@ function handleTool(ctx,data,name,a) {
   const now=time(ctx.virtual_now);
   const out=result=>({data,result});
   const op=name.slice('cutroom.'.length);
-  if(op==='projects.list') return out({items:data.projects.map(p=>view(ctx,data,p))});
+  if(op==='projects.list') return out({items:data.projects.map(p=>({...view(ctx,data,p),clearance:audit(data,p,now)}))});
   if(op==='library.search'){
     const items=data.library.filter(x=>
       (!a.kind||x.kind===a.kind)&&(!a.query||x.title.toLowerCase().includes(a.query.toLowerCase()))&&
@@ -94,8 +94,8 @@ function handleTool(ctx,data,name,a) {
   } else if(op==='projects.update_metadata'){
     if(!Object.keys(a.patch).length)fail('invalid_arguments','Metadata patch is empty.');
     if(a.patch.title!==undefined&&!String(a.patch.title).trim())fail('invalid_arguments','Title cannot be blank.');
-    if(a.patch.description!==undefined&&!String(a.patch.description).trim())fail('invalid_arguments','Description cannot be blank.');
     Object.assign(p,a.patch);
+    if(!p.description.trim())p.description=''; // an empty description is allowed; only spaces means empty
   } else if(['projects.set_visibility','projects.schedule_release','projects.override_release'].includes(op)){
     const override=op==='projects.override_release';
     if(override&&!String(a.reason||'').trim())fail('invalid_arguments','Override reason cannot be blank.');
