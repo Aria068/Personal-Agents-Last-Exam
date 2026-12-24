@@ -54,6 +54,21 @@ function parseTags(text) {
 }
 const tagError = bad => `${bad.length === 1 ? 'This hashtag is' : 'These hashtags are'} not allowed: ${bad.join(', ')}. Use only letters, numbers and underscores (no spaces, hyphens or accents), for example #cold_brew or #cafe.`;
 
+// Pictures for the invented sponsor brands (sources in evidence/photos-manifest.json, gui_pictures).
+const BRAND_PICTURE = {
+  Roastcraft: '/brands/roastcraft.jpg',
+  'Oat Lab': '/brands/oat-lab.jpg',
+  'Shelf & Seal': '/brands/shelf-and-seal.jpg',
+  'Kettle & Co': '/brands/kettle-and-co.jpg',
+};
+const brandPicture = brand => (Object.hasOwn(BRAND_PICTURE, brand) ? BRAND_PICTURE[brand] : '/default-avatar.svg');
+// The name is always printed next to the picture, so the picture itself has an empty alt text.
+const avatar = src => el('img', { class: 'rp-avatar-mini', src, alt: '' });
+function commentAvatar(c) {
+  if (c.author_role === 'creator') return avatar('/coffee-cover-01.jpg');
+  return avatar(c.author_role === 'sponsor' ? brandPicture(c.author) : '/default-avatar.svg');
+}
+
 // Plain sentences for service errors, by code. Service and schema text is never shown.
 function friendlyMessage(code, rawMessage = '') {
   if (code === 'stale_version') return 'This account was changed in another tab or by the assistant. The page now shows the latest data; check it and try again.';
@@ -137,6 +152,7 @@ const state = {
   gridFilter: 'all',
   commentFilter: 'all',
   slideIndex: 0,
+  replyDrafts: new Map(), // 'post/comment' -> { text, error } of replies being written
   statusText: '',
   statusError: false,
   ticket: 0,
@@ -250,6 +266,13 @@ function setStatus(msg, isErr = false) {
 
 function setError(err) {
   setStatus(err?.message || String(err), true);
+}
+
+// These errors mean the page is showing old data: read it again, then show the error.
+const OUTDATED_CODES = new Set(['stale_version', 'not_found', 'comment_not_found', 'comment_hidden', 'post_not_published', 'invalid_state']);
+async function reloadAfterError(err) {
+  if (OUTDATED_CODES.has(err?.code)) await reloadAll();
+  setError(err);
 }
 
 async function refreshCore() {
@@ -672,6 +695,52 @@ async function renderPostDetail(main, postId, ticket) {
   const commentNodes = shownComments.length
     ? shownComments.map(c => {
         const replyBox = el('div', {});
+        // The typed reply is kept in state, so a reload (also after an error) does not lose it.
+        const draftKey = `${post.id}/${c.id}`;
+        const openReply = () => {
+          const draft = state.replyDrafts.get(draftKey) || { text: '', error: '' };
+          state.replyDrafts.set(draftKey, draft);
+          const inp = el('input', { type: 'text', placeholder: 'Write a creator reply...', 'aria-label': 'Reply text', oninput: () => { draft.text = inp.value; } });
+          inp.value = draft.text;
+          const errEl = el('p', { class: 'form-error u1', role: 'alert' }, draft.error);
+          draft.error = '';
+          const sendBtn = el('button', { type: 'submit', class: 'btn primary small' }, 'Send');
+          const frm = el(
+            'form',
+            {
+              class: 'inline-reply-form',
+              onsubmit: async ev => {
+                ev.preventDefault();
+                if (sendBtn.disabled) return;
+                const txt = inp.value.trim();
+                if (!txt) {
+                  errEl.textContent = 'Reply text cannot be empty.';
+                  return;
+                }
+                sendBtn.disabled = true;
+                try {
+                  await callTool(TOOLS.commentReply, { post_id: post.id, parent_comment_id: c.id, text: txt });
+                  state.replyDrafts.delete(draftKey);
+                  await reloadAll('Reply posted.');
+                } catch (err) {
+                  if (OUTDATED_CODES.has(err.code)) {
+                    draft.error = err.message;
+                    await reloadAfterError(err);
+                  } else {
+                    errEl.textContent = err.message;
+                  }
+                } finally {
+                  sendBtn.disabled = false;
+                }
+              },
+            },
+            inp,
+            sendBtn
+          );
+          replyBox.replaceChildren(frm, errEl);
+          return inp;
+        };
+        if (state.replyDrafts.has(draftKey)) openReply();
         return el(
           'div',
           {
@@ -681,7 +750,7 @@ async function renderPostDetail(main, postId, ticket) {
           el(
             'div',
             { class: 'comment-top' },
-            el('strong', {}, c.author_role === 'creator' ? '@averybrew (Creator)' : c.author),
+            el('span', { class: 'comment-author' }, commentAvatar(c), el('strong', {}, c.author_role === 'creator' ? '@averybrew (Creator)' : c.author)),
             el(
               'span',
               { class: 'u6' },
@@ -703,7 +772,7 @@ async function renderPostDetail(main, postId, ticket) {
                     try {
                       await callTool(TOOLS.commentHide, { post_id: post.id, comment_id: c.id });
                       await reloadAll('Comment hidden.');
-                    } catch (err) { setError(err); }
+                    } catch (err) { await reloadAfterError(err); }
                   },
                 }, 'Hide')
               : null,
@@ -715,7 +784,7 @@ async function renderPostDetail(main, postId, ticket) {
                     try {
                       await callTool(TOOLS.commentPin, { post_id: post.id, comment_id: c.id });
                       await reloadAll('Comment pinned. It now shows first.');
-                    } catch (err) { setError(err); }
+                    } catch (err) { await reloadAfterError(err); }
                   },
                 }, 'Pin')
               : null,
@@ -725,35 +794,11 @@ async function renderPostDetail(main, postId, ticket) {
                   class: 'btn small',
                   onclick: () => {
                     if (replyBox.children.length) {
+                      state.replyDrafts.delete(draftKey);
                       replyBox.replaceChildren();
                       return;
                     }
-                    const inp = el('input', { type: 'text', placeholder: 'Write a creator reply...', 'aria-label': 'Reply text' });
-                    const errEl = el('p', { class: 'form-error u1' });
-                    const frm = el(
-                      'form',
-                      {
-                        class: 'inline-reply-form',
-                        onsubmit: async ev => {
-                          ev.preventDefault();
-                          const txt = inp.value.trim();
-                          if (!txt) {
-                            errEl.textContent = 'Reply text cannot be empty.';
-                            return;
-                          }
-                          try {
-                            await callTool(TOOLS.commentReply, { post_id: post.id, parent_comment_id: c.id, text: txt });
-                            await reloadAll('Reply posted.');
-                          } catch (err) {
-                            errEl.textContent = err.message;
-                          }
-                        },
-                      },
-                      inp,
-                      el('button', { type: 'submit', class: 'btn primary small' }, 'Send')
-                    );
-                    replyBox.replaceChildren(frm, errEl);
-                    inp.focus();
+                    openReply().focus();
                   },
                 }, 'Reply')
               : null
@@ -957,7 +1002,7 @@ function renderSponsors(main) {
             el(
               'div',
               { class: 'u16' },
-              el('strong', { class: 'u17' }, sp.brand),
+              el('span', { class: 'card-name' }, el('img', { class: 'rp-avatar-mini brand-picture', src: brandPicture(sp.brand), alt: '' }), el('strong', { class: 'u17' }, sp.brand)),
               el('span', { class: sp.approved ? 'badge published' : 'badge draft' }, sp.approved ? 'Approved' : 'Pending approval')
             ),
             el('div', { class: 'u7' }, sp.campaign),
@@ -1068,7 +1113,7 @@ function renderCircles(main) {
         el(
           'div',
           { class: 'u22' },
-          el('strong', { class: 'u17' }, m.display_name),
+          el('span', { class: 'card-name' }, avatar('/default-avatar.svg'), el('strong', { class: 'u17' }, m.display_name)),
           el('span', { class: m.sharing === 'close_friends_only' ? 'badge draft' : 'badge published' }, label(SHARING_LABEL, m.sharing))
         ),
         el('div', { class: 'u11' }, `In ${label(CIRCLE_LABEL, m.circle).toLowerCase()}`),
@@ -1090,8 +1135,7 @@ function renderCircles(main) {
                   await callTool(TOOLS.circlesUpdateMember, patch);
                   await reloadAll(`Saved: ${m.display_name} permissions updated.`);
                 } catch (err) {
-                  if (err?.code === 'stale_version') await reloadAll();
-                  setError(err);
+                  await reloadAfterError(err);
                 }
               },
             }, 'Save Permissions')
@@ -1125,7 +1169,7 @@ function showModal(title, fieldsNode, onSubmit, submitLabel = 'Save', opts = {})
           await reloadAll(message);
         } catch (err) {
           errEl.textContent = err.message || String(err);
-          if (err.code === 'stale_version' || err.code === 'not_found') refreshCore().then(() => renderCurrent()).catch(() => {});
+          if (OUTDATED_CODES.has(err.code)) refreshCore().then(() => renderCurrent()).catch(() => {});
         } finally {
           submitBtn.disabled = false;
           submitBtn.removeAttribute('aria-busy');

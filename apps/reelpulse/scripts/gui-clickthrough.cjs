@@ -121,13 +121,17 @@ async function cdp(wsUrl) {
     const te = await dialogErr();
     check('bad hashtags get a plain message, not schema text', /not allowed: #cold-brew, #café/.test(te) && !/inputSchema|Arguments/.test(te), te);
 
-    // 7. stale version: an outside change before submit, then a normal create succeeds
+    // 7. stale version: an outside change before submit is explained and keeps the form; sending again creates one draft
     await agentWrite('reelpulse.comments.hide', { post_id: 'post-h-2025-01a-brew', comment_id: (all.find(p => p.id === 'post-h-2025-01a-brew').comments.find(c => !c.hidden && c.author_role !== 'creator')).id });
     const before = (await posts()).length;
-    await page.ev(`(()=>{const d=document.querySelector('dialog');const i=d.querySelectorAll('input');i[i.length-2].value='#cold_brew, #cafe';const b=d.querySelector('button[type=submit]');d.querySelector('form').requestSubmit();d.querySelector('form').requestSubmit();})()`);
+    await page.ev(`(()=>{const d=document.querySelector('dialog');const i=d.querySelectorAll('input');i[i.length-2].value='#cold_brew, #cafe';const b=d.querySelector('button[type=submit]');d.querySelector('form').requestSubmit();})()`);
+    await sleep(500); await ready();
+    const keptForm = await page.ev(`(()=>{const i=document.querySelectorAll('dialog input');return [i[0]?.value,i[i.length-2]?.value].join(' | ')})()`);
+    check('create after an outside change explains it, keeps the form and creates nothing', (await posts()).length === before && keptForm === 'Cold brew ratios | #cold_brew, #cafe' && /changed in another tab or by the assistant/.test(await dialogErr()), keptForm + ' :: ' + await dialogErr());
+    await page.ev(`(()=>{const f=document.querySelector('dialog form');f.requestSubmit();f.requestSubmit()})()`);
     await sleep(500); await ready();
     const after = await posts();
-    check('create works after an outside change, and a double submit creates one draft', after.length === before + 1 && !(await page.ev(`!!document.querySelector('dialog')`)), `${before} -> ${after.length}`);
+    check('sending again works, and a double submit creates one draft', after.length === before + 1 && !(await page.ev(`!!document.querySelector('dialog')`)), `${before} -> ${after.length}`);
     check('create confirmation stays visible', /Draft "Cold brew ratios" created/.test(await status()), await status());
 
     // 5. schedule: date and time picker in Pacific Time, a past time is refused in plain words
@@ -156,6 +160,51 @@ async function cdp(wsUrl) {
     await page.ev(`[...document.querySelectorAll('.comment-item:not(.is-pinned) .comment-actions button')].find(b=>b.innerText==='Hide').click()`); await sleep(300); await ready();
     check('Hide shows "Comment hidden." after the reload', (await status()) === 'Comment hidden.', await status());
     await shot('desktop-post-moderation');
+
+    // 13. an outside change while this tab is open: each comment action reloads the page and explains
+    const frenchId = 'post-h-2025-01a-brew';
+    const comment = id => page.ev(`(()=>{const e=document.querySelector('[data-comment-id="${id}"]');return e&&{hidden:e.classList.contains('is-hidden'),pinned:e.classList.contains('is-pinned'),draft:e.querySelector('.inline-reply-form input')?.value??null,error:e.querySelector('.form-error')?.innerText||''}})()`);
+    const act = async (id, name) => { await page.ev(`[...document.querySelectorAll('[data-comment-id="${id}"] .comment-actions button')].find(b=>b.innerText===${JSON.stringify(name)}).click()`); await sleep(300); await ready(); };
+    const hiddenCount = async () => Number((await text()).match(/Hidden \((\d+)\)/)[1]);
+    const CHANGED = /changed in another tab or by the assistant/;
+    const open = async (id = frenchId) => { await load('/posts/' + id); return (await agent.call('reelpulse.posts.get', { id })).item.comments.filter(c => !c.hidden && !c.pinned && c.author_role !== 'creator'); };
+    for (const action of ['Pin', 'Hide']) {
+      const [target] = await open();
+      const n0 = await hiddenCount();
+      const w = await agentWrite('reelpulse.comments.hide', { post_id: frenchId, comment_id: target.id });
+      await act(target.id, action);
+      const c = await comment(target.id);
+      check(`${action} after an outside hide: the page reloads and explains`, w.status === 'committed' && c.hidden && (await hiddenCount()) === n0 + 1 && CHANGED.test(await status()), JSON.stringify({ c, before: n0, after: await hiddenCount(), status: await status() }));
+      if (action === 'Pin') await shot('desktop-post-outside-change');
+    }
+    {
+      const replyPost = 'post-h-2025-04b-bean';
+      const [target] = await open(replyPost);
+      await act(target.id, 'Reply');
+      const typed = 'Try a coarser grind first, then pour slowly.';
+      await page.ev(`(()=>{const i=document.querySelector('[data-comment-id="${target.id}"] .inline-reply-form input');i.value=${JSON.stringify(typed)};i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+      await agentWrite('reelpulse.posts.create_draft', { title: 'Assistant draft: grind size chart', format: 'reel', topic_angle: 'Brew method basics', caption: '', tags: [], paid_partnership: false });
+      const send = async () => { await page.ev(`document.querySelector('[data-comment-id="${target.id}"] .inline-reply-form').requestSubmit()`); await sleep(300); await ready(); };
+      await send();
+      const c = await comment(target.id);
+      check('Reply after an outside change: the typed text is kept and the error shows', c.draft === typed && CHANGED.test(c.error), JSON.stringify(c));
+      await send();
+      const replies = (await agent.call('reelpulse.posts.get', { id: replyPost })).item.comments.filter(x => x.text === typed);
+      check('sending the kept reply again posts it once', replies.length === 1 && replies[0].parent_comment_id === target.id && (await status()) === 'Reply posted.' && (await comment(target.id)).draft === null, `${replies.length} replies, ${await status()}`);
+    }
+
+    // 14. pictures beside every commenter, sponsor brand and circle member
+    const pics = sel => page.ev(`(()=>{const r=[...document.querySelectorAll(${JSON.stringify(sel)})];const im=r.map(e=>e.querySelector('img.rp-avatar-mini'));return {rows:r.length,shown:im.filter(i=>i&&i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().width>=28).length,src:[...new Set(im.map(i=>i&&i.getAttribute('src')))]}})()`);
+    const allShown = p => p.rows > 0 && p.shown === p.rows;
+    const sponsored = all.find(p => p.status === 'published' && p.comments.some(c => c.author_role === 'sponsor' && !c.hidden));
+    await load('/posts/' + encodeURIComponent(sponsored.id));
+    const cp = await pics('.comment-item');
+    check('every comment has a profile picture; sponsors show their brand', allShown(cp) && cp.src.some(s => s.startsWith('/brands/')) && cp.src.includes('/default-avatar.svg'), JSON.stringify(cp));
+    await clickNav('/sponsors');
+    const bp = await pics('.info-card');
+    check('every Brand Deals card has its brand picture', allShown(bp) && bp.src.length === 4 && bp.src.every(s => s.startsWith('/brands/')), JSON.stringify(bp));
+    await clickNav('/circles');
+    check('every circle member has a profile picture', allShown(await pics('.info-card')));
 
     await load('/posts/post-hike-carousel');
     const slides = await page.ev(`document.querySelectorAll('.slide-dot').length`);

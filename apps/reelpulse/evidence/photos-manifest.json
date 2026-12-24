@@ -414,5 +414,85 @@
       "sha256": "912d4a780609772c21c307a4ba6b497f7417128fe098bf73668c8cd5e0eb0a67",
       "edited": "Cropped detail from the same Wikimedia Commons photograph."
     }
+  ],
+  "gui_pictures": [
+    {
+      "used_for": "Roastcraft brand picture",
+      "brand": "Roastcraft",
+      "local_path": "gui/brands/roastcraft.jpg",
+      "mime_type": "image/jpeg",
+      "shows": "Drum coffee roaster",
+      "commons_file": "File:Last Stand Coffee Roaster (Eugene, Oregon).jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Last_Stand_Coffee_Roaster_(Eugene,_Oregon).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Last_Stand_Coffee_Roaster_%28Eugene%2C_Oregon%29.jpg/960px-Last_Stand_Coffee_Roaster_%28Eugene%2C_Oregon%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "credit": "Visitor7 (Wikimedia Commons)",
+      "license": "CC BY-SA 3.0",
+      "edited": "Square crop [75, 60, 375, 360] of assets/hist-cafe.jpg, resized to 128x128",
+      "width": 128,
+      "height": 128,
+      "bytes": 6001,
+      "sha256": "a511b2ee99cb30b1a2c5ac5b8313e0af724e626fec8d386eab5a06bf23a516b7"
+    },
+    {
+      "used_for": "Oat Lab brand picture",
+      "brand": "Oat Lab",
+      "local_path": "gui/brands/oat-lab.jpg",
+      "mime_type": "image/jpeg",
+      "shows": "Glass of oat milk standing on oats",
+      "commons_file": "File:Oatmilk 1.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Oatmilk_1.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Oatmilk_1.jpg/960px-Oatmilk_1.jpg",
+      "credit": "Mx. Granger (Wikimedia Commons)",
+      "license": "CC0",
+      "edited": "Square crop [0, 234, 960, 1194] of the 960 px download, resized to 128x128",
+      "width": 128,
+      "height": 128,
+      "bytes": 3449,
+      "sha256": "415b7abf6106976d137e3726daa6ab946ecf39ccf48b9620540d1a53c9bf9134"
+    },
+    {
+      "used_for": "Shelf & Seal brand picture",
+      "brand": "Shelf & Seal",
+      "local_path": "gui/brands/shelf-and-seal.jpg",
+      "mime_type": "image/jpeg",
+      "shows": "Glass jar of coffee beans",
+      "commons_file": "File:Roasted coffee beans in a jar. 01.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Roasted_coffee_beans_in_a_jar._01.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Roasted_coffee_beans_in_a_jar._01.jpg/960px-Roasted_coffee_beans_in_a_jar._01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "credit": "A S M Jobaer (Wikimedia Commons)",
+      "license": "CC BY-SA 4.0",
+      "edited": "Square crop [90, 30, 353, 293] of assets/sun-storage-01.jpg, resized to 128x128",
+      "width": 128,
+      "height": 128,
+      "bytes": 5385,
+      "sha256": "a950a6d562536f40079d82209120d8a3aee465dbdbe6f0e46360a59ed8eb1173"
+    },
+    {
+      "used_for": "Kettle & Co brand picture",
+      "brand": "Kettle & Co",
+      "local_path": "gui/brands/kettle-and-co.jpg",
+      "mime_type": "image/jpeg",
+      "shows": "Gooseneck kettle",
+      "commons_file": "File:Coffee Pour Over Setup.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Coffee_Pour_Over_Setup.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Coffee_Pour_Over_Setup.jpg/960px-Coffee_Pour_Over_Setup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "credit": "Cerebral726 (Wikimedia Commons)",
+      "license": "CC BY-SA 4.0",
+      "edited": "Square crop [264, 80, 440, 256] of assets/wed-carousel-01.jpg, resized to 128x128",
+      "width": 128,
+      "height": 128,
+      "bytes": 5454,
+      "sha256": "a7dba23952b689c7861c9993bbefe4eee95c3934963c57b288d34fcc994a5cdf"
+    },
+    {
+      "used_for": "Profile picture of commenters and circle members",
+      "local_path": "gui/default-avatar.svg",
+      "mime_type": "image/svg+xml",
+      "shows": "Grey person outline",
+      "credit": "Drawn for ReelPulse by the App authors",
+      "license": "MIT (this package)",
+      "bytes": 317,
+      "sha256": "ac04fe6f1df4dc72c4fe04fe39667f801ced74d22a8144fd544853f0bbca037b"
+    }
   ]
 }

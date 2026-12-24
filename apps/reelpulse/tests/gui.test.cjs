@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const appDir = path.resolve(__dirname, '..');
 function runtimeRoot() {
@@ -114,4 +115,39 @@ test('ReelPulse GUI covers all 20 tools, enforces Web Host boundary, and shares 
     fs.rmSync(regPath, { force: true });
     fs.rmSync(stateDir, { recursive: true, force: true });
   }
+});
+
+test('the registry named in the README starts the Web GUI at the App clock', async () => {
+  const registry = path.join(appDir, 'reelpulse.registry.json');
+  assert.match(fs.readFileSync(path.join(appDir, 'README.md'), 'utf8'),
+    /server\.cjs --app reelpulse --registry apps\/reelpulse\/reelpulse\.registry\.json/);
+  assert.equal(JSON.parse(fs.readFileSync(registry, 'utf8')).initial_time,
+    JSON.parse(fs.readFileSync(path.join(appDir, 'fixtures/clock.json'), 'utf8')).initial_time);
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reelpulse-readme-'));
+  let host;
+  try {
+    host = await start({ app: 'reelpulse', registry, stateDir, run: 'reelpulse-readme', profile: 'sandbox' });
+    assert.equal((await fetch(host.url + '/')).status, 200);
+    assert.equal((await host.client.call('reelpulse.posts.list', {})).status, 'ok');
+  } finally {
+    await host?.close();
+    fs.rmSync(stateDir, { recursive: true, force: true });
+  }
+});
+
+test('every sponsor brand and the default avatar has a recorded picture that matches its file', () => {
+  const pictures = JSON.parse(fs.readFileSync(path.join(appDir, 'evidence/photos-manifest.json'), 'utf8')).gui_pictures;
+  const controller = fs.readFileSync(path.join(appDir, 'gui/src/app.js'), 'utf8');
+  for (const r of pictures) {
+    const bytes = fs.readFileSync(path.join(appDir, r.local_path));
+    assert.equal(bytes.length, r.bytes, r.local_path);
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), r.sha256, r.local_path);
+    assert.ok(r.credit && r.license, r.local_path);
+    assert.ok(controller.includes("'" + r.local_path.replace(/^gui/, '') + "'"), r.local_path);
+    if (r.brand) assert.match(r.source_url, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, r.local_path);
+  }
+  const brands = new Set(pictures.map(r => r.brand).filter(Boolean));
+  for (const file of ['fixtures/minimal.json', 'datasets/history/seed.json'])
+    for (const sp of JSON.parse(fs.readFileSync(path.join(appDir, file), 'utf8')).sponsors)
+      assert.ok(brands.has(sp.brand), `${file}: ${sp.brand}`);
 });

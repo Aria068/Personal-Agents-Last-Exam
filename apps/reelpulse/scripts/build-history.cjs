@@ -238,11 +238,11 @@ const dataset = {
   schema_version: 'pale.dataset.v1',
   dataset_id: DATASET_ID,
   version: '2.0.0',
-  description: 'ReelPulse 2025-2026 evaluation dataset: authored synthetic posts, comments, drafts and sponsorship briefs within the approved synthetic scope ("All records and media are synthetic", "No external collection"), 27 licensed Wikimedia Commons photographs (20 fixture assets and 7 history covers, under the 1 MiB bundle cap), and disclosure checks that follow the FTC Endorsement Guides. History posts without their own photograph show their series cover in the GUI instead of bundling more images.',
+  description: 'ReelPulse 2025-2026 evaluation dataset: authored synthetic posts, comments, drafts and sponsorship briefs within the approved synthetic scope ("All records and media are synthetic", "No external collection"), 29 licensed Wikimedia Commons photographs (22 fixture assets and 7 history covers, under the 1 MiB bundle cap), and disclosure checks that follow the FTC Endorsement Guides. History posts without their own photograph show their series cover in the GUI instead of bundling more images.',
   record_source_ids: ['synthetic-posts', 'synthetic-private', 'ftc-endorsement-guides'],
   sources: historySources,
   transformations: [
-    'All 20 evaluation fixture posts and their 20 real Wikimedia Commons JPEG photographs are included unchanged alongside 7 history cover photographs (27 bundled Wikimedia Commons photographs in all).',
+    'All 20 evaluation fixture posts and their 22 real Wikimedia Commons JPEG photographs are included unchanged alongside 7 history cover photographs (29 bundled Wikimedia Commons photographs in all).',
     'History posts follow a two-a-month series plan (scripts/history-posts.json); all text is authored, none is copied or derived from a collected page.',
   ],
   expected_counts: { records: seed.posts.length, assets: historyCatalog.assets.length },

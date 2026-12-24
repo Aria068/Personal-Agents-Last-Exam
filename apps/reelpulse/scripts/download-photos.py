@@ -230,11 +230,68 @@ def build_contact_sheet(entries: list, out_path: Path):
     sheet.save(out_path, quality=88)
 
 
+# Pictures for the invented sponsor brands: square crops, no real logo. Three reuse a bundled photograph;
+# Oat Lab has its own download. (brand, file, asset_id or None, crop box, what it shows)
+GUI_PICTURES = [
+    ("Roastcraft", "gui/brands/roastcraft.jpg", "hist-cafe", (75, 60, 375, 360), "Drum coffee roaster"),
+    ("Oat Lab", "gui/brands/oat-lab.jpg", None, (0, 234, 960, 1194), "Glass of oat milk standing on oats"),
+    ("Shelf & Seal", "gui/brands/shelf-and-seal.jpg", "sun-storage-01", (90, 30, 353, 293), "Glass jar of coffee beans"),
+    ("Kettle & Co", "gui/brands/kettle-and-co.jpg", "wed-carousel-01", (264, 80, 440, 256), "Gooseneck kettle"),
+]
+OAT_SOURCE = {
+    "commons_file": "File:Oatmilk 1.jpg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Oatmilk_1.jpg",
+    "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Oatmilk_1.jpg/960px-Oatmilk_1.jpg",
+    "credit": "Mx. Granger (Wikimedia Commons)",
+    "license": "CC0",
+}
+
+
+def build_gui_pictures(photos: list) -> list:
+    """Write the brand pictures and return their records, plus the record of the default avatar."""
+    by_id = {p["asset_id"]: p for p in photos}
+    records = []
+    for brand, path, asset_id, box, shows in GUI_PICTURES:
+        source = by_id[asset_id] if asset_id else OAT_SOURCE
+        if asset_id:
+            raw = (APP_DIR / source["local_path"]).read_bytes()
+        else:
+            req = urllib.request.Request(source["download_url"], headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                raw = resp.read()
+        dest = APP_DIR / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        Image.open(io.BytesIO(raw)).convert("RGB").crop(box).resize((128, 128), Image.LANCZOS).save(
+            dest, format="JPEG", quality=84, optimize=True)
+        data = dest.read_bytes()
+        records.append({
+            "used_for": f"{brand} brand picture", "brand": brand, "local_path": path, "mime_type": "image/jpeg",
+            "shows": shows, **{k: source[k] for k in ("commons_file", "source_url", "download_url", "credit", "license")},
+            "edited": f"Square crop {list(box)} of {source.get('local_path', 'the 960 px download')}, resized to 128x128",
+            "width": 128, "height": 128, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+        })
+    data = (APP_DIR / "gui/default-avatar.svg").read_bytes()
+    records.append({
+        "used_for": "Profile picture of commenters and circle members", "local_path": "gui/default-avatar.svg",
+        "mime_type": "image/svg+xml", "shows": "Grey person outline", "credit": "Drawn for ReelPulse by the App authors",
+        "license": "MIT (this package)", "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+    })
+    return records
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sheet", type=Path, default=None)
     ap.add_argument("--only", type=str, default="", help="comma-separated asset_ids to refresh while keeping existing manifest entries")
+    ap.add_argument("--gui-pictures", action="store_true", help="rebuild only the brand pictures and their records")
     args = ap.parse_args()
+
+    if args.gui_pictures:
+        manifest = json.loads(MANIFEST_PATH.read_text())
+        manifest["gui_pictures"] = build_gui_pictures(manifest["photos"])
+        MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        print(f"Wrote {len(manifest['gui_pictures'])} GUI picture records")
+        return
 
     only_set = {x.strip() for x in args.only.split(",") if x.strip()}
     existing = {}
@@ -296,6 +353,7 @@ def main():
         "count": len(entries),
         "total_bytes": total_bytes,
         "photos": entries,
+        "gui_pictures": build_gui_pictures(entries),
     }, indent=2) + "\n", encoding="utf-8")
     print(f"\nDownloaded {len(entries)} real Wikimedia Commons photos ({total_bytes / 1024:.1f} KiB) -> {MANIFEST_PATH}")
     if args.sheet:

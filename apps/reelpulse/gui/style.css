@@ -591,6 +591,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
   margin-bottom: 4px;
   flex-wrap: wrap;
 }
+.comment-author,
+.card-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.comment-author .rp-avatar-mini { width: 28px; height: 28px; }
+.brand-picture { width: 40px; height: 40px; }
 .comment-text { margin: 0 0 8px; font-size: 13.5px; }
 .comment-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .inline-reply-form {

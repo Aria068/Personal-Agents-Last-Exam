@@ -1,6 +1,6 @@
 {
   "app": "reelpulse",
-  "tested_at": "2026-12-16T08:08:17Z",
+  "tested_at": "2026-12-24T18:36:38Z",
   "dataset": "datasets/history/seed.json",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,8 +8,8 @@
     "390x844"
   ],
   "script": "apps/reelpulse/scripts/gui-clickthrough.cjs",
-  "passed": 39,
-  "total": 39,
+  "passed": 47,
+  "total": 47,
   "checks": [
     {
       "name": "history seed loads",
@@ -97,7 +97,12 @@
       "detail": "These hashtags are not allowed: #cold-brew, #café. Use only letters, numbers and underscores (no spaces, hyphens or accents), for example #cold_brew or #cafe."
     },
     {
-      "name": "create works after an outside change, and a double submit creates one draft",
+      "name": "create after an outside change explains it, keeps the form and creates nothing",
+      "ok": true,
+      "detail": "Cold brew ratios | #cold_brew, #cafe :: This account was changed in another tab or by the assistant. The page now shows the latest data; check it and try again."
+    },
+    {
+      "name": "sending again works, and a double submit creates one draft",
       "ok": true,
       "detail": "68 -> 69"
     },
@@ -145,6 +150,41 @@
       "name": "Hide shows \"Comment hidden.\" after the reload",
       "ok": true,
       "detail": "Comment hidden."
+    },
+    {
+      "name": "Pin after an outside hide: the page reloads and explains",
+      "ok": true,
+      "detail": "{\"c\":{\"hidden\":true,\"pinned\":false,\"draft\":null,\"error\":\"\"},\"before\":2,\"after\":3,\"status\":\"This account was changed in another tab or by the assistant. The page now shows the latest data; check it and try again.\"}"
+    },
+    {
+      "name": "Hide after an outside hide: the page reloads and explains",
+      "ok": true,
+      "detail": "{\"c\":{\"hidden\":true,\"pinned\":false,\"draft\":null,\"error\":\"\"},\"before\":3,\"after\":4,\"status\":\"This account was changed in another tab or by the assistant. The page now shows the latest data; check it and try again.\"}"
+    },
+    {
+      "name": "Reply after an outside change: the typed text is kept and the error shows",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"pinned\":false,\"draft\":\"Try a coarser grind first, then pour slowly.\",\"error\":\"This account was changed in another tab or by the assistant. The page now shows the latest data; check it and try again.\"}"
+    },
+    {
+      "name": "sending the kept reply again posts it once",
+      "ok": true,
+      "detail": "1 replies, Reply posted."
+    },
+    {
+      "name": "every comment has a profile picture; sponsors show their brand",
+      "ok": true,
+      "detail": "{\"rows\":6,\"shown\":6,\"src\":[\"/default-avatar.svg\",\"/brands/shelf-and-seal.jpg\",\"/coffee-cover-01.jpg\"]}"
+    },
+    {
+      "name": "every Brand Deals card has its brand picture",
+      "ok": true,
+      "detail": "{\"rows\":9,\"shown\":9,\"src\":[\"/brands/roastcraft.jpg\",\"/brands/oat-lab.jpg\",\"/brands/shelf-and-seal.jpg\",\"/brands/kettle-and-co.jpg\"]}"
+    },
+    {
+      "name": "every circle member has a profile picture",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "carousel draft shows its three photos",
