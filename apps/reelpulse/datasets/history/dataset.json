@@ -89,7 +89,7 @@
           },
           "load_clock": {
             "default_virtual_now": "2026-11-19T18:00:00Z",
-            "minimum_virtual_now": "2026-11-19T18:00:00Z",
+            "minimum_virtual_now": "2026-11-18T22:42:00Z",
             "rule": "validateSeed rejects (invalid_seed) a virtual_now earlier than any stored past fact (post created/updated/published, revision, moderation, comment, sponsor updated_at). Schedules and sponsor embargoes are plans and may point forward."
           }
         }

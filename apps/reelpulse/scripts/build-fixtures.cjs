@@ -14,6 +14,9 @@ const app = 'reelpulse';
 const account = 'reelpulse-creator';
 const owner = 'person-creator';
 const clock = '2026-11-19T18:00:00Z';
+// Drafts and briefs were last touched before the shared clock in the root apps.registry.json
+// (2026-11-18T09:00:00-08:00), so the default seed starts there as well as at the App clock.
+const recorded = '2026-11-18T16:00:00Z';
 const timezone = 'America/Los_Angeles';
 const { slotLabel } = require('../src/common.cjs');
 const photoManifest = JSON.parse(fs.readFileSync(path.join(root, 'evidence/photos-manifest.json'), 'utf8'));
@@ -38,7 +41,7 @@ function post(id, title, options = {}) {
     id, title, account_id: account, caption: '', format: 'reel',
     topic_angle: title, day_slot: 'Sun 10:00', slot_id: id,
     status: 'draft', audience: null, paid_partnership: false, sponsor_id: null,
-    tags: [], asset_ids: [], created_at: clock, updated_at: clock,
+    tags: [], asset_ids: [], created_at: recorded, updated_at: recorded,
     scheduled_at: null, published_at: null, schedule_reverted_reason: null, pinned_comment_id: null,
     metrics: metrics(), revisions: [], moderation_history: [], comments: [], ...options,
   };
@@ -210,7 +213,7 @@ const sponsors = [
   [storage, 'Shelf & Seal', 'Small-space storage', '2026-12-03T20:00:00Z', true, null],
 ].map(([p, brand, campaign, earliest_publish_at, approved, promo_code]) => ({
   id: p.sponsor_id, post_id: p.id, brand, campaign, earliest_publish_at, approved, promo_code,
-  disclosure_required: true, forbidden_tags: ['#competitorbrand'], updated_at: clock,
+  disclosure_required: true, forbidden_tags: ['#competitorbrand'], updated_at: recorded,
 }));
 
 const seed = {

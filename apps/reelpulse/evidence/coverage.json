@@ -1,6 +1,6 @@
 {
   "input": "datasets/history/seed.json",
-  "sha256": "6fe02fcfda5aa3e8f2b1a41c14edca58e6faaaae89e4ff9348867565634675b0",
+  "sha256": "569236bd0c166dad55bff1e1a869ab5c2555f4594129d88c97ecbf3c930ff2b6",
   "scope": "ReelPulse Environment evaluation dataset",
   "timezone": "America/Los_Angeles",
   "window": [
@@ -25,8 +25,8 @@
   "invalid": 0,
   "posts": 67,
   "sponsorships": 9,
-  "distinct_dates": 209,
-  "distinct_past_dates": 202,
+  "distinct_dates": 208,
+  "distinct_past_dates": 201,
   "distinct_planned_dates": 7,
   "earliest": "2025-01-07",
   "latest": "2026-12-15",
@@ -488,8 +488,8 @@
     {
       "month": "2026-11",
       "records": 44,
-      "distinct_dates": 17,
-      "past_dates": 14,
+      "distinct_dates": 16,
+      "past_dates": 13,
       "planned_dates": 3,
       "synthetic": 44,
       "mixed": 0,

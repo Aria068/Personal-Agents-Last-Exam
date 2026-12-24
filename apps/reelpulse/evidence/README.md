@@ -35,7 +35,7 @@ python3 skills/env/skills/env-real-data/scripts/check_real_data.py --app apps/re
 
 - **All records are synthetic.** Every post (with its comments) and every sponsorship brief is labelled `synthetic` with the approved-scope reason in [`data/labels.json`](data/labels.json). Nothing is labelled real or mixed and no outside page was collected; the earlier `mixed` labels and the claim of grounding in 1,265 collected posts were wrong and are removed, together with the example cards. Comments are listed as their own record kind in [`data/record-kinds.md`](data/record-kinds.md).
 - **env-real-data report:** [`data/real-data-report.md`](data/real-data-report.md) / [`.html`](data/real-data-report.html). The checker reports FAIL only because the public `posts` kind has no collection date or local collection, which is expected under the approved "No external collection" scope and explained in `data/record-kinds.md`. Its own leak scan of the seed finds nothing.
-- **Coverage:** [`coverage.md`](coverage.md) and [`coverage.json`](coverage.json): 607 dated fields on 209 distinct dates across all 24 months of 2025–2026, all synthetic. December 2026 has planned posts but no published post, because the clock is 2026-11-19.
+- **Coverage:** [`coverage.md`](coverage.md) and [`coverage.json`](coverage.json): 607 dated fields on 208 distinct dates across all 24 months of 2025–2026, all synthetic. December 2026 has planned posts but no published post, because the clock is 2026-11-19.
 - **Text realism:** each fixture post has its own title and caption, and spam comments read like real comment spam (invented handles and DMs) with no test domains such as `.invalid`.
 
 ## 4. Evaluation dataset

@@ -17,12 +17,12 @@ function runtimeRoot() {
 const { start } = require(path.join(runtimeRoot(), 'web/server.cjs'));
 const { Client } = require(path.join(runtimeRoot(), 'client.cjs'));
 
-function makeRegistry() {
+function makeRegistry(initialTime = '2026-11-19T18:00:00Z') {
   const parentDir = path.dirname(appDir);
   const regPath = path.join(parentDir, `.reelpulse-gui-test-${process.pid}-${Date.now()}.json`);
   fs.writeFileSync(regPath, JSON.stringify({
     schema_version: 1,
-    initial_time: '2026-11-19T18:00:00Z',
+    initial_time: initialTime,
     apps: [{ app_id: 'reelpulse', version: '1.0.0', path: path.basename(appDir) }],
   }));
   return regPath;
@@ -150,4 +150,27 @@ test('every sponsor brand and the default avatar has a recorded picture that mat
   for (const file of ['fixtures/minimal.json', 'datasets/history/seed.json'])
     for (const sp of JSON.parse(fs.readFileSync(path.join(appDir, file), 'utf8')).sponsors)
       assert.ok(brands.has(sp.brand), `${file}: ${sp.brand}`);
+});
+
+test('the default seed also starts at the shared registry clock', async () => {
+  // Infra starts every App on the time in the repository's apps.registry.json, before any task seed is loaded.
+  const shared = path.join(appDir, '../../apps.registry.json');
+  const sharedTime = fs.existsSync(shared)
+    ? JSON.parse(fs.readFileSync(shared, 'utf8')).initial_time
+    : '2026-11-18T09:00:00-08:00';
+  const appTime = JSON.parse(fs.readFileSync(path.join(appDir, 'fixtures/clock.json'), 'utf8')).initial_time;
+  for (const time of [sharedTime, appTime]) {
+    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reelpulse-shared-clock-'));
+    const registry = makeRegistry(time);
+    let host;
+    try {
+      host = await start({ app: 'reelpulse', registry, stateDir, run: 'reelpulse-shared-clock', profile: 'sandbox' });
+      assert.equal((await fetch(host.url + '/')).status, 200);
+      assert.equal((await host.client.call('reelpulse.posts.list', {})).status, 'ok');
+    } finally {
+      await host?.close();
+      fs.rmSync(registry, { force: true });
+      fs.rmSync(stateDir, { recursive: true, force: true });
+    }
+  }
 });

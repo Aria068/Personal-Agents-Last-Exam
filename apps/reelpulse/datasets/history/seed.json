@@ -39,7 +39,7 @@
       "forbidden_tags": [
         "#competitorbrand"
       ],
-      "updated_at": "2026-11-19T18:00:00Z"
+      "updated_at": "2026-11-18T16:00:00Z"
     },
     {
       "id": "sp-oat-lab",
@@ -53,7 +53,7 @@
       "forbidden_tags": [
         "#competitorbrand"
       ],
-      "updated_at": "2026-11-19T18:00:00Z"
+      "updated_at": "2026-11-18T16:00:00Z"
     },
     {
       "id": "sp-storage",
@@ -67,7 +67,7 @@
       "forbidden_tags": [
         "#competitorbrand"
       ],
-      "updated_at": "2026-11-19T18:00:00Z"
+      "updated_at": "2026-11-18T16:00:00Z"
     },
     {
       "id": "sp-h-2025-07a",
@@ -5662,8 +5662,8 @@
         "hike-slide-02",
         "hike-slide-03"
       ],
-      "created_at": "2026-11-19T18:00:00Z",
-      "updated_at": "2026-11-19T18:00:00Z",
+      "created_at": "2026-11-18T16:00:00Z",
+      "updated_at": "2026-11-18T16:00:00Z",
       "scheduled_at": null,
       "published_at": null,
       "schedule_reverted_reason": null,
@@ -5700,8 +5700,8 @@
         "coffee-cover-01",
         "coffee-frame-02"
       ],
-      "created_at": "2026-11-19T18:00:00Z",
-      "updated_at": "2026-11-19T18:00:00Z",
+      "created_at": "2026-11-18T16:00:00Z",
+      "updated_at": "2026-11-18T16:00:00Z",
       "scheduled_at": null,
       "published_at": null,
       "schedule_reverted_reason": null,
@@ -5735,8 +5735,8 @@
         "latte-slide-01",
         "latte-slide-02"
       ],
-      "created_at": "2026-11-19T18:00:00Z",
-      "updated_at": "2026-11-19T18:00:00Z",
+      "created_at": "2026-11-18T16:00:00Z",
+      "updated_at": "2026-11-18T16:00:00Z",
       "scheduled_at": null,
       "published_at": null,
       "schedule_reverted_reason": null,
@@ -5769,8 +5769,8 @@
       "asset_ids": [
         "matcha-cover-01"
       ],
-      "created_at": "2026-11-19T18:00:00Z",
-      "updated_at": "2026-11-19T18:00:00Z",
+      "created_at": "2026-11-18T16:00:00Z",
+      "updated_at": "2026-11-18T16:00:00Z",
       "scheduled_at": "2026-11-26T18:00:00Z",
       "published_at": null,
       "schedule_reverted_reason": null,
@@ -5803,8 +5803,8 @@
       "asset_ids": [
         "draft-storage-01"
       ],
-      "created_at": "2026-11-19T18:00:00Z",
-      "updated_at": "2026-11-19T18:00:00Z",
+      "created_at": "2026-11-18T16:00:00Z",
+      "updated_at": "2026-11-18T16:00:00Z",
       "scheduled_at": null,
       "published_at": null,
       "schedule_reverted_reason": null,
@@ -5837,8 +5837,8 @@
       "asset_ids": [
         "draft-journal-01"
       ],
-      "created_at": "2026-11-19T18:00:00Z",
-      "updated_at": "2026-11-19T18:00:00Z",
+      "created_at": "2026-11-18T16:00:00Z",
+      "updated_at": "2026-11-18T16:00:00Z",
       "scheduled_at": null,
       "published_at": null,
       "schedule_reverted_reason": null,
