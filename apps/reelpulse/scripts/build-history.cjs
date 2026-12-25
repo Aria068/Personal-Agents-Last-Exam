@@ -53,10 +53,30 @@ const SERIES_COVER_POSTS = {
   'post-h-2025-01a-brew': { asset_id: 'hist-brew', alt: 'Photograph of a glass French press of coffee beside a milk jug and an empty mug on a dark table.' },
   'post-h-2025-03a-brew': { asset_id: 'hist-aeropress', alt: 'Photograph of a hand pressing the plunger of an AeroPress into a glass carafe.' },
   'post-h-2025-01b-bean': { asset_id: 'hist-bean', alt: 'Close-up photograph of freshly roasted specialty coffee beans.' },
-  'post-h-2025-02a-kitchen': { asset_id: 'hist-kitchen', alt: 'Photograph of a compact home espresso machine on a kitchen counter.' },
   'post-h-2025-03b-cafe': { asset_id: 'hist-cafe', alt: 'Photograph of a small drum coffee roaster on a wooden floor inside a cafe, with the counter behind it.' },
   'post-h-2025-02b-myth': { asset_id: 'hist-myth', alt: 'Photograph of a freshly pulled espresso shot with golden crema in a white ceramic cup.' },
-  'post-h-2025-04a-trail': { asset_id: 'hist-trail', alt: 'Photograph of a scenic mountain ridge hiking trail under an open sky.' },
+  'post-h-2025-04a-trail': { asset_id: 'hist-trail', alt: 'Photograph of a footpath leading up a bare, rocky hill under a cloudy sky.' },
+  // Posts whose series cover would show the wrong brewer, object or place. The runtime lets a photo belong to
+  // one post only, so each has its own.
+  'post-h-2025-05a-kitchen': { asset_id: 'hist-kettle', alt: 'Photograph of an electric kettle with water boiling inside, on a kitchen counter against white tiles.' },
+  'post-h-2025-06a-brew': { asset_id: 'hist-coldbrew', alt: 'Photograph of a hand putting a glass jar of steeping coffee into a fridge.' },
+  'post-h-2025-06b-trail': { asset_id: 'hist-sunrise', alt: 'Photograph of low orange light on boulders at the top of a mountain ridge, with more ridges behind.' },
+  'post-h-2025-08b-cafe': { asset_id: 'hist-iced', alt: 'Photograph of a tall glass of layered iced coffee on a round wooden cafe table.' },
+  'post-h-2025-09a-brew': { asset_id: 'hist-moka', alt: 'Photograph of a metal moka pot on a lit gas burner, with a stovetop kettle behind it.' },
+  'post-h-2025-09b-trail': { asset_id: 'hist-larch', alt: 'Photograph of golden larches on a slope below a rocky mountain peak.' },
+  'post-h-2026-03a-brew': { asset_id: 'hist-pour', alt: 'Overhead photograph of a white dripper with a paper filter full of wet coffee grounds, between a coffee bag and a gooseneck kettle.' },
+  'post-h-2025-10a-kitchen': { asset_id: 'hist-tools', alt: 'Photograph of a coffee tamper, a coffee distributor and a small spray bottle in a row on a grey wooden table.' },
+  'post-h-2025-12a-brew': { asset_id: 'hist-kit', alt: 'Photograph of a white dripper standing on a blue and white patterned mug, on a cork mat.' },
+  'post-h-2026-02b-kitchen': { asset_id: 'hist-canister', alt: 'Photograph of a white coffee tin with a steel lid and a red rose on the front, against a blue wall.' },
+  'post-h-2026-03b-cafe': { asset_id: 'hist-bikecafe', alt: 'Photograph of two bicycles parked at the end of a cafe counter with an espresso machine and stacks of paper cups on it.' },
+  'post-h-2026-05a-kitchen': { asset_id: 'hist-grinder', alt: 'Close-up photograph looking down into the round burrs of a coffee grinder.' },
+  'post-h-2026-06a-brew': { asset_id: 'hist-latte', alt: 'Photograph of a tall glass of iced latte with a straw, beside a glass of water on a dark table.' },
+  'post-h-2026-02a-trail': { asset_id: 'hist-snowshoe', alt: 'Photograph of a pair of snowshoes standing upright in deep snow under a grey winter sun.' },
+  'post-h-2026-05b-trail': { asset_id: 'hist-meadow', alt: 'Photograph of a green hillside meadow covered with yellow wildflowers.' },
+  'post-h-2026-07a-cafe': { asset_id: 'hist-rooftop', alt: 'Photograph of a sunny roof terrace with deck chairs, small tables and closed parasols.' },
+  'post-h-2026-09a-brew': { asset_id: 'hist-clever', alt: 'Photograph of a clear plastic Clever dripper full of coffee, with a few beans beside it.' },
+  'post-h-2026-10b-cafe': { asset_id: 'hist-cupping', alt: 'Photograph of a woman working at a table covered with rows of white cupping bowls of coffee, in a room with a brick wall.' },
+  'post-h-2026-11b-trail': { asset_id: 'hist-frost', alt: 'Photograph of a path between frosted grass and bushes, with a person walking in the distance.' },
 };
 const photoManifest = read('evidence/photos-manifest.json');
 const photoById = new Map(photoManifest.photos.map(p => [p.asset_id, p]));
@@ -215,6 +235,7 @@ for (const a of [
   if (prev) prev.subjects = [...prev.subjects, ...a.subjects];
   else assetMap.set(a.asset_id, { ...a, subjects: [...a.subjects] });
 }
+const nPhotos = assetMap.size, nFixture = catalog.assets.length, nHistory = nPhotos - nFixture;
 const historyCatalog = {
   ...catalog,
   catalog_id: 'reelpulse-history-assets',
@@ -238,11 +259,11 @@ const dataset = {
   schema_version: 'pale.dataset.v1',
   dataset_id: DATASET_ID,
   version: '2.0.0',
-  description: 'ReelPulse 2025-2026 evaluation dataset: authored synthetic posts, comments, drafts and sponsorship briefs within the approved synthetic scope ("All records and media are synthetic", "No external collection"), 29 licensed Wikimedia Commons photographs (22 fixture assets and 7 history covers, under the 1 MiB bundle cap), and disclosure checks that follow the FTC Endorsement Guides. History posts without their own photograph show their series cover in the GUI instead of bundling more images.',
+  description: 'ReelPulse 2025-2026 evaluation dataset: authored synthetic posts, comments, drafts and sponsorship briefs within the approved synthetic scope ("All records and media are synthetic", "No external collection"), ' + `${nPhotos} licensed Wikimedia Commons photographs (${nFixture} fixture assets and ${nHistory} history photographs,` + ' under the 1 MiB bundle cap), and disclosure checks that follow the FTC Endorsement Guides. History posts without their own photograph show their series cover in the GUI where it fits their text.',
   record_source_ids: ['synthetic-posts', 'synthetic-private', 'ftc-endorsement-guides'],
   sources: historySources,
   transformations: [
-    'All 20 evaluation fixture posts and their 22 real Wikimedia Commons JPEG photographs are included unchanged alongside 7 history cover photographs (29 bundled Wikimedia Commons photographs in all).',
+    `All 20 evaluation fixture posts and their ${nFixture} real Wikimedia Commons JPEG photographs are included unchanged alongside ${nHistory} history photographs (${nPhotos} bundled Wikimedia Commons photographs in all).`,
     'History posts follow a two-a-month series plan (scripts/history-posts.json); all text is authored, none is copied or derived from a collected page.',
   ],
   expected_counts: { records: seed.posts.length, assets: historyCatalog.assets.length },

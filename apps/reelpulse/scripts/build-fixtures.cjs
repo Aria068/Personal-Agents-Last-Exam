@@ -223,7 +223,7 @@ const seed = {
 
 // Accurate descriptions of the actual Wikimedia Commons photographs (no invented elements).
 const ALT = {
-  'hike-slide-01': 'Photograph of a snow-capped mountain ridge at sunrise above evergreen trees and a hillside trail.',
+  'hike-slide-01': 'Photograph of a snow-capped mountain above a hillside with evergreen trees and a road.',
   'hike-slide-02': 'Photograph of a green front door of a residence between climbing plants on a cobbled street, with a blue address plaque on the wall beside the doorway.',
   'hike-slide-03': 'Photograph of a stainless steel insulated thermos jug beside a coffee storage tin and brew supplies.',
   'coffee-cover-01': 'Photograph of an electric conical burr coffee grinder on a dark countertop beside a coffee tin.',
@@ -243,8 +243,8 @@ const ALT = {
   'wed-carousel-01': 'Photograph of a pour-over coffee setup with a glass dripper and paper filter on a digital scale next to a black gooseneck kettle.',
   'fri-espresso-01': 'Photograph of an espresso shot pulling through a bottomless naked portafilter into a white ceramic cup.',
   'sun-storage-01': 'Close-up overhead photograph of dark roasted coffee beans stored inside a glass jar.',
-  'draft-storage-01': 'Cropped photograph of a compact home espresso maker and kitchen counter storage.',
-  'draft-journal-01': 'Cropped photograph of a French press coffee brew on a wooden table.',
+  'draft-storage-01': 'Photograph of glass storage jars with lids lined up on a wooden kitchen shelf.',
+  'draft-journal-01': 'Cropped photograph of a French press of coffee beside a milk jug and an empty mug on a dark table.',
 };
 
 const tools = require('../tools.json');
@@ -328,6 +328,7 @@ const sharedSources = [
     'Real photographs sourced from Wikimedia Commons under CC0, Public Domain, CC BY, and CC BY-SA licences; exact file URLs, authors, licences, and SHA-256 hashes indexed in evidence/photos-manifest.json.',
     'https://commons.wikimedia.org/',
     'CC0 / Public Domain / CC BY / CC BY-SA (per-file in evidence/photos-manifest.json)',
+    '2026-12-25T19:42:00Z',
   ),
   syntheticSource(
     'synthetic-posts',
@@ -363,7 +364,7 @@ write('contribution/dataset.json', {
   schema_version: 'pale.dataset.v1',
   dataset_id: 'reelpulse-dataset',
   version: '2.0.0',
-  description: 'ReelPulse smoke dataset: authored synthetic posts, comments, drafts and sponsorship briefs within the approved synthetic scope, 20 licensed Wikimedia Commons photographs, and disclosure checks that follow the FTC Endorsement Guides.',
+  description: 'ReelPulse smoke dataset: authored synthetic posts, comments, drafts and sponsorship briefs within the approved synthetic scope, 22 licensed Wikimedia Commons photographs, and disclosure checks that follow the FTC Endorsement Guides.',
   record_source_ids: ['synthetic-posts', 'synthetic-private', 'ftc-endorsement-guides'],
   sources: sharedSources,
   transformations: [

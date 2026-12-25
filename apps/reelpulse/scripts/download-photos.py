@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 APP_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = APP_DIR / "assets"
 MANIFEST_PATH = APP_DIR / "evidence" / "photos-manifest.json"
-UA = "PALE-ReelPulse-PhotoCollector/1.0 (https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam; research)"
+UA = "photo-collector/1.0"
 
 ALLOWED_LICENSES = (
     "cc0",
@@ -67,20 +67,50 @@ TARGETS = [
     ("wed-carousel-01", ["pour over coffee", "V60 coffee", "coffee dripper filter"], "any"),
     ("fri-espresso-01", ["bottomless portafilter", "naked portafilter", "espresso extraction"], "any"),
     ("sun-storage-01", ["coffee beans jar", "coffee canister", "coffee beans glass"], "any"),
-    # 6 history series cover photos
+    ("draft-storage-01", ["File:Container storage at a kitchen pantry with different types of food items in jars and bottles at home.jpg"], "any"),
+    # history series cover photos
     ("hist-brew", ["File:Day 228- French Press (7981083943).jpg"], "any"),
-    ("hist-bean", ["roasted coffee beans", "coffee beans closeup"], "any"),
-    ("hist-kitchen", ["home espresso machine", "espresso machine kitchen", "coffee corner"], "any"),
+    ("hist-bean", ["File:Roasted coffee beans.jpg"], "any"),
     ("hist-cafe", ["File:Last Stand Coffee Roaster (Eugene, Oregon).jpg"], "any"),
-    ("hist-myth", ["espresso shot crema cup", "light dark roast coffee beans", "cappuccino espresso cup"], "any"),
-    ("hist-trail", ["hiking trail mountain", "forest hiking trail", "mountain sunrise trail"], "any"),
+    ("hist-myth", ["File:Espresso shot in a cappuccino cup.jpg"], "any"),
+    ("hist-trail", ["File:Hiking trail on Námafjall Mountain, Iceland, 20240716 1130 1348.jpg"], "any"),
     ("hist-aeropress", ["File:Brewing Coffee with AeroPress.jpg"], "any"),
+    # history posts whose series cover would show the wrong thing
+    ("hist-pour", ["File:Tasty Coffee pourover V60 bloom 2025.jpg"], "any"),
+    ("hist-moka", ["File:Percolator coffee and kettle on the stove top.jpg"], "any"),
+    ("hist-clever", ["File:Clever Dripper.jpg"], "any"),
+    ("hist-coldbrew", ["File:Preparation of cold brew coffee 08.jpg"], "any"),
+    ("hist-kettle", ["File:Kettle (4141300920).jpg"], "any"),
+    ("hist-iced", ["File:Iced Coffee in Glass - Sunshine Coffee - Laramie Cafe (53838344552).jpg"], "any"),
+    ("hist-rooftop", ["File:2021 Maastricht, Eiffelgebouw, Bold (2).jpg"], "any"),
+    ("hist-cupping", ["File:Coffee Cupping-2.jpg"], "any"),
+    ("hist-sunrise", ["File:Sunrise on the ridge near McClellan Peak.jpg"], "any"),
+    ("hist-larch", ["File:Grindstone Mountain in the early morning from Lake Edna.jpg"], "any"),
+    ("hist-snowshoe", ["File:The sun barely poking through the winter clouds while snowshoeing on Bentley Lake. - panoramio.jpg"], "any"),
+    ("hist-meadow", ["File:Coreopsis, Wichita Mountains Wildlife Refuge.jpg"], "any"),
+    ("hist-frost", ["File:Frosty path - geograph.org.uk - 644556.jpg"], "any"),
+    ("hist-kit", ["File:Hario V60 dripper (30519007832).jpg"], "any"),
+    ("hist-latte", ["File:Iced latte, Camel's Joint @Fort, Mombasa, 2025 (01).jpg"], "any"),
+    ("hist-bikecafe", ["File:London Velo, a cycling cafe on Deptford High Street (20008357816).jpg"], "any"),
+    ("hist-tools", ["File:Tools for brewing espresso.jpg"], "any"),
+    ("hist-canister", ["File:Brabantia Canister Decor Rose 1967.JPG"], "any"),
+    ("hist-grinder", ["File:Conical Burr Grinder.jpg"], "any"),
 ]
+
+# The posts' pictures share one 1 MiB bundle, so the photos added later are stored a little smaller.
+# The page never shows a photo taller than 420 px.
+MAX_WIDTH = 480
+SMALL_WIDTH = 340
+SMALL = {"draft-storage-01", "hist-aeropress", "hist-pour", "hist-moka", "hist-clever", "hist-coldbrew", "hist-kettle", "hist-iced",
+         "hist-rooftop", "hist-cupping", "hist-sunrise", "hist-larch", "hist-snowshoe", "hist-meadow", "hist-frost",
+         "hist-brew", "hist-bean", "hist-cafe", "hist-myth", "hist-trail", "hist-kit", "hist-latte", "hist-bikecafe", "hist-tools", "hist-canister", "hist-grinder"}
 
 # Disclosed edits. hike-slide-02 must show a residence address as a privacy cue, but no real
 # building's address may appear, so a plaque with an invented address is drawn beside the door.
 EDITS = {
     "hike-slide-02": {"plaque": "14 Quillberry Row", "note": "Edited: an address plaque with an invented address (14 Quillberry Row) was added beside the door; the doorway photograph is otherwise unchanged."},
+    # The left of this photo shows a real cafe's name and its staff. "crop" is left, top, right, bottom as fractions.
+    "hist-bikecafe": {"crop": (0.67, 0.36, 0.96, 0.92), "note": "Edited: cropped to the bicycles and the end of the counter, which leaves out the cafe's name and its staff."},
 }
 
 
@@ -180,7 +210,7 @@ def draw_plaque(img, text):
     return img
 
 
-def download_and_normalize(thumb_url: str, dest: Path, edit=None) -> tuple[int, int, int, str]:
+def download_and_normalize(thumb_url: str, dest: Path, edit=None, max_width=MAX_WIDTH, quality=78) -> tuple[int, int, int, str]:
     raw = None
     for attempt in range(4):
         try:
@@ -194,15 +224,19 @@ def download_and_normalize(thumb_url: str, dest: Path, edit=None) -> tuple[int, 
                 continue
             raise
     img = Image.open(io.BytesIO(raw)).convert("RGB")
-    # Resize cleanly to max 480px wide preserving natural aspect ratio (never cropping/distorting)
+    if edit and edit.get("crop"):
+        w, h = img.size
+        x0, y0, x1, y1 = edit["crop"]
+        img = img.crop((round(w * x0), round(h * y0), round(w * x1), round(h * y1)))
+    # Resize cleanly to max_width preserving natural aspect ratio (only a disclosed EDITS crop cuts anything off)
     w, h = img.size
-    if w > 480:
-        nh = max(1, round(h * (480 / w)))
-        img = img.resize((480, nh), Image.LANCZOS)
+    if w > max_width:
+        nh = max(1, round(h * (max_width / w)))
+        img = img.resize((max_width, nh), Image.LANCZOS)
     if edit and edit.get("plaque"):
         img = draw_plaque(img, edit["plaque"])
     buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=78, optimize=True)
+    img.save(buf, format="JPEG", quality=quality, optimize=True)
     out_bytes = buf.getvalue()
     dest.write_bytes(out_bytes)
     sha = hashlib.sha256(out_bytes).hexdigest()
@@ -233,7 +267,7 @@ def build_contact_sheet(entries: list, out_path: Path):
 # Pictures for the invented sponsor brands: square crops, no real logo. Three reuse a bundled photograph;
 # Oat Lab has its own download. (brand, file, asset_id or None, crop box, what it shows)
 GUI_PICTURES = [
-    ("Roastcraft", "gui/brands/roastcraft.jpg", "hist-cafe", (75, 60, 375, 360), "Drum coffee roaster"),
+    ("Roastcraft", "gui/brands/roastcraft.jpg", "hist-cafe", (53, 43, 265, 255), "Drum coffee roaster"),
     ("Oat Lab", "gui/brands/oat-lab.jpg", None, (0, 234, 960, 1194), "Glass of oat milk standing on oats"),
     ("Shelf & Seal", "gui/brands/shelf-and-seal.jpg", "sun-storage-01", (90, 30, 353, 293), "Glass jar of coffee beans"),
     ("Kettle & Co", "gui/brands/kettle-and-co.jpg", "wed-carousel-01", (264, 80, 440, 256), "Gooseneck kettle"),
@@ -300,7 +334,8 @@ def main():
             existing[e["asset_id"]] = e
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    used_titles = {e["commons_file"] for aid, e in existing.items() if aid not in only_set}
+    # draft-journal-01 is a crop of the hist-brew photo, so its file stays free for hist-brew.
+    used_titles = {e["commons_file"] for aid, e in existing.items() if aid not in only_set and aid != "draft-journal-01"}
     entries = []
     total_bytes = 0
 
@@ -323,7 +358,8 @@ def main():
             raise RuntimeError(f"Could not find permissive Wikimedia Commons photo for {asset_id}")
         used_titles.add(found["title"])
         dest = ASSETS_DIR / f"{asset_id}.jpg"
-        w, h, nbytes, sha = download_and_normalize(found["thumb_url"], dest, EDITS.get(asset_id))
+        w, h, nbytes, sha = download_and_normalize(found["thumb_url"], dest, EDITS.get(asset_id),
+                                                     *((SMALL_WIDTH, 70) if asset_id in SMALL else ()))
         total_bytes += nbytes
         entry = {
             "asset_id": asset_id,
@@ -338,6 +374,7 @@ def main():
             "height": h,
             "bytes": nbytes,
             "sha256": sha,
+            "collected_at": time.strftime("%Y-%m-%d", time.gmtime()),
         }
         if asset_id in EDITS:
             entry["edited"] = EDITS[asset_id]["note"]
@@ -345,10 +382,17 @@ def main():
         print(f"OK {asset_id:18s} {w}x{h} {nbytes:6d}B  [{found['license']}]  {found['title']}")
         time.sleep(0.75)
 
+    # draft-journal-01 is a hand-made crop with no download target: keep its record.
+    targets = {t[0] for t in TARGETS}
+    for asset_id, entry in existing.items():
+        if asset_id not in targets and (APP_DIR / entry["local_path"]).exists():
+            entries.append(entry)
+            total_bytes += entry["bytes"]
+
     MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST_PATH.write_text(json.dumps({
         "schema_version": "reelpulse.photos-manifest.v1",
-        "collected_at": "2026-12-14",
+        "collected_at": max([e.get("collected_at", "") for e in entries] + ["2026-12-14"]),
         "source_uri": "https://commons.wikimedia.org/",
         "count": len(entries),
         "total_bytes": total_bytes,

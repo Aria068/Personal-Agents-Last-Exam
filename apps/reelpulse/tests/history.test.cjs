@@ -125,7 +125,10 @@ test('the dataset loads coherently at any clock in 2025-01-01..2026-12-31', () =
     assert.equal(out.dataset.expected_counts.records, data.posts.length);
     assert.equal(out.dataset.expected_counts.assets, out.catalog.assets.length);
     const ids = new Set(data.posts.map(p => p.id));
-    assert.ok(out.catalog.assets.every(a => ids.has(a.subjects[0].object_id)), at);
+    assert.ok(out.catalog.assets.every(a => a.subjects.length && a.subjects.every(x => ids.has(x.object_id))), at);
+    // Posts can share a photo: it is there as soon as the first of them exists.
+    const photos = new Map(out.catalog.assets.map(a => [a.asset_id, a.subjects.map(x => x.object_id)]));
+    for (const p of data.posts) for (const id of p.asset_ids) assert.ok(photos.get(id)?.includes(p.id), `${at} ${p.id} ${id}`);
     for (const p of data.posts) {
       if (t < Date.parse(clock) && p.status === 'scheduled') assert.ok(Date.parse(p.scheduled_at) > t, `${at} ${p.id}`);
       for (const c of p.comments) if (c.parent_comment_id) assert.ok(p.comments.some(x => x.id === c.parent_comment_id));

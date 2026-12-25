@@ -397,9 +397,7 @@
         "#smallkitchen",
         "#coffeecorner"
       ],
-      "asset_ids": [
-        "hist-kitchen"
-      ],
+      "asset_ids": [],
       "created_at": "2025-02-01T17:50:00Z",
       "updated_at": "2025-02-11T16:36:00Z",
       "scheduled_at": null,
@@ -1101,7 +1099,9 @@
         "#smallkitchen",
         "#cleaning"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-kettle"
+      ],
       "created_at": "2025-05-03T04:00:00Z",
       "updated_at": "2025-05-13T01:43:00Z",
       "scheduled_at": null,
@@ -1367,7 +1367,9 @@
         "#coldbrew",
         "#homebrew"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-coldbrew"
+      ],
       "created_at": "2025-06-07T23:06:00Z",
       "updated_at": "2025-06-12T20:51:00Z",
       "scheduled_at": null,
@@ -1480,7 +1482,9 @@
         "#trailcoffee",
         "#sunrise"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-sunrise"
+      ],
       "created_at": "2025-06-14T05:59:00Z",
       "updated_at": "2025-06-23T16:52:00Z",
       "scheduled_at": null,
@@ -1968,7 +1972,9 @@
         "#cafevisit",
         "#icedcoffee"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-iced"
+      ],
       "created_at": "2025-08-20T18:51:00Z",
       "updated_at": "2025-08-27T13:55:00Z",
       "scheduled_at": null,
@@ -2091,7 +2097,9 @@
         "#mokapot",
         "#homebrew"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-moka"
+      ],
       "created_at": "2025-09-14T13:18:00Z",
       "updated_at": "2025-09-16T23:43:00Z",
       "scheduled_at": null,
@@ -2219,7 +2227,9 @@
         "#trailcoffee",
         "#autumn"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-larch"
+      ],
       "created_at": "2025-09-20T22:29:00Z",
       "updated_at": "2025-09-28T00:30:00Z",
       "scheduled_at": null,
@@ -2322,7 +2332,9 @@
         "#smallkitchen",
         "#coffeecorner"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-tools"
+      ],
       "created_at": "2025-10-04T04:09:00Z",
       "updated_at": "2025-10-14T16:33:00Z",
       "scheduled_at": null,
@@ -2709,7 +2721,9 @@
         "#giftideas",
         "#pourover"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-kit"
+      ],
       "created_at": "2025-11-29T18:21:00Z",
       "updated_at": "2025-12-03T02:46:00Z",
       "scheduled_at": null,
@@ -3206,7 +3220,9 @@
         "#trailcoffee",
         "#winterhike"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-snowshoe"
+      ],
       "created_at": "2026-02-02T15:34:00Z",
       "updated_at": "2026-02-09T04:46:00Z",
       "scheduled_at": null,
@@ -3309,7 +3325,9 @@
         "#smallkitchen",
         "#storage"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-canister"
+      ],
       "created_at": "2026-02-21T12:20:00Z",
       "updated_at": "2026-03-03T12:53:00Z",
       "scheduled_at": null,
@@ -3437,7 +3455,9 @@
         "#pourover",
         "#homebrew"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-pour"
+      ],
       "created_at": "2026-03-05T02:13:00Z",
       "updated_at": "2026-03-11T19:56:00Z",
       "scheduled_at": null,
@@ -3575,7 +3595,9 @@
         "#cafevisit",
         "#localcoffee"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-bikecafe"
+      ],
       "created_at": "2026-03-18T03:19:00Z",
       "updated_at": "2026-03-23T04:09:00Z",
       "scheduled_at": null,
@@ -3941,7 +3963,9 @@
         "#smallkitchen",
         "#cleaning"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-grinder"
+      ],
       "created_at": "2026-04-28T14:51:00Z",
       "updated_at": "2026-05-05T15:26:00Z",
       "scheduled_at": null,
@@ -4054,7 +4078,9 @@
         "#trailcoffee",
         "#spring"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-meadow"
+      ],
       "created_at": "2026-05-09T15:50:00Z",
       "updated_at": "2026-05-19T21:40:00Z",
       "scheduled_at": null,
@@ -4157,7 +4183,9 @@
         "#icedlatte",
         "#homebrew"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-latte"
+      ],
       "created_at": "2026-05-28T19:59:00Z",
       "updated_at": "2026-06-03T04:17:00Z",
       "scheduled_at": null,
@@ -4434,7 +4462,9 @@
         "#cafevisit",
         "#summer"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-rooftop"
+      ],
       "created_at": "2026-06-30T18:37:00Z",
       "updated_at": "2026-07-06T02:49:00Z",
       "scheduled_at": null,
@@ -4775,7 +4805,9 @@
         "#cleverdripper",
         "#homebrew"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-clever"
+      ],
       "created_at": "2026-09-06T02:53:00Z",
       "updated_at": "2026-09-11T12:51:00Z",
       "scheduled_at": null,
@@ -5149,7 +5181,9 @@
         "#cafevisit",
         "#cupping"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-cupping"
+      ],
       "created_at": "2026-10-20T19:46:00Z",
       "updated_at": "2026-10-28T14:37:00Z",
       "scheduled_at": null,
@@ -5380,7 +5414,9 @@
         "#trailcoffee",
         "#winterhike"
       ],
-      "asset_ids": [],
+      "asset_ids": [
+        "hist-frost"
+      ],
       "created_at": "2026-11-12T04:14:00Z",
       "updated_at": "2026-11-17T22:20:00Z",
       "scheduled_at": null,

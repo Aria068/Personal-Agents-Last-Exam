@@ -28,7 +28,7 @@ const TOOLS = {
 const SERIES_FALLBACK_PHOTO = {
   'slot-h-tue-brew': '/hist-brew.jpg',
   'slot-h-thu-bean': '/hist-bean.jpg',
-  'slot-h-sat-kitchen': '/hist-kitchen.jpg',
+  'slot-h-sat-kitchen': '/wed-carousel-01.jpg',
   'slot-h-sun-cafe': '/hist-cafe.jpg',
   'slot-h-wed-myth': '/hist-myth.jpg',
   'slot-h-sat-trail': '/hist-trail.jpg',

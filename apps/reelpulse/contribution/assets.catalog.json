@@ -45,7 +45,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Photograph of a snow-capped mountain ridge at sunrise above evergreen trees and a hillside trail. Photo: NPS Photo (Wikimedia Commons) (Public domain)."
+        "alt_text": "Photograph of a snow-capped mountain above a hillside with evergreen trees and a road. Photo: NPS Photo (Wikimedia Commons) (Public domain)."
       },
       "media": {
         "image": {
@@ -485,18 +485,18 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Cropped photograph of a compact home espresso maker and kitchen counter storage. Photo: User Mike1024 on en.wikipedia (Wikimedia Commons) (Public domain)."
+        "alt_text": "Photograph of glass storage jars with lids lined up on a wooden kitchen shelf. Photo: Shixart1985 (Wikimedia Commons) (CC BY 2.0)."
       },
       "media": {
         "image": {
-          "width": 382,
-          "height": 394
+          "width": 340,
+          "height": 227
         }
       },
       "extensions": [],
       "integrity": {
-        "bytes": 25880,
-        "sha256": "1717bf4fe75b24c22b2c47bee85f5d77f279f5de15ff408485afffe0f9faa279"
+        "bytes": 14256,
+        "sha256": "c23c8e3c80c18547ffedf6b887efc680934323c469ca294fe6d684f809d744d5"
       }
     },
     {
@@ -540,7 +540,7 @@
         "rule": "parent_object"
       },
       "presentation": {
-        "alt_text": "Cropped photograph of a French press coffee brew on a wooden table. Photo: Sodanie Chea from Norwalk, Ca, United States (Wikimedia Commons) (CC BY 2.0)."
+        "alt_text": "Cropped photograph of a French press of coffee beside a milk jug and an empty mug on a dark table. Photo: Sodanie Chea from Norwalk, Ca, United States (Wikimedia Commons) (CC BY 2.0)."
       },
       "media": {
         "image": {

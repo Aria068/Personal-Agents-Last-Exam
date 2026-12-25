@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "reelpulse-dataset",
   "version": "2.0.0",
-  "description": "ReelPulse smoke dataset: authored synthetic posts, comments, drafts and sponsorship briefs within the approved synthetic scope, 20 licensed Wikimedia Commons photographs, and disclosure checks that follow the FTC Endorsement Guides.",
+  "description": "ReelPulse smoke dataset: authored synthetic posts, comments, drafts and sponsorship briefs within the approved synthetic scope, 22 licensed Wikimedia Commons photographs, and disclosure checks that follow the FTC Endorsement Guides.",
   "record_source_ids": [
     "synthetic-posts",
     "synthetic-private",
@@ -30,7 +30,7 @@
       "license": "CC0 / Public Domain / CC BY / CC BY-SA (per-file in evidence/photos-manifest.json)",
       "usage": "permitted",
       "collection": {
-        "collected_at": "2026-12-14T20:55:00Z",
+        "collected_at": "2026-12-25T19:42:00Z",
         "method": "public_api_snapshot"
       },
       "generation": null

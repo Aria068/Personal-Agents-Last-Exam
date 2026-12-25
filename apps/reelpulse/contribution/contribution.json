@@ -224,7 +224,7 @@
       "version": "1",
       "required": false,
       "data": {
-        "description": "Delivery evaluation dataset, 2025-01-01 to 2026-12-31: authored synthetic posts, comments and sponsorship briefs within the approved synthetic scope, with 29 Wikimedia Commons photographs. fixtures/minimal.json stays the default smoke seed.",
+        "description": "Delivery evaluation dataset, 2025-01-01 to 2026-12-31: authored synthetic posts, comments and sponsorship briefs within the approved synthetic scope, with 47 Wikimedia Commons photographs. fixtures/minimal.json stays the default smoke seed.",
         "seed": "datasets/history/seed.json",
         "dataset": "datasets/history/dataset.json",
         "catalog": "datasets/history/assets.catalog.json",

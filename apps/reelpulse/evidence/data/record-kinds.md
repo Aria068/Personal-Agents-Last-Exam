@@ -15,6 +15,6 @@ How the seed was chosen: all records are authored by `scripts/build-fixtures.cjs
 
 The product's own count for the same query: not applicable; the account is invented.
 
-Pictures (the only real material): 29 Wikimedia Commons photographs used as post media (MCP assets, `evidence/photos-manifest.json`).
+Pictures (the only real material): 47 Wikimedia Commons photographs used as post media (MCP assets, `evidence/photos-manifest.json`).
 
 Advisory notes and exceptions: `check_real_data.py` reports that the public posts kind has no collection date and no local collection statistics. That is expected for this App: the approved proposal rules out external collection, so the honest values are zero collected and all synthetic. The full-window coverage is in `evidence/coverage.md`.

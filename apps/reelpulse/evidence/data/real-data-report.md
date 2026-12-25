@@ -1,6 +1,6 @@
 # Real data: reelpulse mirroring Instagram Professional Dashboard & TikTok Studio
 
-Collected sources (dataset.json): ftc-endorsement-guides (2026-12-14), wikimedia-commons-photos (2026-12-14)
+Collected sources (dataset.json): ftc-endorsement-guides (2026-12-14), wikimedia-commons-photos (2026-12-25)
 
 | Record kind | Month | real | mixed | filled | synthetic | Check |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
