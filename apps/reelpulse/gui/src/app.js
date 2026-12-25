@@ -152,9 +152,11 @@ const state = {
   gridFilter: 'all',
   commentFilter: 'all',
   slideIndex: 0,
+  circleDrafts: new Map(), // person id -> { circle?, sharing? } choices not saved yet
   replyDrafts: new Map(), // 'post/comment' -> { text, error } of replies being written
   statusText: '',
   statusError: false,
+  statusVersion: '', // account version the status line belongs to
   ticket: 0,
 };
 
@@ -215,6 +217,20 @@ function fmtDate(iso) {
   }).format(d);
 }
 
+// Why a sponsor change cancelled a schedule, by stored reason.
+const CANCELLED_WHY = {
+  SPONSOR_NOT_APPROVED: 'the sponsor approval was withdrawn',
+  SPONSOR_EMBARGO: 'the sponsor moved the earliest publish time past it',
+  DISCLOSURE_REQUIRED: 'the sponsor now requires the Paid Partnership label',
+  FORBIDDEN_TAG: 'the sponsor no longer allows one of its hashtags',
+};
+function cancelledText(post) {
+  if (post.status !== 'draft' || !post.schedule_reverted_reason) return '';
+  const rev = (post.revisions || []).findLast(r => r.action.startsWith('schedule_reverted_'));
+  const why = Object.hasOwn(CANCELLED_WHY, post.schedule_reverted_reason) ? CANCELLED_WHY[post.schedule_reverted_reason] : 'the sponsor changed its terms';
+  return `Schedule cancelled${rev ? ` on ${fmtDate(rev.at)} PT` : ''}: ${why}.`;
+}
+
 function coverUrlFor(post) {
   if (post.asset_ids && post.asset_ids.length > 0) {
     return '/' + encodeURIComponent(post.asset_ids[0]) + '.jpg';
@@ -243,6 +259,7 @@ function navigate(path) {
     history.pushState(null, '', target);
   }
   state.slideIndex = 0;
+  state.circleDrafts.clear();
   reloadAll();
 }
 
@@ -254,13 +271,24 @@ function renderNotFound(main, what = 'page') {
     el('a', { class: 'btn primary', href: '/', onclick: ev => { ev.preventDefault(); navigate('/'); } }, 'Back to profile')));
 }
 
+const IDLE_STATUS = 'Up to date';
+const isIdle = msg => !msg || msg === IDLE_STATUS || msg === 'Syncing...';
+const versionKey = () => JSON.stringify(state.version);
+
+// A status line is about the data it was written for; once newer data is read it may be untrue.
+function dropOldStatus() {
+  if (state.statusText && state.statusVersion !== versionKey()) setStatus(IDLE_STATUS);
+}
+
 function setStatus(msg, isErr = false) {
+  state.statusVersion = versionKey();
   state.statusText = msg;
   state.statusError = isErr;
   const elStatus = document.getElementById('rp-status');
   if (elStatus) {
     elStatus.textContent = msg;
     elStatus.dataset.error = isErr ? 'true' : 'false';
+    elStatus.dataset.idle = isIdle(msg) ? 'true' : 'false';
   }
 }
 
@@ -274,6 +302,23 @@ async function reloadAfterError(err) {
   if (OUTDATED_CODES.has(err?.code)) await reloadAll();
   setError(err);
 }
+
+// Runs an action once: the button is off while it runs, and the second click of a double click
+// is ignored even if the page was redrawn in between.
+const runOnce = action => async ev => {
+  const btn = ev.currentTarget;
+  if (btn.disabled || ev.detail > 1) return;
+  btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
+  try {
+    await action();
+  } catch (err) {
+    await reloadAfterError(err);
+  } finally {
+    btn.disabled = false;
+    btn.removeAttribute('aria-busy');
+  }
+};
 
 async function refreshCore() {
   const disc = await request('/api/tools');
@@ -301,6 +346,7 @@ function runSearch(text) {
 }
 
 function buildShell(route) {
+  dropOldStatus();
   const navItems = [
     { id: 'profile', label: 'Profile', path: '/', count: state.posts.length },
     { id: 'planner', label: 'Planner', path: '/planner', count: state.posts.filter(p => p.status !== 'published').length },
@@ -376,7 +422,7 @@ function buildShell(route) {
   const statusBar = el(
     'div',
     { class: 'rp-status-bar' },
-    el('p', { id: 'rp-status', class: 'rp-status', role: 'status', 'data-error': state.statusError ? 'true' : 'false' }, state.statusText || 'Up to date')
+    el('p', { id: 'rp-status', class: 'rp-status', role: 'status', 'data-error': state.statusError ? 'true' : 'false', 'data-idle': isIdle(state.statusText) ? 'true' : 'false' }, state.statusText || IDLE_STATUS)
   );
 
   const mSearch = el('input', {
@@ -559,6 +605,7 @@ async function renderPostDetail(main, postId, ticket) {
   }
   if (ticket !== state.ticket) return;
   const post = postRes.item;
+  dropOldStatus();
   document.title = `${post.title} · ReelPulse`;
 
   let comments = post.comments || [];
@@ -768,31 +815,28 @@ async function renderPostDetail(main, postId, ticket) {
               ? el('button', {
                   type: 'button',
                   class: 'btn small',
-                  onclick: async () => {
-                    try {
-                      await callTool(TOOLS.commentHide, { post_id: post.id, comment_id: c.id });
-                      await reloadAll('Comment hidden.');
-                    } catch (err) { await reloadAfterError(err); }
-                  },
+                  onclick: runOnce(async () => {
+                    await callTool(TOOLS.commentHide, { post_id: post.id, comment_id: c.id });
+                    await reloadAll('Comment hidden.');
+                  }),
                 }, 'Hide')
               : null,
             !c.hidden && !c.pinned && post.status === 'published' && hasTool(TOOLS.commentPin)
               ? el('button', {
                   type: 'button',
                   class: 'btn small',
-                  onclick: async () => {
-                    try {
-                      await callTool(TOOLS.commentPin, { post_id: post.id, comment_id: c.id });
-                      await reloadAll('Comment pinned. It now shows first.');
-                    } catch (err) { await reloadAfterError(err); }
-                  },
+                  onclick: runOnce(async () => {
+                    await callTool(TOOLS.commentPin, { post_id: post.id, comment_id: c.id });
+                    await reloadAll('Comment pinned. It now shows first.');
+                  }),
                 }, 'Pin')
               : null,
             !c.hidden && post.status === 'published' && hasTool(TOOLS.commentReply)
               ? el('button', {
                   type: 'button',
                   class: 'btn small',
-                  onclick: () => {
+                  onclick: ev => {
+                    if (ev.detail > 1) return; // a double click opens the form, it does not close it again
                     if (replyBox.children.length) {
                       state.replyDrafts.delete(draftKey);
                       replyBox.replaceChildren();
@@ -833,17 +877,18 @@ async function renderPostDetail(main, postId, ticket) {
         'div',
         { class: 'u11' },
         post.published_at
-          ? `Published ${fmtDate(post.published_at)} PT`
+          ? `Published ${fmtDate(post.published_at)} PT${comments.some(c => Date.parse(c.created_at) < Date.parse(post.published_at)) ? ' · Was published before; earlier comments are kept' : ''}`
           : post.scheduled_at
             ? `Scheduled for ${fmtDate(post.scheduled_at)} PT`
             : `Draft · Last updated ${fmtDate(post.updated_at)} PT`
       ),
+      cancelledText(post) ? el('div', { class: 'cancelled-note' }, `${cancelledText(post)} Check the sponsor terms, then schedule it again.`) : null,
       sponsor
         ? el(
             'div',
             { class: 'u12' },
             el('strong', {}, `Brand partner: ${sponsor.brand}`),
-            ` · ${sponsor.campaign} · ${sponsor.approved ? 'Approved' : 'Pending approval'} · Earliest publish: ${fmtDate(sponsor.earliest_publish_at)}`,
+            ` · ${sponsor.campaign} · ${sponsor.approved ? 'Approved' : 'Pending approval'} · Earliest publish: ${fmtDate(sponsor.earliest_publish_at)} PT`,
             sponsor.promo_code ? ` · Code: ${sponsor.promo_code}` : ''
           )
         : null,
@@ -911,6 +956,7 @@ function renderPlanner(main) {
   const planned = state.posts.filter(p => p.status !== 'published' && postMatches(p, state.query));
   const scheduled = planned.filter(p => p.status === 'scheduled').sort((a, b) => Date.parse(a.scheduled_at || 0) - Date.parse(b.scheduled_at || 0));
   const drafts = planned.filter(p => p.status === 'draft');
+  const disclosureRequired = p => state.sponsors.some(s => s.id === p.sponsor_id && s.disclosure_required);
 
   const head = el(
     'div',
@@ -953,11 +999,13 @@ function renderPlanner(main) {
                       );
                     })()),
                     el('td', { 'data-label': 'Format' }, label(FORMAT_LABEL, p.format)),
-                    el('td', { 'data-label': 'Publish time' }, p.scheduled_at ? `${fmtDate(p.scheduled_at)} PT` : 'Not scheduled'),
+                    el('td', { 'data-label': 'Publish time' }, p.scheduled_at ? `${fmtDate(p.scheduled_at)} PT` : el('div', {}, 'Not scheduled', cancelledText(p) ? el('div', { class: 'cancelled-note' }, cancelledText(p)) : null)),
                     el(
                       'td',
                       { 'data-label': 'Audience' },
-                      p.paid_partnership ? el('span', { class: 'badge sponsor' }, 'Paid partnership') : p.sponsor_id ? el('span', { class: 'badge danger' }, 'Disclosure missing') : el('span', { class: 'badge' }, p.audience ? label(AUDIENCE_LABEL, p.audience) : 'Not set')
+                      el('div', { class: 'u9' },
+                        p.paid_partnership ? el('span', { class: 'badge sponsor' }, 'Paid partnership') : disclosureRequired(p) ? el('span', { class: 'badge danger' }, 'Disclosure missing') : null,
+                        el('span', { class: 'badge' }, p.audience ? label(AUDIENCE_LABEL, p.audience) : 'Audience not set'))
                     ),
                     el(
                       'td',
@@ -1010,7 +1058,7 @@ function renderSponsors(main) {
               'div',
               { class: 'u18' },
               el('div', {}, el('strong', {}, 'Disclosure: '), sp.disclosure_required ? 'Paid partnership label required' : 'Optional'),
-              el('div', {}, el('strong', {}, 'Embargo lifts: '), fmtDate(sp.earliest_publish_at)),
+              el('div', {}, el('strong', {}, 'Embargo lifts: '), `${fmtDate(sp.earliest_publish_at)} PT`),
               el('div', {}, el('strong', {}, 'Forbidden tags: '), (sp.forbidden_tags || []).join(', ') || 'None'),
               sp.promo_code ? el('div', {}, el('strong', {}, 'Promo code: '), sp.promo_code) : null
             ),
@@ -1021,7 +1069,8 @@ function renderSponsors(main) {
                   el('span', { class: 'u20' },
                     coverUrlFor(p) ? el('img', { class: 'rp-thumb-mini', src: coverUrlFor(p), alt: p.title }) : null,
                     el('strong', { class: 'u21' }, p.title),
-                    el('span', { class: `badge ${p.status} u2` }, label(STATUS_LABEL, p.status))),
+                    el('span', { class: `badge ${p.status} u2` }, label(STATUS_LABEL, p.status)),
+                    cancelledText(p) ? el('span', { class: 'cancelled-note' }, cancelledText(p)) : null),
                   el('button', { type: 'button', class: 'btn small', onclick: () => navigate('/posts/' + encodeURIComponent(p.id)) }, 'View Post')
                 )
               : null
@@ -1097,15 +1146,21 @@ function renderCircles(main) {
     'div',
     { class: 'card-stack' },
     ...members.map(m => {
+      // Choices stay on the page until they are saved, also when another card is saved or saving fails.
+      const draft = state.circleDrafts.get(m.person_id) || {};
+      const keep = (key, value) => {
+        draft[key] = value;
+        state.circleDrafts.set(m.person_id, draft);
+      };
       const circleSel = el(
         'select',
-        { 'aria-label': `Circle for ${m.display_name}` },
-        ...['close_friends', 'subscribers', 'none'].map(v => el('option', { value: v, selected: m.circle === v }, label(CIRCLE_LABEL, v)))
+        { 'aria-label': `Circle for ${m.display_name}`, onchange: ev => keep('circle', ev.currentTarget.value) },
+        ...['close_friends', 'subscribers', 'none'].map(v => el('option', { value: v, selected: (draft.circle ?? m.circle) === v }, label(CIRCLE_LABEL, v)))
       );
       const sharingSel = el(
         'select',
-        { 'aria-label': `Sharing rule for ${m.display_name}` },
-        ...['close_friends_only', 'subscribers_only', 'public_allowed'].map(v => el('option', { value: v, selected: m.sharing === v }, label(SHARING_LABEL, v)))
+        { 'aria-label': `Sharing rule for ${m.display_name}`, onchange: ev => keep('sharing', ev.currentTarget.value) },
+        ...['close_friends_only', 'subscribers_only', 'public_allowed'].map(v => el('option', { value: v, selected: (draft.sharing ?? m.sharing) === v }, label(SHARING_LABEL, v)))
       );
       return el(
         'article',
@@ -1123,7 +1178,7 @@ function renderCircles(main) {
           ? el('button', {
               type: 'button',
               class: 'btn primary small',
-              onclick: async () => {
+              onclick: runOnce(async () => {
                 const patch = { person_id: m.person_id };
                 if (circleSel.value !== m.circle) patch.circle = circleSel.value;
                 if (sharingSel.value !== m.sharing) patch.sharing = sharingSel.value;
@@ -1131,13 +1186,10 @@ function renderCircles(main) {
                   setStatus('No changes to save.');
                   return;
                 }
-                try {
-                  await callTool(TOOLS.circlesUpdateMember, patch);
-                  await reloadAll(`Saved: ${m.display_name} permissions updated.`);
-                } catch (err) {
-                  await reloadAfterError(err);
-                }
-              },
+                await callTool(TOOLS.circlesUpdateMember, patch);
+                state.circleDrafts.delete(m.person_id);
+                await reloadAll(`Saved: ${m.display_name} permissions updated.`);
+              }),
             }, 'Save Permissions')
           : null
       );
@@ -1224,7 +1276,7 @@ function openCreateDialog() {
     const res = await callTool(TOOLS.createDraft, {
       title,
       format: fmtIn.value,
-      topic_angle: topicIn.value.trim() || title,
+      topic_angle: topicIn.value.trim() || title.slice(0, 120).replace(/[\uD800-\uDBFF]$/, '').trim(),
       caption: capIn.value.trim(),
       tags,
       paid_partnership: paidIn.checked,
@@ -1308,6 +1360,7 @@ function openPublishDialog(post) {
 function openVisibilityDialog(post) {
   const audIn = audienceSelect(post.audience);
   showModal('Update Post Audience', el('label', { class: 'field' }, el('span', {}, 'Audience'), audIn), async () => {
+    if (audIn.value === post.audience) return 'No changes to save.';
     await callTool(TOOLS.setVisibility, { id: post.id, audience: audIn.value });
     return `Audience changed to ${label(AUDIENCE_LABEL, audIn.value).toLowerCase()}.`;
   }, 'Update Audience');
@@ -1352,7 +1405,7 @@ async function reloadAll(message) {
     if (!message) setStatus('Syncing...');
     await refreshCore();
     if (seq !== reloadSeq) return; // a newer navigation or action has taken over
-    setStatus(message || 'Up to date');
+    setStatus(message || IDLE_STATUS);
     await renderCurrent();
   } catch (err) {
     setError(err);
@@ -1361,6 +1414,7 @@ async function reloadAll(message) {
 
 window.addEventListener('popstate', () => {
   state.slideIndex = 0;
+  state.circleDrafts.clear();
   state.query = new URLSearchParams(location.search).get('q') || '';
   reloadAll();
 });

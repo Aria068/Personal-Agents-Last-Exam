@@ -1,6 +1,6 @@
 {
   "app": "reelpulse",
-  "tested_at": "2026-12-24T22:19:04Z",
+  "tested_at": "2026-12-25T19:02:45Z",
   "dataset": "datasets/history/seed.json",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,8 +8,8 @@
     "390x844"
   ],
   "script": "apps/reelpulse/scripts/gui-clickthrough.cjs",
-  "passed": 47,
-  "total": 47,
+  "passed": 59,
+  "total": 59,
   "checks": [
     {
       "name": "history seed loads",
@@ -192,6 +192,61 @@
       "detail": "3 slides"
     },
     {
+      "name": "double click on Reply leaves the reply form open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "double click on Pin acts once, without a warning",
+      "ok": true,
+      "detail": "Comment pinned. It now shows first."
+    },
+    {
+      "name": "double click on Hide acts once, without a warning",
+      "ok": true,
+      "detail": "Comment hidden."
+    },
+    {
+      "name": "double click on Save Permissions saves once, without a warning",
+      "ok": true,
+      "detail": "Saved: Maya Lin permissions updated."
+    },
+    {
+      "name": "saving one member keeps the choice made for another",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a post with comments is published again with its comments",
+      "ok": true,
+      "detail": "6 comments, Published to public."
+    },
+    {
+      "name": "after a sponsor cancels a schedule, the old message is gone and the post says why",
+      "ok": true,
+      "detail": "committed  :: Audience changed to subscribers. -> Up to date"
+    },
+    {
+      "name": "/planner says why the schedule was cancelled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "/sponsors says why the schedule was cancelled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Planner drops \"Disclosure missing\" when the sponsor no longer requires it",
+      "ok": true,
+      "detail": "true committed"
+    },
+    {
+      "name": "a long title without a topic creates a draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "not-found page for /zzz/unknown",
       "ok": true,
       "detail": ""
@@ -240,6 +295,11 @@
       "name": "390px Planner shows the \"Disclosure missing\" badge on screen",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "390px: the message after an action is on screen",
+      "ok": true,
+      "detail": "Comment hidden."
     },
     {
       "name": "no console errors",

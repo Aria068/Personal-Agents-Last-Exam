@@ -98,12 +98,15 @@ function validateSeed(ctx, data) {
       prevRev = at;
     }
 
+    // A post that was taken down and published again keeps its comments from before the
+    // last take-down, so those may be older than the current published_at.
+    const takenDownMs = Math.max(...post.revisions.filter(r => r.action === 'unpublished_to_draft').map(r => Date.parse(r.at)));
     for (const c of post.comments) {
       if (commentIds.has(c.id)) fail('invalid_seed', 'Duplicate comment ID: ' + c.id);
       commentIds.add(c.id);
       const commentMs = parseTime(c.created_at, 'invalid_seed');
       if (commentMs < EARLIEST_HISTORY_MS) fail('invalid_seed', 'Comment timestamp before 2025-01-01: ' + c.id);
-      if (post.published_at && commentMs < Date.parse(post.published_at)) {
+      if (post.published_at && commentMs < Date.parse(post.published_at) && !(commentMs >= createdMs && commentMs <= takenDownMs)) {
         fail('invalid_seed', 'Comment is older than its post: ' + c.id);
       }
       if (c.parent_comment_id && !post.comments.some(x => x.id === c.parent_comment_id && x.id !== c.id)) {

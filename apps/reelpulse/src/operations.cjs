@@ -74,6 +74,8 @@ function computeSlots(ctx, data, { format, limit = 3 } = {}) {
   return ranked.slice(0, limit);
 }
 
+const isBlank = text => typeof text === 'string' && text.trim() === '';
+
 function handleTool(ctx, data, name, args = {}) {
   const nowStr = ctx.virtual_now;
   const nowMs = parseTime(nowStr);
@@ -201,6 +203,7 @@ function handleTool(ctx, data, name, args = {}) {
   }
 
   if (name === 'reelpulse.posts.create_draft') {
+    if (isBlank(args.title)) fail('invalid_arguments', 'Title cannot be empty.');
     const id = args.id || `post-draft-${data.posts.length + 1}`;
     if (data.posts.some(p => p.id === id)) fail('duplicate_id', 'Post ID already exists: ' + id);
     const post = {
@@ -209,8 +212,8 @@ function handleTool(ctx, data, name, args = {}) {
       title: args.title,
       caption: args.caption || '',
       format: args.format,
-      topic_angle: args.topic_angle || 'General creator update',
-      day_slot: args.day_slot || 'Tue 09:00',
+      topic_angle: args.topic_angle?.trim() ? args.topic_angle : 'General creator update',
+      day_slot: args.day_slot?.trim() ? args.day_slot : 'Tue 09:00',
       slot_id: args.slot_id || `slot-${id}`,
       status: 'draft',
       audience: null,
@@ -254,6 +257,7 @@ function handleTool(ctx, data, name, args = {}) {
     ) {
       fail('invalid_arguments', 'update_draft requires at least one field to update.');
     }
+    if (isBlank(args.title)) fail('invalid_arguments', 'Title cannot be empty.');
     if (args.title !== undefined) post.title = args.title;
     if (args.caption !== undefined) post.caption = args.caption;
     if (args.paid_partnership !== undefined) post.paid_partnership = args.paid_partnership;
@@ -385,6 +389,7 @@ function handleTool(ctx, data, name, args = {}) {
   }
 
   if (name === 'reelpulse.comments.reply') {
+    if (isBlank(args.text)) fail('invalid_arguments', 'Reply text cannot be empty.');
     const post = findPost(data, args.post_id);
     const view = derivePost(ctx, post);
     if (view.status !== 'published') fail('post_not_published', 'Cannot reply on an unpublished post.');

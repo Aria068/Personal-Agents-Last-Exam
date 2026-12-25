@@ -39,7 +39,6 @@ async function cdp(wsUrl) {
   const s1 = await infra.call('env.snapshot');
   const lr = await infra.call('env.load_seed', { ...loadSeedArgs(), expected_version: s1.version, policies, request_id: 'rp-load' });
   check('history seed loads', lr.status === 'ready', lr.status + ' ' + (lr.message || ''));
-  await infra.close();
   const host = await start({ app: 'reelpulse', registry: prep.registry, stateDir, run, profile: 'sandbox' });
   const agent = new Client('reelpulse', 'agent', run, stateDir, 'rp-agent', { registry: prep.registry });
   await agent.initialize();
@@ -48,6 +47,9 @@ async function cdp(wsUrl) {
     const v = (await agent.call('reelpulse.posts.list', {})).version;
     return agent.call(name, { ...args, expected_version: v, request_id: 'agent-' + (++agentSeq) });
   };
+  let infraSeq = 0;
+  const sponsorEvent = async payload => infra.call('env.apply_event', { expected_version: (await infra.call('env.snapshot')).version, event: {
+    event_id: 'rp-sponsor-' + (++infraSeq), at: '2026-11-19T18:00:00Z', operation: 'reelpulse.sponsor.update', payload } });
   const posts = async () => (await agent.call('reelpulse.posts.list', {})).items;
 
   const port = 9800 + Math.floor(Math.random() * 300);
@@ -211,6 +213,69 @@ async function cdp(wsUrl) {
     check('carousel draft shows its three photos', slides === 3, `${slides} slides`);
     await shot('desktop-post-carousel');
 
+    // 15. a double click acts once and shows no false "changed in another tab" warning
+    const dbl = async (sel, name) => {
+      const at = await page.ev(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(sel)})].find(b=>b.innerText===${JSON.stringify(name)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+      for (const clickCount of [1, 2]) for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', clickCount });
+      await sleep(300); await ready();
+    };
+    {
+      const [a, b] = await open('post-h-2025-04b-bean');
+      await dbl(`[data-comment-id="${a.id}"] button`, 'Reply');
+      check('double click on Reply leaves the reply form open', (await comment(a.id)).draft === '');
+      const target = b || a;
+      for (const [name, done] of [['Pin', 'Comment pinned. It now shows first.'], ['Hide', 'Comment hidden.']]) {
+        const n0 = (await agent.call('reelpulse.posts.get', { id: 'post-h-2025-04b-bean' })).item.comments.filter(c => c.hidden).length;
+        await dbl(`[data-comment-id="${target.id}"] button`, name);
+        const n1 = (await agent.call('reelpulse.posts.get', { id: 'post-h-2025-04b-bean' })).item.comments.filter(c => c.hidden).length;
+        check(`double click on ${name} acts once, without a warning`, (await status()) === done && n1 - n0 === (name === 'Hide' ? 1 : 0), await status());
+      }
+      await load('/circles');
+      const choose = n => page.ev(`(()=>{const s=document.querySelectorAll('.info-card select')[${n}];s.value=[...s.options].find(o=>o.value!==s.value).value;s.dispatchEvent(new Event('change',{bubbles:true}));return s.value})()`);
+      await choose(0); const second = await choose(2);
+      await dbl('.info-card button', 'Save Permissions');
+      check('double click on Save Permissions saves once, without a warning', /^Saved: /.test(await status()), await status());
+      check('saving one member keeps the choice made for another', (await page.ev(`document.querySelectorAll('.info-card select')[2].value`)) === second);
+    }
+
+    // 16. a post with comments can be taken down and published again
+    {
+      const id = 'post-h-2025-04b-bean', n0 = (await agent.call('reelpulse.posts.get', { id })).item.comments.length;
+      await load('/posts/' + id);
+      for (const name of ['Unpublish', 'Publish Now']) { await page.ev(`[...document.querySelectorAll('.post-actions-bar button')].find(b=>b.innerText===${JSON.stringify(name)}).click()`); await sleep(300); await submitDialog(); }
+      const item = (await agent.call('reelpulse.posts.get', { id })).item;
+      check('a post with comments is published again with its comments', item.status === 'published' && item.comments.length === n0 && n0 > 0 && /^Published to /.test(await status()) && /Was published before; earlier comments are kept/.test(await text()), `${n0} comments, ${await status()}`);
+    }
+
+    // 17. a sponsor change cancels a schedule: the old message goes and every page says why
+    {
+      const id = 'post-h-2026-12b-brew', { item } = await agent.call('reelpulse.posts.get', { id });
+      await load('/posts/' + id);
+      await page.ev(`[...document.querySelectorAll('.post-actions-bar button')].find(b=>b.innerText==='Audience').click()`); await sleep(300);
+      await page.ev(`(()=>{const s=document.querySelector('dialog select');s.value=[...s.options].find(o=>o.value!==s.value).value})()`); await submitDialog();
+      const said = await status();
+      const ev = await sponsorEvent({ sponsor_id: item.sponsor_id, post_id: id, approved: false });
+      await page.ev(`[...document.querySelectorAll('.post-info-pane .tab-pill')].find(b=>b.innerText.startsWith('Visible')).click()`); await sleep(300); await ready();
+      const WHY = /Schedule cancelled on .* PT: the sponsor approval was withdrawn\./;
+      check('after a sponsor cancels a schedule, the old message is gone and the post says why', ev.status === 'committed' && /^Audience changed/.test(said) && (await status()) === 'Up to date' && WHY.test(await text()), `${ev.status} ${ev.message || ''} :: ${said} -> ${await status()}`);
+      await shot('desktop-post-schedule-cancelled');
+      for (const p of ['/planner', '/sponsors']) { await clickNav(p); check(`${p} says why the schedule was cancelled`, WHY.test(await text())); }
+    }
+
+    // 18. disclosure follows the sponsor's rule; a long title without a topic is accepted
+    {
+      const missing = () => page.ev(`[...document.querySelectorAll('tr')].some(r=>r.innerText.includes('Small-kitchen storage')&&r.innerText.includes('Disclosure missing'))`);
+      const sp = (await agent.call('reelpulse.posts.get', { id: 'post-draft-storage' })).item.sponsor_id;
+      await clickNav('/planner'); const was = await missing();
+      const ev = await sponsorEvent({ sponsor_id: sp, post_id: 'post-draft-storage', disclosure_required: false });
+      await clickNav('/planner');
+      check('Planner drops "Disclosure missing" when the sponsor no longer requires it', was && ev.status === 'committed' && !(await missing()), `${was} ${ev.status}`);
+      await page.ev(`[...document.querySelectorAll('.rp-header button')].find(b=>b.innerText.includes('Create')).click()`); await sleep(300);
+      const long = 'Long title '.repeat(14).trim();
+      await page.ev(`document.querySelector('dialog input').value=${JSON.stringify(long)}`); await submitDialog();
+      check('a long title without a topic creates a draft', (await posts()).some(p => p.title === long), await dialogErr());
+    }
+
     // 11. not-found routes and a missing post
     for (const r of ['/zzz/unknown', '/planner/extra']) {
       await load(r);
@@ -232,6 +297,14 @@ async function cdp(wsUrl) {
     await load('/planner');
     check('390px Planner shows the "Disclosure missing" badge on screen', await page.ev(`(()=>{const b=[...document.querySelectorAll('.badge')].find(x=>x.innerText==='Disclosure missing');if(!b)return 'none';const r=b.getBoundingClientRect();return r.right<=390&&r.left>=0})()`) === true);
 
+    {
+      const [target] = await open('post-h-2025-04b-bean');
+      await act(target.id, 'Hide');
+      const seen = await page.ev(`(()=>{const r=document.getElementById('rp-status').getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=innerHeight})()`);
+      check('390px: the message after an action is on screen', seen && (await status()) === 'Comment hidden.', await status());
+      await shot('mobile-action-message');
+    }
+
     const errs = page.events.filter(e => e.method === 'Runtime.exceptionThrown' || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error' && !/favicon/.test(e.params.entry.url || '')));
     check('no console errors', errs.length === 0, errs.slice(0, 3).map(e => JSON.stringify(e.params).slice(0, 200)).join(' || '));
   } catch (e) { check('script', false, e.stack); }
@@ -241,6 +314,6 @@ async function cdp(wsUrl) {
       script: 'apps/reelpulse/scripts/gui-clickthrough.cjs', passed: results.filter(r => r.ok).length, total: results.length, checks: results };
     if (!process.argv.includes('--no-write')) fs.writeFileSync(path.join(APP, 'evidence/gui-clickthrough.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(`\n${report.passed}/${report.total} passed`);
-    page?.close(); chrome.kill('SIGKILL'); process.exit(0);
+    page?.close(); chrome.kill('SIGKILL'); await agent.close(); await infra.close(); process.exit(0);
   }
 })();

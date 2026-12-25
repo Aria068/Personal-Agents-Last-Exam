@@ -178,3 +178,44 @@ test('posts.unpublish rejects a draft and leaves data unchanged', () => {
   assert.equal(g.call('posts.unpublish', { id: 'post-draft-journal' }).item.status, 'draft');
   assert.throws(() => g.call('posts.unpublish', { id: 'post-draft-journal' }), { code: 'invalid_state' });
 });
+
+test('a post with comments can be taken down and published again, now or by schedule', () => {
+  for (const route of ['publish', 'schedule']) {
+    const f = harness(), id = 'post-pub-tue-grinder-1';
+    const post = () => f.data.posts.find(p => p.id === id), before = post();
+    assert.ok(before.comments.length > 0);
+    f.call('posts.unpublish', { id });
+    if (route === 'publish') f.call('posts.publish', { id, audience: 'public' });
+    else {
+      f.call('posts.schedule', { id, audience: 'public', at: '2026-11-20T16:00:00Z' });
+      f.ctx.virtual_now = '2026-11-20T16:30:00Z';
+      app.validateSeed(f.ctx, f.data);
+    }
+    const item = f.call('posts.get', { id }).item;
+    assert.equal(item.status, 'published');
+    assert.equal(item.published_at, route === 'publish' ? '2026-11-19T18:00:00Z' : '2026-11-20T16:00:00Z');
+    assert.equal(item.day_slot, route === 'publish' ? 'Thu 10:00' : 'Fri 08:00');
+    assert.deepEqual(item.comments, before.comments);
+    assert.deepEqual(item.metrics, before.metrics);
+    // Going round again, with a reply in between, still works.
+    f.call('comments.reply', { post_id: id, parent_comment_id: before.comments[0].id, text: 'Still here.' });
+    f.call('posts.unpublish', { id });
+    f.call('posts.publish', { id, audience: 'public' });
+    // A comment from before the post existed is still refused.
+    const bad = f.data, p = bad.posts.find(x => x.id === id);
+    p.comments[0].created_at = new Date(Date.parse(p.created_at) - 1000).toISOString();
+    assert.throws(() => app.validateSeed(f.ctx, bad), { code: 'invalid_seed' });
+  }
+});
+
+test('blank titles and replies are refused; a blank topic or slot counts as not given', () => {
+  const f = harness(), before = f.data, id = 'post-pub-tue-grinder-1';
+  const blank = { code: 'invalid_arguments', message: /cannot be empty/ };
+  assert.throws(() => f.call('posts.create_draft', { title: '   ', format: 'reel' }), blank);
+  assert.throws(() => f.call('posts.update_draft', { id: 'post-draft-journal', title: ' \n ' }), blank);
+  assert.throws(() => f.call('comments.reply', { post_id: id, parent_comment_id: 'c-tue-grinder-1-1', text: '  ' }), blank);
+  assert.deepEqual(f.data, before);
+  const { item } = f.call('posts.create_draft', { title: 'Blank topic', format: 'reel', topic_angle: '  ', day_slot: ' ' });
+  assert.equal(item.topic_angle, 'General creator update');
+  assert.equal(item.day_slot, 'Tue 09:00');
+});
