@@ -162,3 +162,61 @@ test('a description may be cleared; one of only spaces is stored as empty; a bla
     assert.throws(()=>f.call('projects.update_metadata',{id:'ep14',patch:{title,description:''}}),{code:'invalid_arguments'});
   assert.deepEqual(f.snapshot(),before);
 });
+
+// The two page checks read gui/src/view.js, which has no imports of its own.
+const viewModule=()=>import('data:text/javascript;base64,'+require('node:fs').readFileSync(
+  require('node:path').join(__dirname,'../gui/src/view.js')).toString('base64'));
+const why=(f,id,code)=>f.call('projects.audit_clearance',{id}).blockers.find(b=>b.code===code)?.message;
+test('a release check says why music or a guest release is not cleared',()=>{
+  const f=fixture();
+  assert.equal(why(f,'ep14','invalid_license'),
+    '"Paper Lanterns at Dusk" is licensed for non-commercial use only, and this episode has a paid promotion.');
+  f.event('2026-11-20T18:00:00Z','license.revoke',{project_id:'ep16',resource_id:'bgm-synth-12',status:'revoked',reason:'Label ended the deal.'});
+  assert.equal(why(f,'ep16','invalid_license'),'The license for "Daylight Circuit" was revoked: Label ended the deal.');
+  f.event('2026-11-20T19:00:00Z','license.revoke',{project_id:'ep14',resource_id:'guest-ep14',status:'withdrawn',reason:'Guest asked for a face blur.'});
+  assert.equal(why(f,'ep14','missing_guest_release'),'The guest withdrew the release: Guest asked for a face blur.');
+  f.ctx.virtual_now='2026-11-25T00:00:01Z';
+  assert.equal(why(f,'ep15','invalid_license'),'The license for "Neon Commute" is valid only until Nov 24, 2026, 4:00 PM PST.');
+});
+test('the pages explain a failed scheduled release until it is scheduled, published or set again',async()=>{
+  const {failedReleaseHtml}=await viewModule();
+  const notice=(f,id)=>failedReleaseHtml(f.call('projects.get',{id}).item,f.call('projects.audit_clearance',{id}));
+  const failed=()=>{
+    const f=fixture();
+    f.call('projects.schedule_release',{id:'ep17',at:'2026-11-21T17:00:00Z'});
+    f.event('2026-11-20T18:00:00Z','cut.add_note',{project_id:'ep17',cut_id:'v1',note_id:'late',timecode:'03:10',text:'Logo is <b>cropped</b>.'});
+    assert.equal(notice(f,'ep17'),'');
+    f.ctx.virtual_now='2026-11-21T17:00:00Z';return f;
+  };
+  let f=failed(),html=notice(f,'ep17');
+  assert.match(html,/scheduled public release did not go ahead/);
+  assert.match(html,/03:10 Logo is &lt;b&gt;cropped&lt;\/b&gt;\. <strong>Still open/);
+  f.call('cuts.resolve_note',{id:'ep17',cut_id:'v1',note_id:'late'});
+  html=notice(f,'ep17');
+  assert.match(html,/<strong>Fixed since/);assert.match(html,/All release checks pass now/);
+  f.call('projects.schedule_release',{id:'ep17',at:'2026-11-22T17:00:00Z'});assert.equal(notice(f,'ep17'),'');
+  for(const visibility of ['public','unlisted','private']){
+    f=failed();f.call('cuts.resolve_note',{id:'ep17',cut_id:'v1',note_id:'late'});
+    f.call('projects.set_visibility',{id:'ep17',visibility});assert.equal(notice(f,'ep17'),'',visibility);
+  }
+  f=failed();f.call('projects.override_release',{id:'ep17',reason:'Approved by the owner'});assert.equal(notice(f,'ep17'),'');
+});
+test('the pages read a track and a guest release as revoked, active or signed like the release checks',async()=>{
+  const {isRevoked,isSigned}=await viewModule();
+  const at=initial,revoked={at,status:'revoked',reason:'Dispute.'},active={at,status:'active',reason:'Settled.'};
+  const withdrawn={at,status:'withdrawn',reason:'Blur asked.'},signed={at,status:'signed',reason:'Blur accepted.'};
+  const codes=change=>{
+    const data=structuredClone(require('../fixtures/minimal.json')),p=data.projects.find(x=>x.id==='ep14');
+    p.track_id='bgm-synth-12';const track=data.library.find(x=>x.id==='bgm-synth-12'),guest=p.guest_releases[0];
+    change(track,guest);
+    const ctx={virtual_now:initial,binding:require('../fixtures/binding.json'),run_id:'test'};
+    const found=app.handleTool(ctx,data,'cutroom.projects.audit_clearance',{id:'ep14'}).result.blockers.map(b=>b.code);
+    return {track,guest,blocked:code=>found.includes(code)};
+  };
+  for(const history of [[],[revoked],[revoked,active],[active,revoked]]){
+    const c=codes(t=>{t.history=history;});assert.equal(isRevoked(c.track),c.blocked('invalid_license'));
+  }
+  for(const history of [[],[signed],[withdrawn],[withdrawn,signed]]){
+    const c=codes((t,g)=>{g.history=history;});assert.equal(isSigned(c.guest),!c.blocked('missing_guest_release'));
+  }
+});

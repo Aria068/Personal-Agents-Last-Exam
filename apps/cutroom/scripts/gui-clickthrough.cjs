@@ -223,6 +223,91 @@ async function cdp(wsUrl) {
     const ms = await page.ev(`[...document.querySelectorAll('.episode-card .ep-title')].map(a=>a.innerText)`);
     check('mobile search filters episodes', ms.length === 1 && /gimbal/i.test(ms[0]), JSON.stringify(ms));
 
+    // 13. scheduled releases that fail: every page says so and why, also after the fix; old lines go away
+    await page.ev(`(()=>{const e=document.getElementById('global-search');e.value='';e.dispatchEvent(new Event('input'))})()`); await sleep(800); await ready();
+    await setSize(1280, 900);
+    const infra2 = new Client('cutroom', 'infra', run, stateDir, 'cr-infra-2', { registry: prep.registry });
+    await infra2.initialize();
+    try {
+      let n = 0;
+      const version = async () => (await infra2.call('env.snapshot')).version;
+      const must = r => { if (r.status !== 'committed') throw Error(`${r.status} ${r.message || ''}`); return r; };
+      const write = async (name, args) => must(await agent.call('cutroom.' + name, { ...args, expected_version: await version(), request_id: 'cr-w' + (++n) }));
+      const event = async (at, op, payload) => must(await infra2.call('env.apply_event', { expected_version: await version(), event: { event_id: 'cr-ev' + (++n), at, operation: 'cutroom.' + op, payload } }));
+      const advance = async at => must(await infra2.call('env.advance_time', { virtual_now: at, expected_version: await version(), request_id: 'cr-t' + (++n) }));
+      const flat = s => s.replace(/\s*\n+\s*/g, ' | ');
+      const one = async sel => flat(await page.ev(`document.querySelector(${JSON.stringify(sel)})?.innerText||''`));
+      const card = async id => { await go('/'); return one(`.episode-card[data-project-id="${id}"]`); };
+      // The notice on the three pages of an episode; '' when none shows it, 'DIFFERENT' when they disagree.
+      const notice = async id => { const all = []; for (const p of ['/review', '/thumbnails', '']) { await go(`/projects/${id}${p}`); all.push(await one('[data-failed-release]')); } return new Set(all).size === 1 ? all[0] : 'DIFFERENT ' + all.join(' // '); };
+      const banner2 = () => one('.alert-ok, .alert-error:not([data-failed-release])');
+      const clickText = async (label, sel = 'button') => { await page.ev(`[...document.querySelectorAll('#app ${sel}')].find(b=>b.innerText.trim()===${JSON.stringify(label)}).click()`); await sleep(300); await ready(); };
+      const due = '2026-11-21T17:00:00Z';
+
+      await write('projects.assign_track', { id: 'ep14', track_id: 'bgm-synth-12' });
+      for (const note_id of ['benchmark', 'screen']) await write('cuts.resolve_note', { id: 'ep14', cut_id: 'v3', note_id });
+      await write('projects.assign_track', { id: 'ep16', track_id: 'bgm-fast' });
+      for (const id of ['ep14', 'ep16', 'ep17']) await write('projects.schedule_release', { id, at: due });
+      await event('2026-11-21T16:00:00Z', 'cut.add_note', { project_id: 'ep17', cut_id: 'v1', note_id: 'late', timecode: '03:10', text: 'Logo is cropped.' });
+      await event('2026-11-21T16:10:00Z', 'license.revoke', { project_id: 'ep14', resource_id: 'guest-ep14', status: 'withdrawn', reason: 'Guest asked for a face blur.' });
+      await event('2026-11-21T16:20:00Z', 'license.revoke', { project_id: 'ep16', resource_id: 'bgm-fast', status: 'revoked', reason: 'Label ended the deal.' });
+      await go('/library');
+      const revoked = await one('[data-track-id="bgm-fast"]');
+      check('Library shows a revoked track with the reason', /Revoked/.test(revoked) && /Label ended the deal\./.test(revoked), revoked.slice(0, 160));
+      await advance(due);
+      for (const [id, cause, reason] of [['ep17', 'open note', /03:10 Logo is cropped\. Still open/], ['ep14', 'withdrawn guest release', /guest withdrew the release: Guest asked for a face blur\. Still open/], ['ep16', 'revoked music license', /"Sprint Grid" was revoked: Label ended the deal\. Still open/]]) {
+        const c = await card(id), t = await notice(id), checks = await one('[aria-label="Release checks"]');
+        check(`failed release (${cause}): Content and all episode pages say so and why`, /Private/.test(c) && /1 (blocker|open note)/.test(c) && /Scheduled release failed/.test(c) && /did not go ahead/.test(t) && reason.test(t) && /1 blocker/.test(checks), `${c.slice(0, 120)} // ${t}`);
+      }
+      await go('/projects/ep16'); await shot('desktop-details-failed-release');
+
+      await go('/projects/ep17/review'); await clickText('Resolve');
+      await go('/projects/ep16'); await page.ev(`document.getElementById('track-select').value='bgm-synth-12'`); await clickText('Assign music track');
+      await event(due, 'license.revoke', { project_id: 'ep14', resource_id: 'guest-ep14', status: 'signed', reason: 'Blur accepted.' });
+      for (const id of ['ep17', 'ep16', 'ep14']) {
+        const c = await card(id), t = await notice(id), checks = await one('[aria-label="Release checks"]');
+        check(`cause fixed on ${id === 'ep17' ? 'the note' : id === 'ep16' ? 'the music' : 'the guest release'}: Content and Details agree`, /Ready/.test(c) && /Scheduled release failed/.test(c) && /Fixed since/.test(t) && !/Still open/.test(t) && /All release checks pass now/.test(t) && /Cleared/.test(checks), `${c.slice(0, 120)} // ${t}`);
+      }
+      await go('/projects/ep17'); await page.ev(`document.getElementById('sched-at').value='2026-11-23T09:00'`); await clickText('Schedule release');
+      await go('/projects/ep16'); await page.ev(`document.getElementById('vis-select').value='public'`); await clickText('Update visibility');
+      await go('/projects/ep14'); await clickText('Update visibility');
+      for (const [id, how, want] of [['ep17', 'scheduled again', /Scheduled Nov 23, 2026, 9:00 AM PST/], ['ep16', 'published by hand', /Published Nov 21, 2026/], ['ep14', 'set to Private', /Not public/]]) {
+        const c = await card(id), t = await notice(id);
+        check(`${how}: the failed-release message is gone everywhere`, want.test(c) && !/failed/.test(c) && t === '', `${c.slice(0, 120)} // ${t}`);
+      }
+
+      // the message after setting a visibility says that a schedule was cancelled
+      await go('/projects/ep17'); await clickText('Update visibility');
+      const cancelled = await banner2();
+      check('setting the visibility says that the schedule was cancelled', cancelled === 'Visibility set to Private. The release scheduled for Nov 23, 2026, 9:00 AM PST was cancelled.', cancelled);
+
+      // a note on an older version does not block; "Fix note" opens the version that does
+      await event(due, 'cut.add_note', { project_id: 'ep14', cut_id: 'v2', note_id: 'old', timecode: '00:20', text: 'Older version note.' });
+      await event(due, 'cut.add_note', { project_id: 'ep14', cut_id: 'v3', note_id: 'new', timecode: '01:05', text: 'Current version note.' });
+      await go('/projects/ep14/review');
+      await page.ev(`(()=>{const s=document.querySelector('#app select');s.value='v2';s.dispatchEvent(new Event('change',{bubbles:true}))})()`); await sleep(300); await ready();
+      const oldNotes = flat(await text());
+      check('an open note on an older version is not called a blocker', /Older version note\./.test(oldNotes) && /Open, not on the current version/.test(oldNotes) && !/Open blocker/.test(oldNotes));
+      await go('/projects/ep14'); await clickText('Fix note', 'a');
+      const curNotes = flat(await text());
+      check('"Fix note" opens the version with the blocking note', /Current version note\./.test(curNotes) && /Open blocker/.test(curNotes) && !/Older version note\./.test(curNotes));
+
+      // a release under an override says that it goes ahead
+      await write('projects.override_release', { id: 'ep14', at: '2026-11-24T17:00:00Z', reason: 'Approved by the owner' });
+      await go('/projects/ep14');
+      check('a scheduled release with an override says that it goes ahead', /A release override is in place/.test(await text()));
+      await page.ev(`document.getElementById('override-reason').value='Release now';document.getElementById('override-btn').click()`); await sleep(300); await ready();
+      const overridden = await banner2();
+      check('an override says that the episode is public now', overridden === 'Release override recorded. The episode is public now.' && (await agent.call('cutroom.projects.get', { id: 'ep14' })).item.visibility === 'public', overridden);
+
+      // leaving a page while its write is running; the answer is held back so that the next page is drawn first
+      await go('/projects/ep15');
+      await page.ev(`(()=>{const f=window.fetch;window.fetch=async(...a)=>{const r=await f(...a);if(String(a[1]?.body).includes('update_metadata')){window.fetch=f;await new Promise(d=>setTimeout(d,2500));}return r}})()`);
+      await page.ev(`(()=>{document.getElementById('meta-desc').value='Saved while leaving';document.getElementById('save-meta-btn').click();history.pushState({},'','/library');dispatchEvent(new PopStateEvent('popstate'))})()`); await sleep(3000); await ready(); await sleep(800);
+      const leftH1 = await page.ev(`document.querySelector('.page-title')?.innerText||''`), leftText = (await agent.call('cutroom.projects.get', { id: 'ep15' })).item.description;
+      check('leaving during a save keeps the new page and the save', /Library/.test(leftH1) && leftText === 'Saved while leaving', `${leftH1} | ${leftText}`);
+    } finally { await infra2.close(); }
+
     const errs = page.events.filter(e => e.method === 'Runtime.exceptionThrown' || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error' && !/favicon/.test(e.params.entry.url || '')));
     check('no console errors', errs.length === 0, errs.slice(0, 3).map(e => JSON.stringify(e.params).slice(0, 200)).join(' || '));
   } catch (e) { check('script', false, e.stack); }

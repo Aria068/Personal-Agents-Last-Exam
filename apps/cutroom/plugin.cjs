@@ -6,10 +6,26 @@ const find = (rows,id,code='not_found') => rows.find(x=>x.id===id) || fail(code,
 const time = Date.parse;
 const assetReferences = data => data.projects.flatMap(p => p.cuts.flatMap(c =>
   [...c.thumbnails,...c.keyframes].map(asset_id=>({asset_id,object_type:'project',object_id:p.id}))));
-const latest = (history,at,initial) => history.filter(x=>time(x.at)<=at).at(-1)?.status ?? initial;
+const lastEntry = (history,at) => history.filter(x=>time(x.at)<=at).at(-1);
+const latest = (history,at,initial) => lastEntry(history,at)?.status ?? initial;
 const available = (item,at,scope) =>
   latest(item.history,at,'active')==='active' &&
   (!item.expires_at || at<=time(item.expires_at)) && (!scope || item.license_scope===scope);
+
+// A time in the channel's zone; a seed may name a zone this system does not know, then UTC.
+function localTime(iso,timeZone) {
+  const show=zone=>new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'short',day:'numeric',year:'numeric',
+    hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(iso)).replace(/\u202f/g,' ');
+  try {return show(timeZone);} catch {return show('UTC');}
+}
+// Why a track is not cleared at an instant, for people and Agents to read.
+function licenseProblem(data,p,track,at) {
+  const last=lastEntry(track.history,at);
+  if(last&&last.status!=='active') return `The license for "${track.title}" was revoked: ${last.reason}`;
+  if(p.sponsored&&track.license_scope!=='commercial_sponsored')
+    return `"${track.title}" is licensed for non-commercial use only, and this episode has a paid promotion.`;
+  return `The license for "${track.title}" is valid only until ${localTime(track.expires_at,data.timezone)}.`;
+}
 
 // at is the instant being checked: the release instant for a release or
 // schedule, the current clock for projects.audit_clearance.
@@ -20,10 +36,10 @@ function audit(data,p,at) {
     .map(n=>row('unresolved_note',n.id,`${n.timecode} ${n.text}`));
   const track=find(data.library,p.track_id);
   if (!available(track,at,p.sponsored?'commercial_sponsored':undefined))
-    blockers.push(row('invalid_license',track.id,'Assigned music is not cleared at the checked time.'));
+    blockers.push(row('invalid_license',track.id,licenseProblem(data,p,track,at)));
   for(const r of p.guest_releases)
     if(latest(r.history,at,'signed')!=='signed')
-      blockers.push(row('missing_guest_release',r.id,'Guest release is not signed at the checked time.'));
+      blockers.push(row('missing_guest_release',r.id,`The guest withdrew the release: ${lastEntry(r.history,at).reason}`));
   return {cleared:!blockers.length,blockers};
 }
 

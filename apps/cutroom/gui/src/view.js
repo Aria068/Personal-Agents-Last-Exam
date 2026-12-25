@@ -150,6 +150,30 @@ export function blockerTitle(code) {
   return 'Release check issue';
 }
 
+// The last history entry is the current state; with no history, music is active and a guest release is
+// signed, as in the release checks.
+export const isRevoked = track => track.history.at(-1)?.status === 'revoked';
+export const isSigned = release => (release.history.at(-1)?.status ?? 'signed') === 'signed';
+
+// Why a scheduled release did not go ahead, from the checks stored at that moment. It stays until the
+// episode is scheduled or its visibility is set again; each cause is marked once it is fixed.
+export function failedReleaseHtml(project, audit) {
+  const causes = project.release_blockers || [];
+  if (!causes.length) return '';
+  const open = b => audit.blockers.some(x => x.code === b.code && x.target_id === b.target_id);
+  return `
+    <div class="alert alert-error" role="status" data-failed-release>
+      <strong>The scheduled public release did not go ahead</strong>
+      <p class="failed-release-text">The episode is private because these release checks were open when the release was due:</p>
+      <ul class="failed-release-causes">
+        ${causes.map(b => `<li>${esc(blockerTitle(b.code))}: ${esc(b.message)} <strong>${open(b) ? 'Still open' : 'Fixed since'}</strong></li>`).join('')}
+      </ul>
+      <p class="failed-release-text">${audit.cleared
+        ? 'All release checks pass now. Schedule the release again or set the visibility to Public.'
+        : 'Clear the open release checks, then schedule the release again.'}</p>
+    </div>`;
+}
+
 // Release-check blockers, as readable sentences. ctx: { project, tracks } to name what is blocking.
 export function describeBlocker(code, targetId, ctx = {}) {
   const project = ctx.project;

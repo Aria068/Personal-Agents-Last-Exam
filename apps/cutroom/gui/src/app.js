@@ -1,6 +1,6 @@
 import {
   esc, fmtDate, fmtDateTime, fmtPct, activeCut, coverAsset, assetUrl,
-  visibilityBadge, scopeLabel, kindLabel, blockerTitle, friendlyError,
+  visibilityBadge, scopeLabel, kindLabel, blockerTitle, isRevoked, isSigned, failedReleaseHtml, friendlyError,
   CHANNEL_TZ, channelLocalToUtc, utcToChannelLocal, cutLabel, titleCase,
 } from './view.js';
 
@@ -41,6 +41,8 @@ const state = {
 // before drawing, so a slow page never replaces a newer one (or its tab title).
 const routeToken = () => state.routeSeq;
 const movedOn = token => token !== state.routeSeq;
+// After a write, a page is drawn again only if the user is still on it.
+const onPage = (view, id) => { const r = parseRoute(); return r.view === view && r.id === id; };
 
 const CANDIDATE_LABELS = ['Candidate A', 'Candidate B', 'Candidate C'];
 const candidateLabel = (cut, assetId) => CANDIDATE_LABELS[(cut?.thumbnails || []).indexOf(assetId)] || 'Thumbnail';
@@ -165,6 +167,7 @@ function projectDateLine(p) {
   if (p.published_at) return `Published ${fmtDate(p.published_at)}`;
   if (p.schedule) return `Scheduled ${fmtDateTime(p.schedule.at)}`;
   if (p.visibility === 'unlisted') return 'Unlisted';
+  if (p.release_blockers.length) return 'Scheduled release failed';
   return 'Not public';
 }
 
@@ -178,17 +181,14 @@ function projectStateWord(p) {
 function projectCheckHtml(p, cut) {
   const openNotes = cut ? cut.notes.filter(n => !n.resolved_at).length : 0;
   const audit = state.audits.get(p.id);
-  const blockers = audit ? audit.blockers : (p.release_blockers || []);
   if (audit && !audit.cleared) {
+    const blockers = audit.blockers;
     if (openNotes > 0 && blockers.length === openNotes) {
       return `<span class="badge badge-warn">${openNotes} open note${openNotes === 1 ? '' : 's'}</span>`;
     }
     return `<span class="badge badge-warn">${blockers.length} blocker${blockers.length === 1 ? '' : 's'}</span>`;
   }
   if (openNotes > 0) return `<span class="badge badge-warn">${openNotes} open note${openNotes === 1 ? '' : 's'}</span>`;
-  if (p.release_blockers && p.release_blockers.length) {
-    return `<span class="badge badge-warn">${p.release_blockers.length} release issue${p.release_blockers.length === 1 ? '' : 's'}</span>`;
-  }
   return '<span class="badge badge-ok">Ready</span>';
 }
 
@@ -474,6 +474,7 @@ async function renderContentView() {
 }
 
 async function renderDetailsView(id) {
+  if (!onPage('details', id)) return;
   const token = routeToken();
   const [project, bgmTracks] = await Promise.all([
     loadProjectWithAudit(id),
@@ -515,7 +516,7 @@ async function renderDetailsView(id) {
             <div class="col-sub">${esc(b.message)}</div>
           </div>
           ${b.code === 'unresolved_note'
-            ? `<a class="btn btn-sm" href="/projects/${pid}/review" data-link="/projects/${pid}/review">Fix note</a>`
+            ? `<a class="btn btn-sm" href="/projects/${pid}/review" data-link="/projects/${pid}/review" data-fix-note>Fix note</a>`
             : `<span class="badge badge-warn">Blocked</span>`}
         </li>
       `).join('')
@@ -530,7 +531,7 @@ async function renderDetailsView(id) {
   const guestHtml = project.guest_releases.length
     ? project.guest_releases.map((g, gi) => {
         const latest = g.history[g.history.length - 1];
-        const signed = latest?.status === 'signed';
+        const signed = isSigned(g);
         return `
           <li class="check-item ${signed ? 'passed' : 'blocked'}">
             <div>
@@ -570,6 +571,7 @@ async function renderDetailsView(id) {
   mainEl.innerHTML = `
     ${projectTabs(project, 'details')}
     ${renderBanner()}
+    ${failedReleaseHtml(project, state.audits.get(id) || { cleared: true, blockers: [] })}
     <div class="details-grid">
       <div class="stack">
         <section class="panel">
@@ -609,7 +611,7 @@ async function renderDetailsView(id) {
               <select id="track-select" name="track_id">
                 ${bgmTracks.map(t => `
                   <option value="${esc(t.id)}" ${t.id === project.track_id ? 'selected' : ''}>
-                    ${esc(t.title)} · ${t.bpm ?? '—'} BPM · ${esc(titleCase(t.mood))} · ${esc(scopeLabel(t.license_scope))}${t.expires_at ? ` · Expires ${fmtDate(t.expires_at)}` : ''}
+                    ${esc(t.title)} · ${t.bpm ?? '—'} BPM · ${esc(titleCase(t.mood))} · ${esc(scopeLabel(t.license_scope))}${isRevoked(t) ? ' · License revoked' : t.expires_at ? ` · Expires ${fmtDate(t.expires_at)}` : ''}
                   </option>
                 `).join('')}
               </select>
@@ -648,7 +650,7 @@ async function renderDetailsView(id) {
               ${visibilityBadge(project)}
             </div>
             ${project.published_at ? `<p class="col-sub mb-10">Published: ${fmtDateTime(project.published_at)}</p>` : ''}
-            ${project.schedule ? `<p class="col-sub mb-10">Scheduled for: <strong>${fmtDateTime(project.schedule.at)}</strong></p>` : ''}
+            ${project.schedule ? `<p class="col-sub mb-10">Scheduled for: <strong>${fmtDateTime(project.schedule.at)}</strong>${project.schedule.override ? '. A release override is in place, so it goes ahead even with open release checks.' : ''}</p>` : ''}
             <form id="vis-form" class="mb-14">
               <div class="field">
                 <label for="vis-select">Visibility</label>
@@ -712,6 +714,12 @@ async function renderDetailsView(id) {
   }
   state.metaDraft = null;
   const ctx = { project, tracks: bgmTracks };
+
+  // Release checks read the current version, so "Fix note" opens that one with all its notes.
+  mainEl.querySelectorAll('[data-fix-note]').forEach(a => a.addEventListener('click', () => {
+    state.selectedCutByProject.delete(id);
+    state.noteFilter = 'all';
+  }));
 
   document.getElementById('meta-form').addEventListener('submit', e => {
     e.preventDefault();
@@ -788,9 +796,12 @@ async function renderDetailsView(id) {
     e.preventDefault();
     whileBusy(document.getElementById('save-vis-btn'), async () => {
       const visibility = document.getElementById('vis-select').value;
+      // Setting the visibility also cancels a schedule, perhaps one made elsewhere since this page was drawn: say so.
+      const before = await callTool('cutroom.projects.get', { id });
+      const cancelled = before.status === 'ok' && before.item.schedule;
       const res = await callWrite('cutroom.projects.set_visibility', { id, visibility });
       if (res.status === 'committed') {
-        state.banner = { type: 'ok', text: `Visibility set to ${titleCase(visibility)}.` };
+        state.banner = { type: 'ok', text: `Visibility set to ${titleCase(visibility)}.${cancelled ? ` The release scheduled for ${fmtDateTime(cancelled.at)} was cancelled.` : ''}` };
         showToast(`Visibility: ${titleCase(visibility)}`);
       } else {
         state.banner = { type: 'error', text: friendlyError(res, 'Visibility could not be changed.', ctx) };
@@ -832,7 +843,7 @@ async function renderDetailsView(id) {
       await whileBusy(document.getElementById('override-btn'), async () => {
         const res = await callWrite('cutroom.projects.override_release', { id, reason });
         if (res.status === 'committed') {
-          state.banner = { type: 'ok', text: 'Release override recorded.' };
+          state.banner = { type: 'ok', text: 'Release override recorded. The episode is public now.' };
           showToast('Release override recorded');
         } else {
           state.banner = { type: 'error', text: friendlyError(res, 'The override could not be recorded.', ctx) };
@@ -844,6 +855,7 @@ async function renderDetailsView(id) {
 }
 
 async function renderThumbnailsView(id) {
+  if (!onPage('thumbnails', id)) return;
   const token = routeToken();
   const project = await loadProjectWithAudit(id);
   if (movedOn(token)) return;
@@ -898,6 +910,7 @@ async function renderThumbnailsView(id) {
   mainEl.innerHTML = `
     ${projectTabs(project, 'thumbnails')}
     ${renderBanner()}
+    ${failedReleaseHtml(project, state.audits.get(id) || { cleared: true, blockers: [] })}
     <div class="page-header">
       <div>
         <h2 class="ab-section-title">Thumbnail A/B Test</h2>
@@ -934,6 +947,7 @@ async function renderThumbnailsView(id) {
 }
 
 async function renderReviewView(id) {
+  if (!onPage('review', id)) return;
   const token = routeToken();
   const project = await loadProjectWithAudit(id);
   if (movedOn(token)) return;
@@ -958,6 +972,7 @@ async function renderReviewView(id) {
   mainEl.innerHTML = `
     ${projectTabs(project, 'review')}
     ${renderBanner()}
+    ${failedReleaseHtml(project, state.audits.get(id) || { cleared: true, blockers: [] })}
     <div class="review-grid">
       <section class="stage-card" aria-label="Cut review player">
         <div class="stage-bar">
@@ -1012,7 +1027,7 @@ async function renderReviewView(id) {
                 <p class="note-text">${esc(n.text)}</p>
                 <div class="note-meta">
                   <span>Added ${fmtDate(n.at)}</span>
-                  ${n.resolved_at ? `<span>Resolved ${fmtDate(n.resolved_at)}</span>` : '<span>Open blocker</span>'}
+                  ${n.resolved_at ? `<span>Resolved ${fmtDate(n.resolved_at)}</span>` : `<span>${cut.id === project.active_cut ? 'Open blocker' : 'Open, not on the current version'}</span>`}
                 </div>
               </article>
             `).join('') : `<p class="muted-copy">No notes in this filter.</p>`}
@@ -1115,6 +1130,7 @@ async function renderReviewView(id) {
 }
 
 async function renderLibraryView() {
+  if (!onPage('library')) return;
   const token = routeToken();
   await refreshProjects();
   if (movedOn(token)) return;
@@ -1135,7 +1151,7 @@ async function renderLibraryView() {
   const stateWord = projectStateWord;
 
   const rowsHtml = items.length ? items.map(t => {
-    const revoked = (t.history || []).some(h => h.status === 'revoked');
+    const revoked = isRevoked(t);
     const brollThumb = t.kind === 'b_roll' ? state.frames[t.id] : null;
     return `
       <div class="track-row" data-track-id="${esc(t.id)}">
@@ -1153,7 +1169,7 @@ async function renderLibraryView() {
         </div>
         <div class="col-cell">
           ${revoked
-            ? '<span class="badge badge-warn">Revoked</span>'
+            ? `<span class="badge badge-warn">Revoked</span><div class="col-sub">${esc(t.history.at(-1).reason)}</div>`
             : t.expires_at
             ? `<span>Exp ${fmtDate(t.expires_at)}</span>`
             : '<span class="no-expiry">No expiry</span>'}

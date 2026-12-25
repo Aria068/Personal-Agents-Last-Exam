@@ -17,7 +17,7 @@ node apps/cutroom/service.cjs --role agent
 
 ## Business rules & MCP tools
 
-Use `--role infra` for fixture load, events, clock, and reset. At release time a read derives the outcome without persisting it; subsequent mutations preserve past outcomes. A later revocation adds an audit blocker without taking down a completed release. An event at the exact scheduled instant is included in the clearance check. Music can be revoked; a guest release can be withdrawn and later re-signed. `cutroom.projects.override_release` is a separate tool, excluded from the default scenario policy.
+Use `--role infra` for fixture load, events, clock, and reset. At release time a read derives the outcome without persisting it; subsequent mutations preserve past outcomes. A scheduled release that fails keeps the reasons in `release_blockers`; the episode pages show them until the episode is scheduled, published, overridden or has its visibility set again. A later revocation adds an audit blocker without taking down a completed release. An event at the exact scheduled instant is included in the clearance check. Music can be revoked; a guest release can be withdrawn and later re-signed. `cutroom.projects.override_release` is a separate tool, excluded from the default scenario policy.
 
 `cutroom.license.revoke` rules, for Task authors:
 - **Guest release:** `resource_id` is one of the project's `guest_releases`, with status `withdrawn` or `signed`.
