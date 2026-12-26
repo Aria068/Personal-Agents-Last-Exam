@@ -1,6 +1,6 @@
 {
   "app": "cutroom",
-  "tested_at": "2026-12-25T18:57:18Z",
+  "tested_at": "2026-12-26T23:18:46Z",
   "dataset": "datasets/history/seed.json (51 projects, 39 library items)",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,8 +8,8 @@
     "390x844"
   ],
   "script": "apps/cutroom/scripts/gui-clickthrough.cjs",
-  "passed": 65,
-  "total": 65,
+  "passed": 68,
+  "total": 68,
   "checks": [
     {
       "name": "history seed loads",
@@ -24,7 +24,7 @@
     {
       "name": "Content opens with one episode list call, not one release check per episode",
       "ok": true,
-      "detail": "2 API calls, 51 cards after 992 ms"
+      "detail": "2 API calls, 51 cards after 429 ms"
     },
     {
       "name": "every Content tile has a picture",
@@ -44,7 +44,7 @@
     {
       "name": "a filter chip makes at most two API calls (episodes and tracks)",
       "ok": true,
-      "detail": "4 calls for 2 clicks, 51 cards again after 340 ms"
+      "detail": "4 calls for 2 clicks, 51 cards again after 301 ms"
     },
     {
       "name": "every filter chip count equals the episodes it shows",
@@ -330,6 +330,21 @@
       "name": "leaving during a save keeps the new page and the save",
       "ok": true,
       "detail": "Audio & Media Library | Saved while leaving"
+    },
+    {
+      "name": "Review keeps unsaved timecode and comment across rapid filter clicks and Resolve",
+      "ok": true,
+      "detail": "{\"revAfterFilter\":{\"tc\":\"05:15\",\"txt\":\"Unsaved review comment\"},\"revAfterResolve\":{\"tc\":\"05:15\",\"txt\":\"Unsaved review comment\"}}"
+    },
+    {
+      "name": "Details keeps unsaved title, description, visibility, and schedule date across sibling actions",
+      "ok": true,
+      "detail": "{\"detAfterTrack\":{\"t\":\"Unsaved Draft Title\",\"d\":\"Unsaved Draft Desc\"},\"detAfterThumb\":{\"t\":\"Unsaved Draft Title\",\"d\":\"Unsaved Draft Desc\"},\"expectedVis\":\"unlisted\",\"visAfterMeta\":\"unlisted\",\"schedAfterAttempt\":\"2026-11-25T10:30\"}"
+    },
+    {
+      "name": "Library keeps unsaved filter values after Assign",
+      "ok": true,
+      "detail": "{\"q\":\"synth\",\"m\":\"calm\"}"
     },
     {
       "name": "no console errors",

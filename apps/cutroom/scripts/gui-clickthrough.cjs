@@ -306,6 +306,33 @@ async function cdp(wsUrl) {
       await page.ev(`(()=>{document.getElementById('meta-desc').value='Saved while leaving';document.getElementById('save-meta-btn').click();history.pushState({},'','/library');dispatchEvent(new PopStateEvent('popstate'))})()`); await sleep(3000); await ready(); await sleep(800);
       const leftH1 = await page.ev(`document.querySelector('.page-title')?.innerText||''`), leftText = (await agent.call('cutroom.projects.get', { id: 'ep15' })).item.description;
       check('leaving during a save keeps the new page and the save', /Library/.test(leftH1) && leftText === 'Saved while leaving', `${leftH1} | ${leftText}`);
+
+      // Unsaved inputs survive sibling actions (including rapid/overlapping filter clicks) on Review, Details, and Library
+      await go('/projects/ep14/review');
+      await page.ev(`document.getElementById('note-tc').value='05:15';document.getElementById('note-text').value='Unsaved review comment'`);
+      await page.ev(`document.querySelector('[data-note-filter="open"]').click();document.querySelector('[data-note-filter="all"]').click();document.querySelector('[data-note-filter="open"]').click()`); await sleep(450); await ready();
+      const revAfterFilter = await page.ev(`({tc:document.getElementById('note-tc').value,txt:document.getElementById('note-text').value})`);
+      await page.ev(`document.querySelector('[data-resolve-note]')?.click()`); await sleep(400); await ready();
+      const revAfterResolve = await page.ev(`({tc:document.getElementById('note-tc').value,txt:document.getElementById('note-text').value})`);
+      check('Review keeps unsaved timecode and comment across rapid filter clicks and Resolve', revAfterFilter.tc === '05:15' && revAfterFilter.txt === 'Unsaved review comment' && revAfterResolve.tc === '05:15' && revAfterResolve.txt === 'Unsaved review comment', JSON.stringify({ revAfterFilter, revAfterResolve }));
+
+      await go('/projects/ep14');
+      await page.ev(`document.getElementById('meta-title').value='Unsaved Draft Title';document.getElementById('meta-desc').value='Unsaved Draft Desc'`);
+      await page.ev(`document.getElementById('assign-track-btn').click()`); await sleep(400); await ready();
+      const detAfterTrack = await page.ev(`({t:document.getElementById('meta-title').value,d:document.getElementById('meta-desc').value})`);
+      await page.ev(`document.querySelector('[data-select-thumb]')?.click()`); await sleep(400); await ready();
+      const detAfterThumb = await page.ev(`({t:document.getElementById('meta-title').value,d:document.getElementById('meta-desc').value})`);
+      const expectedVis = await page.ev(`(()=>{const s=document.getElementById('vis-select');const next=s.value==='unlisted'?'private':'unlisted';s.value=next;document.getElementById('save-meta-btn').click();return next})()`); await sleep(400); await ready();
+      const visAfterMeta = await page.ev(`document.getElementById('vis-select').value`);
+      await page.ev(`document.getElementById('sched-at').value='2026-11-25T10:30';document.getElementById('schedule-btn').click()`); await sleep(400); await ready();
+      const schedAfterAttempt = await page.ev(`document.getElementById('sched-at').value`);
+      check('Details keeps unsaved title, description, visibility, and schedule date across sibling actions', detAfterTrack.t === 'Unsaved Draft Title' && detAfterThumb.d === 'Unsaved Draft Desc' && visAfterMeta === expectedVis && schedAfterAttempt === '2026-11-25T10:30', JSON.stringify({ detAfterTrack, detAfterThumb, expectedVis, visAfterMeta, schedAfterAttempt }));
+
+      await go('/library');
+      await page.ev(`document.getElementById('lib-query').value='synth';document.getElementById('lib-mood').value='calm'`);
+      await page.ev(`document.querySelector('[data-assign-bgm]')?.click()`); await sleep(400); await ready();
+      const libAfterAssign = await page.ev(`({q:document.getElementById('lib-query').value,m:document.getElementById('lib-mood').value})`);
+      check('Library keeps unsaved filter values after Assign', libAfterAssign.q === 'synth' && libAfterAssign.m === 'calm', JSON.stringify(libAfterAssign));
     } finally { await infra2.close(); }
 
     const errs = page.events.filter(e => e.method === 'Runtime.exceptionThrown' || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error' && !/favicon/.test(e.params.entry.url || '')));

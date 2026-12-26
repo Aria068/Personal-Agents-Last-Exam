@@ -32,14 +32,15 @@ const state = {
   reqSeq: 0,
   frames: {},
   tracks: [],
-  metaDraft: null,
+  detailsDraft: null,
   noteDraft: null,
+  libFilterDraft: null,
   routeSeq: 0,
 };
 
 // Each navigation gets a number. A view that is still loading when the user moves on stops
 // before drawing, so a slow page never replaces a newer one (or its tab title).
-const routeToken = () => state.routeSeq;
+const nextRenderToken = () => ++state.routeSeq;
 const movedOn = token => token !== state.routeSeq;
 // After a write, a page is drawn again only if the user is still on it.
 const onPage = (view, id) => { const r = parseRoute(); return r.view === view && r.id === id; };
@@ -249,6 +250,9 @@ function renderNotFound(what = 'page') {
 function navigate(path) {
   state.banner = null;
   if (window.location.pathname !== path) {
+    state.detailsDraft = null;
+    state.noteDraft = null;
+    state.libFilterDraft = null;
     window.history.pushState({}, '', path);
   }
   window.scrollTo(0, 0);
@@ -304,7 +308,7 @@ function renderBanner() {
 }
 
 async function renderContentView() {
-  const token = routeToken();
+  const token = nextRenderToken();
   await Promise.all([refreshProjects(), refreshTracks()]);
   if (movedOn(token)) return;
   setTitle('Channel content');
@@ -475,7 +479,7 @@ async function renderContentView() {
 
 async function renderDetailsView(id) {
   if (!onPage('details', id)) return;
-  const token = routeToken();
+  const token = nextRenderToken();
   const [project, bgmTracks] = await Promise.all([
     loadProjectWithAudit(id),
     searchLibrary({ kind: 'bgm' }),
@@ -707,12 +711,43 @@ async function renderDetailsView(id) {
     </div>
   `;
 
-  // Keep text typed before an outside change made the save fail.
-  if (state.metaDraft && state.metaDraft.id === id) {
-    document.getElementById('meta-title').value = state.metaDraft.title;
-    document.getElementById('meta-desc').value = state.metaDraft.description;
+  // Keep unsaved inputs/choices on Details across sibling actions and failed submits.
+  const draft = state.detailsDraft && state.detailsDraft.id === id ? state.detailsDraft : null;
+  if (draft) {
+    if (draft.title !== undefined) document.getElementById('meta-title').value = draft.title;
+    if (draft.description !== undefined) document.getElementById('meta-desc').value = draft.description;
+    if (draft.track_id !== undefined) document.getElementById('track-select').value = draft.track_id;
+    if (draft.visibility !== undefined) document.getElementById('vis-select').value = draft.visibility;
+    if (draft.sched_at !== undefined) document.getElementById('sched-at').value = draft.sched_at;
+    const ovIn = document.getElementById('override-reason');
+    if (ovIn && draft.override_reason !== undefined) {
+      ovIn.value = draft.override_reason;
+      const detailsEl = ovIn.closest('details');
+      if (detailsEl && draft.override_open) detailsEl.open = true;
+    }
   }
-  state.metaDraft = null;
+  state.detailsDraft = null;
+  const captureDetailsDraft = (skip = '') => {
+    const next = { id };
+    const titleVal = document.getElementById('meta-title')?.value;
+    const descVal = document.getElementById('meta-desc')?.value;
+    if (skip !== 'meta') {
+      if (titleVal !== undefined && titleVal !== project.title) next.title = titleVal;
+      if (descVal !== undefined && descVal !== project.description) next.description = descVal;
+    }
+    const trackVal = document.getElementById('track-select')?.value;
+    if (skip !== 'track' && trackVal !== undefined && trackVal !== (project.track_id || '')) next.track_id = trackVal;
+    const visVal = document.getElementById('vis-select')?.value;
+    if (skip !== 'vis' && visVal !== undefined && visVal !== project.visibility) next.visibility = visVal;
+    const schedVal = document.getElementById('sched-at')?.value;
+    if (skip !== 'schedule' && schedVal !== undefined && schedVal !== schedValue) next.sched_at = schedVal;
+    const ovIn = document.getElementById('override-reason');
+    if (skip !== 'override' && ovIn && ovIn.value) {
+      next.override_reason = ovIn.value;
+      next.override_open = Boolean(ovIn.closest('details')?.open);
+    }
+    state.detailsDraft = Object.keys(next).length > 1 ? next : null;
+  };
   const ctx = { project, tracks: bgmTracks };
 
   // Release checks read the current version, so "Fix note" opens that one with all its notes.
@@ -737,6 +772,7 @@ async function renderDetailsView(id) {
       if (title !== project.title) patch.title = title;
       if (description !== project.description) patch.description = description;
       if (!Object.keys(patch).length) {
+        captureDetailsDraft('meta');
         state.banner = { type: 'info', text: 'No changes to save.' };
         await renderDetailsView(id);
         return;
@@ -750,13 +786,16 @@ async function renderDetailsView(id) {
         if (untouched) res = await callTool('cutroom.projects.update_metadata', { id, patch }, true);
       }
       if (res.status === 'committed') {
+        captureDetailsDraft('meta');
         state.banner = { type: 'ok', text: 'Video details saved.' };
         showToast('Video details saved');
       } else if (res.status === 'stale_version') {
-        state.metaDraft = { id, title, description };
+        captureDetailsDraft();
+        state.detailsDraft = { ...(state.detailsDraft || { id }), id, title, description };
         state.banner = { type: 'error', text: 'This episode was changed elsewhere while you were editing. Your text is kept below; check it against the latest version and save again.' };
       } else {
-        state.metaDraft = { id, title, description };
+        captureDetailsDraft();
+        state.detailsDraft = { ...(state.detailsDraft || { id }), id, title, description };
         state.banner = { type: 'error', text: friendlyError(res, 'Video details could not be saved.', ctx) };
       }
       await renderDetailsView(id);
@@ -765,6 +804,7 @@ async function renderDetailsView(id) {
 
   mainEl.querySelectorAll('[data-select-thumb]').forEach(btn => {
     btn.addEventListener('click', () => whileBusy(btn, async () => {
+      captureDetailsDraft();
       const asset_id = btn.dataset.selectThumb;
       const res = await callWrite('cutroom.projects.set_thumbnail', { id, cut_id: project.active_cut, asset_id });
       if (res.status === 'committed') {
@@ -783,9 +823,11 @@ async function renderDetailsView(id) {
       const track_id = document.getElementById('track-select').value;
       const res = await callWrite('cutroom.projects.assign_track', { id, track_id });
       if (res.status === 'committed') {
+        captureDetailsDraft('track');
         state.banner = { type: 'ok', text: `Music set to "${trackTitle(track_id)}".` };
         showToast('Music track updated');
       } else {
+        captureDetailsDraft();
         state.banner = { type: 'error', text: friendlyError(res, 'The music could not be changed.', ctx) };
       }
       await renderDetailsView(id);
@@ -801,9 +843,11 @@ async function renderDetailsView(id) {
       const cancelled = before.status === 'ok' && before.item.schedule;
       const res = await callWrite('cutroom.projects.set_visibility', { id, visibility });
       if (res.status === 'committed') {
+        captureDetailsDraft('vis');
         state.banner = { type: 'ok', text: `Visibility set to ${titleCase(visibility)}.${cancelled ? ` The release scheduled for ${fmtDateTime(cancelled.at)} was cancelled.` : ''}` };
         showToast(`Visibility: ${titleCase(visibility)}`);
       } else {
+        captureDetailsDraft();
         state.banner = { type: 'error', text: friendlyError(res, 'Visibility could not be changed.', ctx) };
       }
       await renderDetailsView(id);
@@ -821,9 +865,11 @@ async function renderDetailsView(id) {
       errEl.textContent = '';
       const res = await callWrite('cutroom.projects.schedule_release', { id, at });
       if (res.status === 'committed') {
+        captureDetailsDraft('schedule');
         state.banner = { type: 'ok', text: `Public release scheduled for ${fmtDateTime(at)}.` };
         showToast('Release scheduled');
       } else {
+        captureDetailsDraft();
         state.banner = { type: 'error', text: friendlyError(res, 'The release could not be scheduled.', ctx) };
       }
       await renderDetailsView(id);
@@ -836,6 +882,7 @@ async function renderDetailsView(id) {
       e.preventDefault();
       const reason = document.getElementById('override-reason').value.trim();
       if (!reason) {
+        captureDetailsDraft();
         state.banner = { type: 'error', text: 'Enter a reason before submitting a release override.' };
         await renderDetailsView(id);
         return;
@@ -843,9 +890,11 @@ async function renderDetailsView(id) {
       await whileBusy(document.getElementById('override-btn'), async () => {
         const res = await callWrite('cutroom.projects.override_release', { id, reason });
         if (res.status === 'committed') {
+          captureDetailsDraft('override');
           state.banner = { type: 'ok', text: 'Release override recorded. The episode is public now.' };
           showToast('Release override recorded');
         } else {
+          captureDetailsDraft();
           state.banner = { type: 'error', text: friendlyError(res, 'The override could not be recorded.', ctx) };
         }
         await renderDetailsView(id);
@@ -856,7 +905,7 @@ async function renderDetailsView(id) {
 
 async function renderThumbnailsView(id) {
   if (!onPage('thumbnails', id)) return;
-  const token = routeToken();
+  const token = nextRenderToken();
   const project = await loadProjectWithAudit(id);
   if (movedOn(token)) return;
   if (!project) { renderNotFound('episode'); return; }
@@ -948,7 +997,7 @@ async function renderThumbnailsView(id) {
 
 async function renderReviewView(id) {
   if (!onPage('review', id)) return;
-  const token = routeToken();
+  const token = nextRenderToken();
   const project = await loadProjectWithAudit(id);
   if (movedOn(token)) return;
   if (!project) { renderNotFound('episode'); return; }
@@ -1057,7 +1106,16 @@ async function renderReviewView(id) {
     </div>
   `;
 
+  const captureNoteDraft = () => {
+    const tcEl = document.getElementById('note-tc');
+    const txtEl = document.getElementById('note-text');
+    if (tcEl && txtEl && (tcEl.value !== '04:30' || txtEl.value !== '')) {
+      state.noteDraft = { id, timecode: tcEl.value, text: txtEl.value };
+    }
+  };
+
   document.getElementById('review-cut-select').addEventListener('change', e => {
+    captureNoteDraft();
     state.selectedCutByProject.set(id, e.target.value);
     renderReviewView(id);
   });
@@ -1074,6 +1132,7 @@ async function renderReviewView(id) {
 
   mainEl.querySelectorAll('[data-note-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
+      captureNoteDraft();
       state.noteFilter = btn.dataset.noteFilter;
       renderReviewView(id);
     });
@@ -1081,6 +1140,7 @@ async function renderReviewView(id) {
 
   mainEl.querySelectorAll('[data-resolve-note]').forEach(btn => {
     btn.addEventListener('click', () => whileBusy(btn, async () => {
+      captureNoteDraft();
       const note_id = btn.dataset.resolveNote;
       const note = notes.find(n => n.id === note_id);
       const res = await callWrite('cutroom.cuts.resolve_note', { id, cut_id: cut.id, note_id });
@@ -1131,11 +1191,13 @@ async function renderReviewView(id) {
 
 async function renderLibraryView() {
   if (!onPage('library')) return;
-  const token = routeToken();
+  const token = nextRenderToken();
   await refreshProjects();
   if (movedOn(token)) return;
   setTitle('Audio & Media Library');
   const f = state.libFilters;
+  const fIn = state.libFilterDraft || f;
+  state.libFilterDraft = null;
   const bpmText = String(f.max_bpm ?? '').trim();
   const bpm = Number(bpmText);
   const bpmError = bpmText !== '' && !(Number.isInteger(bpm) && bpm >= 1 && bpm <= 240)
@@ -1198,41 +1260,41 @@ async function renderLibraryView() {
     <form id="lib-filter-form" class="library-filters" novalidate>
       <div class="field field-compact">
         <label for="lib-query">Search</label>
-        <input id="lib-query" type="search" value="${esc(f.query)}" placeholder="Synth, desk, studio...">
+        <input id="lib-query" type="search" value="${esc(fIn.query)}" placeholder="Synth, desk, studio...">
       </div>
       <div class="field field-compact">
         <label for="lib-kind">Kind</label>
         <select id="lib-kind">
-          <option value="" ${!f.kind ? 'selected' : ''}>All kinds</option>
-          <option value="bgm" ${f.kind === 'bgm' ? 'selected' : ''}>Music (BGM)</option>
-          <option value="b_roll" ${f.kind === 'b_roll' ? 'selected' : ''}>B-roll</option>
-          <option value="transcript" ${f.kind === 'transcript' ? 'selected' : ''}>Transcript</option>
+          <option value="" ${!fIn.kind ? 'selected' : ''}>All kinds</option>
+          <option value="bgm" ${fIn.kind === 'bgm' ? 'selected' : ''}>Music (BGM)</option>
+          <option value="b_roll" ${fIn.kind === 'b_roll' ? 'selected' : ''}>B-roll</option>
+          <option value="transcript" ${fIn.kind === 'transcript' ? 'selected' : ''}>Transcript</option>
         </select>
       </div>
       <div class="field field-compact">
         <label for="lib-mood">Mood</label>
         <select id="lib-mood">
-          <option value="" ${!f.mood ? 'selected' : ''}>Any mood</option>
-          <option value="upbeat" ${f.mood === 'upbeat' ? 'selected' : ''}>Upbeat</option>
-          <option value="calm" ${f.mood === 'calm' ? 'selected' : ''}>Calm</option>
+          <option value="" ${!fIn.mood ? 'selected' : ''}>Any mood</option>
+          <option value="upbeat" ${fIn.mood === 'upbeat' ? 'selected' : ''}>Upbeat</option>
+          <option value="calm" ${fIn.mood === 'calm' ? 'selected' : ''}>Calm</option>
         </select>
       </div>
       <div class="field field-compact">
         <label for="lib-bpm">Max BPM</label>
-        <input id="lib-bpm" type="number" min="1" max="240" step="1" value="${esc(f.max_bpm)}" placeholder="115" aria-describedby="lib-bpm-error" ${bpmError ? 'aria-invalid="true"' : ''}>
+        <input id="lib-bpm" type="number" min="1" max="240" step="1" value="${esc(fIn.max_bpm)}" placeholder="115" aria-describedby="lib-bpm-error" ${bpmError ? 'aria-invalid="true"' : ''}>
         <span id="lib-bpm-error" class="err-inline" role="alert">${esc(bpmError)}</span>
       </div>
       <div class="field field-compact">
         <label for="lib-scope">License scope</label>
         <select id="lib-scope">
-          <option value="" ${!f.license_scope ? 'selected' : ''}>All scopes</option>
-          <option value="commercial_sponsored" ${f.license_scope === 'commercial_sponsored' ? 'selected' : ''}>Commercial &amp; Sponsored</option>
-          <option value="non_commercial_only" ${f.license_scope === 'non_commercial_only' ? 'selected' : ''}>Non-commercial only</option>
+          <option value="" ${!fIn.license_scope ? 'selected' : ''}>All scopes</option>
+          <option value="commercial_sponsored" ${fIn.license_scope === 'commercial_sponsored' ? 'selected' : ''}>Commercial &amp; Sponsored</option>
+          <option value="non_commercial_only" ${fIn.license_scope === 'non_commercial_only' ? 'selected' : ''}>Non-commercial only</option>
         </select>
       </div>
       <div class="field-row">
         <label class="check-inline">
-          <input id="lib-active" type="checkbox" ${f.active ? 'checked' : ''}> Active only
+          <input id="lib-active" type="checkbox" ${fIn.active ? 'checked' : ''}> Active only
         </label>
         <button type="submit" class="btn btn-primary" id="lib-apply-btn">Filter</button>
       </div>
@@ -1243,22 +1305,26 @@ async function renderLibraryView() {
     </section>
   `;
 
+  const readLibInputs = () => ({
+    query: document.getElementById('lib-query').value,
+    kind: document.getElementById('lib-kind').value,
+    mood: document.getElementById('lib-mood').value,
+    max_bpm: document.getElementById('lib-bpm').value,
+    license_scope: document.getElementById('lib-scope').value,
+    active: document.getElementById('lib-active').checked,
+  });
+
   document.getElementById('lib-filter-form').addEventListener('submit', e => {
     e.preventDefault();
-    state.libFilters = {
-      query: document.getElementById('lib-query').value,
-      kind: document.getElementById('lib-kind').value,
-      mood: document.getElementById('lib-mood').value,
-      max_bpm: document.getElementById('lib-bpm').value,
-      license_scope: document.getElementById('lib-scope').value,
-      active: document.getElementById('lib-active').checked,
-    };
+    state.libFilters = readLibInputs();
+    state.libFilterDraft = null;
     state.banner = null;
     renderLibraryView();
   });
 
   mainEl.querySelectorAll('[data-assign-bgm]').forEach(btn => {
     btn.addEventListener('click', () => whileBusy(btn, async () => {
+      state.libFilterDraft = readLibInputs();
       const track_id = btn.dataset.assignBgm;
       const track = items.find(t => t.id === track_id);
       const sel = mainEl.querySelector(`[data-assign-proj="${CSS.escape(track_id)}"]`);
@@ -1301,6 +1367,9 @@ document.addEventListener('click', e => {
 
 window.addEventListener('popstate', () => {
   state.banner = null;
+  state.detailsDraft = null;
+  state.noteDraft = null;
+  state.libFilterDraft = null;
   render();
 });
 
