@@ -224,11 +224,20 @@ const CANCELLED_WHY = {
   DISCLOSURE_REQUIRED: 'the sponsor now requires the Paid Partnership label',
   FORBIDDEN_TAG: 'the sponsor no longer allows one of its hashtags',
 };
+function previousAudience(post) {
+  if (post.audience) return post.audience;
+  const rev = (post.revisions || []).findLast(r => /_(close_friends|subscribers|public)$/.test(r.action || ''));
+  const m = rev?.action.match(/_(close_friends|subscribers|public)$/);
+  return m ? m[1] : null;
+}
+
 function cancelledText(post) {
   if (post.status !== 'draft' || !post.schedule_reverted_reason) return '';
   const rev = (post.revisions || []).findLast(r => r.action.startsWith('schedule_reverted_'));
   const why = Object.hasOwn(CANCELLED_WHY, post.schedule_reverted_reason) ? CANCELLED_WHY[post.schedule_reverted_reason] : 'the sponsor changed its terms';
-  return `Schedule cancelled${rev ? ` on ${fmtDate(rev.at)} PT` : ''}: ${why}.`;
+  const prev = previousAudience(post);
+  const prevAud = prev ? ` Previous audience (${label(AUDIENCE_LABEL, prev)}) is kept for rescheduling.` : '';
+  return `Schedule cancelled${rev ? ` on ${fmtDate(rev.at)} PT` : ''}: ${why}.${prevAud}`;
 }
 
 function coverUrlFor(post) {
@@ -339,8 +348,19 @@ async function refreshCore() {
 
 function runSearch(text) {
   state.query = String(text || '').trim();
-  const url = new URL(location.href);
-  if (state.query) url.searchParams.set('q', state.query); else url.searchParams.delete('q');
+  const route = parseRoute();
+  const searchable = route.view === 'profile' || route.view === 'planner';
+  const targetPath = !searchable && state.query ? '/' : location.pathname;
+  const url = new URL(targetPath, location.origin);
+  if (state.query) url.searchParams.set('q', state.query);
+  if (targetPath !== location.pathname) {
+    state.slideIndex = 0;
+    state.circleDrafts.clear();
+    history.pushState(null, '', url.pathname + url.search);
+    window.scrollTo(0, 0);
+    reloadAll();
+    return;
+  }
   history.replaceState(null, '', url.pathname + url.search);
   renderCurrent().catch(setError);
 }
@@ -1171,7 +1191,7 @@ function renderCircles(main) {
           el('span', { class: 'card-name' }, avatar('/default-avatar.svg'), el('strong', { class: 'u17' }, m.display_name)),
           el('span', { class: m.sharing === 'close_friends_only' ? 'badge draft' : 'badge published' }, label(SHARING_LABEL, m.sharing))
         ),
-        el('div', { class: 'u11' }, `In ${label(CIRCLE_LABEL, m.circle).toLowerCase()}`),
+        el('div', { class: 'u11' }, m.circle === 'none' ? label(CIRCLE_LABEL, m.circle) : `In ${label(CIRCLE_LABEL, m.circle).toLowerCase()}`),
         el('label', { class: 'field' }, el('span', {}, 'Circle'), circleSel),
         el('label', { class: 'field' }, el('span', {}, 'Photo sharing permission'), sharingSel),
         hasTool(TOOLS.circlesUpdateMember)
@@ -1332,7 +1352,7 @@ function openEditDraftDialog(post) {
 
 function openScheduleDialog(post) {
   const atIn = el('input', { type: 'datetime-local', step: 60, value: utcToPtLocal(post.scheduled_at), 'aria-describedby': 'sched-help' });
-  const audIn = audienceSelect(post.audience);
+  const audIn = audienceSelect(previousAudience(post));
   const body = el(
     'div',
     { class: 'form-stack' },
@@ -1350,7 +1370,7 @@ function openScheduleDialog(post) {
 }
 
 function openPublishDialog(post) {
-  const audIn = audienceSelect(post.audience);
+  const audIn = audienceSelect(previousAudience(post));
   showModal(`Publish "${post.title}"`, el('label', { class: 'field' }, el('span', {}, 'Audience'), audIn), async () => {
     await callTool(TOOLS.publish, { id: post.id, audience: audIn.value });
     return `Published to ${label(AUDIENCE_LABEL, audIn.value).toLowerCase()}.`;

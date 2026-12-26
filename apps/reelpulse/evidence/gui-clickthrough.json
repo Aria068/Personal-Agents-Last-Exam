@@ -1,6 +1,6 @@
 {
   "app": "reelpulse",
-  "tested_at": "2026-12-25T19:50:19Z",
+  "tested_at": "2026-12-26T23:21:50Z",
   "dataset": "datasets/history/seed.json",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,8 +8,8 @@
     "390x844"
   ],
   "script": "apps/reelpulse/scripts/gui-clickthrough.cjs",
-  "passed": 59,
-  "total": 59,
+  "passed": 67,
+  "total": 67,
   "checks": [
     {
       "name": "history seed loads",
@@ -245,6 +245,46 @@
       "name": "a long title without a topic creates a draft",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "search from /sponsors opens Profile filtered by query",
+      "ok": true,
+      "detail": "/?q=grinder :: @averybrew Creator Studio + New Post Planner 58posts 220.9Kviews 3.0%avg save ra"
+    },
+    {
+      "name": "search from /insights opens Profile filtered by query",
+      "ok": true,
+      "detail": "/?q=grinder :: @averybrew Creator Studio + New Post Planner 58posts 220.9Kviews 3.0%avg save ra"
+    },
+    {
+      "name": "search from /circles opens Profile filtered by query",
+      "ok": true,
+      "detail": "/?q=grinder :: @averybrew Creator Studio + New Post Planner 58posts 220.9Kviews 3.0%avg save ra"
+    },
+    {
+      "name": "search from /posts/post-h-2025-02a-kitchen opens Profile filtered by query",
+      "ok": true,
+      "detail": "/?q=grinder :: @averybrew Creator Studio + New Post Planner 58posts 220.9Kviews 3.0%avg save ra"
+    },
+    {
+      "name": "cross-route search from /sponsors sees post published via MCP",
+      "ok": true,
+      "detail": "tile=true :: @averybrew Creator Studio + New Post Planner 59posts 220.9Kviews 3.0%avg save rate  Avery Vale  Home coffee brewing, bur"
+    },
+    {
+      "name": "Circles displays \"Not in a circle\" without broken \"In not in a circle\"",
+      "ok": true,
+      "detail": "Maya Lin | Close friends only | Not in a circle | Circle | Close friends | Subscribers | Not in a circle | Photo sharing permission | Close friends only | Subscribers only | Anyone, public posts too | Save Permissions"
+    },
+    {
+      "name": "cancelled Close friends schedule preserves audience in notice and Schedule dialog",
+      "ok": true,
+      "detail": "dialog=close_friends"
+    },
+    {
+      "name": "Unpublish -> Publish Now preserves Close friends audience in dialog",
+      "ok": true,
+      "detail": "dialog=close_friends"
     },
     {
       "name": "not-found page for /zzz/unknown",

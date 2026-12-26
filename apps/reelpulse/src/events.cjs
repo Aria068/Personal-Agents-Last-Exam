@@ -86,6 +86,7 @@ function applyEvent(ctx, data, event) {
     if (post.status === 'scheduled' && post.scheduled_at && Date.parse(post.scheduled_at) > atMs) {
       const failure = complianceFailure(data, post, post.audience, Date.parse(post.scheduled_at));
       if (failure) {
+        const prevAudience = post.audience;
         post.status = 'draft';
         post.audience = null;
         post.scheduled_at = null;
@@ -93,7 +94,7 @@ function applyEvent(ctx, data, event) {
         post.updated_at = event.at;
         post.revisions.push({
           at: event.at,
-          action: `schedule_reverted_${post.schedule_reverted_reason.toLowerCase()}`,
+          action: `schedule_reverted_${post.schedule_reverted_reason.toLowerCase()}${prevAudience ? '_' + prevAudience : ''}`,
           caption: post.caption,
           paid_partnership: post.paid_partnership,
           tags: [...post.tags],

@@ -100,7 +100,7 @@ function validateSeed(ctx, data) {
 
     // A post that was taken down and published again keeps its comments from before the
     // last take-down, so those may be older than the current published_at.
-    const takenDownMs = Math.max(...post.revisions.filter(r => r.action === 'unpublished_to_draft').map(r => Date.parse(r.at)));
+    const takenDownMs = Math.max(...post.revisions.filter(r => r.action.startsWith('unpublished_to_draft')).map(r => Date.parse(r.at)));
     for (const c of post.comments) {
       if (commentIds.has(c.id)) fail('invalid_seed', 'Duplicate comment ID: ' + c.id);
       commentIds.add(c.id);

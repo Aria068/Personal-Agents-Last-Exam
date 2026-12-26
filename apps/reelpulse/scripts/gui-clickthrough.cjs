@@ -276,6 +276,53 @@ async function cdp(wsUrl) {
       check('a long title without a topic creates a draft', (await posts()).some(p => p.title === long), await dialogErr());
     }
 
+    // 19. Search box from secondary pages routes to Profile with results; Circles "Not in a circle" wording; Close friends audience preserved
+    {
+      for (const fromPath of ['/sponsors', '/insights', '/circles', '/posts/' + encodeURIComponent(pinned.id)]) {
+        await load(fromPath);
+        await page.ev(`(()=>{const inp=document.querySelector('.rp-search');inp.value='grinder';inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))})()`);
+        await sleep(300); await ready();
+        const loc = await page.ev('location.pathname + location.search');
+        const txt = await text();
+        check(`search from ${fromPath} opens Profile filtered by query`, loc === '/?q=grinder' && /posts? match "grinder"/.test(txt), `${loc} :: ${txt.slice(0, 80).replace(/\n/g, ' ')}`);
+      }
+      // Cross-route search also refreshes MCP state so a post published outside is immediately searchable
+      await load('/sponsors');
+      const vNow = (await agent.call('reelpulse.posts.list', {})).version;
+      const freshDraft = (await agent.call('reelpulse.posts.create_draft', { title: 'Vacuum syphon brew dial-in', format: 'reel', caption: 'Testing outside publish', tags: ['#syphondialin'], expected_version: vNow, request_id: 'ct-srch-1' })).item;
+      await agent.call('reelpulse.posts.publish', { id: freshDraft.id, audience: 'public', expected_version: (await agent.call('reelpulse.posts.list', {})).version, request_id: 'ct-srch-2' });
+      await page.ev(`(()=>{const inp=document.querySelector('.rp-search');inp.value='syphondialin';inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))})()`);
+      await sleep(500); await ready();
+      const hasFreshTile = await page.ev(`Boolean(document.querySelector('[data-post-id=' + JSON.stringify(${JSON.stringify(freshDraft.id)}) + ']'))`);
+      check('cross-route search from /sponsors sees post published via MCP', (await page.ev('location.pathname + location.search')) === '/?q=syphondialin' && hasFreshTile && /1 published post matches "syphondialin"/.test(await text()), `tile=${hasFreshTile} :: ${(await text()).slice(0, 120).replace(/\n/g, ' ')}`);
+      await load('/circles');
+      await page.ev(`(()=>{const c=[...document.querySelectorAll('#rp-main .info-card')].find(x=>x.innerText.includes('Maya Lin'));const s=c.querySelector('select[aria-label^="Circle"]');s.value='none';s.dispatchEvent(new Event('change',{bubbles:true}));c.querySelector('button').click()})()`);
+      await sleep(400); await ready();
+      const mayaCard = await page.ev(`[...document.querySelectorAll('#rp-main .info-card')].find(x=>x.innerText.includes('Maya Lin'))?.innerText||''`);
+      check('Circles displays "Not in a circle" without broken "In not in a circle"', /Not in a circle/.test(mayaCard) && !/In not in a circle/i.test(mayaCard), mayaCard.replace(/\n/g, ' | '));
+      // Schedule a post for Close friends, let a sponsor event cancel it, then verify Schedule dialog starts at close_friends
+      const gid = 'post-draft-grinder-reel';
+      await agent.call('reelpulse.posts.update_draft', { id: gid, paid_partnership: true, tags: ['#CoffeeGear', '#BurrGrinder'], expected_version: (await agent.call('reelpulse.posts.list', {})).version, request_id: 'ct-aud-1' });
+      await agent.call('reelpulse.posts.schedule', { id: gid, audience: 'close_friends', at: '2026-12-19T18:00:00Z', expected_version: (await agent.call('reelpulse.posts.list', {})).version, request_id: 'ct-aud-2' });
+      const gPost = (await agent.call('reelpulse.posts.get', { id: gid })).item;
+      await sponsorEvent({ sponsor_id: gPost.sponsor_id, post_id: gid, earliest_publish_at: '2026-12-20T18:00:00Z' });
+      await load('/posts/' + gid);
+      const cancelMsg = await text();
+      await page.ev(`[...document.querySelectorAll('.post-actions-bar button')].find(b=>b.innerText==='Schedule').click()`); await sleep(300);
+      const schedAud = await page.ev(`document.querySelector('dialog select')?.value`);
+      await page.ev(`document.querySelector('dialog button[type="button"]').click()`); await sleep(150);
+      check('cancelled Close friends schedule preserves audience in notice and Schedule dialog', /Close friends/.test(cancelMsg) && schedAud === 'close_friends', `dialog=${schedAud}`);
+      // Unpublish a Close friends post, then verify Publish Now dialog starts at close_friends
+      const jid = 'post-draft-journal';
+      await agent.call('reelpulse.posts.publish', { id: jid, audience: 'close_friends', expected_version: (await agent.call('reelpulse.posts.list', {})).version, request_id: 'ct-aud-3' });
+      await load('/posts/' + jid);
+      await page.ev(`[...document.querySelectorAll('.post-actions-bar button')].find(b=>b.innerText==='Unpublish').click()`); await sleep(300); await submitDialog();
+      await page.ev(`[...document.querySelectorAll('.post-actions-bar button')].find(b=>b.innerText==='Publish Now').click()`); await sleep(300);
+      const pubAud = await page.ev(`document.querySelector('dialog select')?.value`);
+      await page.ev(`document.querySelector('dialog button[type="button"]').click()`); await sleep(150);
+      check('Unpublish -> Publish Now preserves Close friends audience in dialog', pubAud === 'close_friends', `dialog=${pubAud}`);
+    }
+
     // 11. not-found routes and a missing post
     for (const r of ['/zzz/unknown', '/planner/extra']) {
       await load(r);

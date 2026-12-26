@@ -219,3 +219,31 @@ test('blank titles and replies are refused; a blank topic or slot counts as not 
   assert.equal(item.topic_angle, 'General creator update');
   assert.equal(item.day_slot, 'Tue 09:00');
 });
+
+test('previous audience is preserved across sponsor-cancelled schedule and unpublish', () => {
+  const f = harness();
+  // 1. Sponsor cancels a Close friends schedule -> revision action records close_friends for rescheduling.
+  const grinder = 'post-draft-grinder-reel';
+  const spId = f.call('posts.get', { id: grinder }).item.sponsor_id;
+  f.call('posts.update_draft', { id: grinder, paid_partnership: true, tags: ['#CoffeeGear', '#BurrGrinder'] });
+  f.call('posts.schedule', { id: grinder, audience: 'close_friends', at: '2026-11-20T21:00:00Z' });
+  f.event('sponsor.update', { sponsor_id: spId, post_id: grinder, earliest_publish_at: '2026-11-21T00:00:00Z' }, '2026-11-19T18:10:00Z');
+  const reverted = f.call('posts.get', { id: grinder }).item;
+  assert.equal(reverted.status, 'draft');
+  assert.equal(reverted.audience, null);
+  assert.equal(reverted.revisions.at(-1).action, 'schedule_reverted_sponsor_embargo_close_friends');
+  app.validateSeed(f.ctx, f.data);
+  const rescheduled = f.call('posts.schedule', { id: grinder, audience: 'close_friends', at: '2026-11-21T01:00:00Z' }).item;
+  assert.equal(rescheduled.audience, 'close_friends');
+
+  // 2. Unpublishing a Close friends post remembers close_friends in revision action until republished.
+  const id = 'post-draft-journal';
+  f.call('posts.publish', { id, audience: 'close_friends' });
+  const unpublished = f.call('posts.unpublish', { id }).item;
+  assert.equal(unpublished.status, 'draft');
+  assert.equal(unpublished.audience, null);
+  assert.equal(unpublished.revisions.at(-1).action, 'unpublished_to_draft_close_friends');
+  app.validateSeed(f.ctx, f.data);
+  const republished = f.call('posts.publish', { id, audience: 'close_friends' }).item;
+  assert.equal(republished.audience, 'close_friends');
+});

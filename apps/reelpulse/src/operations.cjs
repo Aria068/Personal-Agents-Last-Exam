@@ -351,7 +351,9 @@ function handleTool(ctx, data, name, args = {}) {
 
   if (name === 'reelpulse.posts.unpublish') {
     const post = findPost(data, args.id);
-    if (derivePost(ctx, post).status === 'draft') fail('invalid_state', 'Post is already a draft.');
+    const view = derivePost(ctx, post);
+    if (view.status === 'draft') fail('invalid_state', 'Post is already a draft.');
+    const prevAudience = view.audience || post.audience;
     post.status = 'draft';
     post.audience = null;
     post.scheduled_at = null;
@@ -364,7 +366,7 @@ function handleTool(ctx, data, name, args = {}) {
     post.updated_at = nowStr;
     post.revisions.push({
       at: nowStr,
-      action: 'unpublished_to_draft',
+      action: prevAudience ? `unpublished_to_draft_${prevAudience}` : 'unpublished_to_draft',
       caption: post.caption,
       paid_partnership: post.paid_partnership,
       tags: [...post.tags],
