@@ -161,7 +161,7 @@ async function cdp(wsUrl) {
     await page.ev(`document.getElementById('meta-desc').value='My own typed description'; document.getElementById('meta-form').requestSubmit()`); await sleep(300); await ready();
     const kept = await page.ev(`document.getElementById('meta-desc').value`);
     const cb = await page.ev(`document.querySelector('.alert')?.innerText||''`);
-    check('conflicting edit keeps the typed text and explains', kept === 'My own typed description' && /Your text is kept/.test(cb), kept + ' | ' + cb);
+    check('conflicting edit keeps the typed text and explains', kept === 'My own typed description' && /Your edits are kept below/.test(cb), kept + ' | ' + cb);
 
     // an empty description is allowed; only spaces is saved as empty
     await go('/projects/ep15');
@@ -333,6 +333,30 @@ async function cdp(wsUrl) {
       await page.ev(`document.querySelector('[data-assign-bgm]')?.click()`); await sleep(400); await ready();
       const libAfterAssign = await page.ev(`({q:document.getElementById('lib-query').value,m:document.getElementById('lib-mood').value})`);
       check('Library keeps unsaved filter values after Assign', libAfterAssign.q === 'synth' && libAfterAssign.m === 'calm', JSON.stringify(libAfterAssign));
+
+      // Round-2 regression checks:
+      // 1. Library keeps per-row episode selection across sibling Assign, Filter, and refused Assign, and assigns to the chosen episode
+      await go('/library');
+      await page.ev(`(()=>{const s1=document.querySelector('[data-assign-proj="bgm-h03"]');const s2=document.querySelector('[data-assign-proj="bgm-synth-12"]');const s3=document.querySelector('[data-assign-proj="bgm-fast"]');s1.value='ep18';s1.dispatchEvent(new Event('change',{bubbles:true}));s2.value='ep17';s2.dispatchEvent(new Event('change',{bubbles:true}));s3.value='ep19';s3.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+      await page.ev(`document.querySelector('[data-assign-bgm="bgm-synth-12"]').click()`); await sleep(400); await ready();
+      const h03SelAfterOtherAssign = await page.ev(`document.querySelector('[data-assign-proj="bgm-h03"]')?.value`);
+      await page.ev(`document.getElementById('lib-kind').value='bgm';document.getElementById('lib-apply-btn').click()`); await sleep(400); await ready();
+      const h03SelAfterFilter = await page.ev(`document.querySelector('[data-assign-proj="bgm-h03"]')?.value`);
+      await page.ev(`document.querySelector('[data-assign-bgm="bgm-fast"]').click()`); await sleep(400); await ready();
+      const fastSelAfterRefusal = await page.ev(`document.querySelector('[data-assign-proj="bgm-fast"]')?.value`);
+      await page.ev(`document.querySelector('[data-assign-bgm="bgm-h03"]').click()`); await sleep(400); await ready();
+      const ep18AfterAssign = (await agent.call('cutroom.projects.get', { id: 'ep18' })).item;
+      check('Library keeps per-row chosen episode across sibling Assign, Filter, and refusal, and assigns to the right episode', h03SelAfterOtherAssign === 'ep18' && h03SelAfterFilter === 'ep18' && fastSelAfterRefusal === 'ep19' && ep18AfterAssign.track_id === 'bgm-h03', JSON.stringify({ h03SelAfterOtherAssign, h03SelAfterFilter, fastSelAfterRefusal, ep18Track: ep18AfterAssign.track_id }));
+
+      // 2. Details conflict retry keeps only edited title and preserves untouched external description
+      await go('/projects/ep16');
+      await page.ev(`document.getElementById('meta-title').value='Local Ep16 Title'`);
+      await write('projects.update_metadata', { id: 'ep16', patch: { title: 'External Ep16 Title', description: 'External fresh ep16 description' } });
+      await page.ev(`document.getElementById('save-meta-btn').click()`); await sleep(450); await ready();
+      const ep16ConflictForm = await page.ev(`({t:document.getElementById('meta-title').value,d:document.getElementById('meta-desc').value,b:document.querySelector('.alert')?.innerText||''})`);
+      await page.ev(`document.getElementById('save-meta-btn').click()`); await sleep(450); await ready();
+      const ep16Saved = (await agent.call('cutroom.projects.get', { id: 'ep16' })).item;
+      check('Details conflict retry keeps edited title and preserves untouched external description', /changed elsewhere/.test(ep16ConflictForm.b) && ep16ConflictForm.t === 'Local Ep16 Title' && ep16ConflictForm.d === 'External fresh ep16 description' && ep16Saved.title === 'Local Ep16 Title' && ep16Saved.description === 'External fresh ep16 description', JSON.stringify({ ep16ConflictForm, saved: { t: ep16Saved.title, d: ep16Saved.description } }));
     } finally { await infra2.close(); }
 
     const errs = page.events.filter(e => e.method === 'Runtime.exceptionThrown' || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error' && !/favicon/.test(e.params.entry.url || '')));

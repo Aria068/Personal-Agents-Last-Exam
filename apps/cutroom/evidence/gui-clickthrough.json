@@ -1,6 +1,6 @@
 {
   "app": "cutroom",
-  "tested_at": "2026-12-26T23:18:46Z",
+  "tested_at": "2026-12-27T10:51:57Z",
   "dataset": "datasets/history/seed.json (51 projects, 39 library items)",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,8 +8,8 @@
     "390x844"
   ],
   "script": "apps/cutroom/scripts/gui-clickthrough.cjs",
-  "passed": 68,
-  "total": 68,
+  "passed": 70,
+  "total": 70,
   "checks": [
     {
       "name": "history seed loads",
@@ -24,7 +24,7 @@
     {
       "name": "Content opens with one episode list call, not one release check per episode",
       "ok": true,
-      "detail": "2 API calls, 51 cards after 429 ms"
+      "detail": "2 API calls, 51 cards after 406 ms"
     },
     {
       "name": "every Content tile has a picture",
@@ -44,7 +44,7 @@
     {
       "name": "a filter chip makes at most two API calls (episodes and tracks)",
       "ok": true,
-      "detail": "4 calls for 2 clicks, 51 cards again after 301 ms"
+      "detail": "4 calls for 2 clicks, 51 cards again after 253 ms"
     },
     {
       "name": "every filter chip count equals the episodes it shows",
@@ -159,7 +159,7 @@
     {
       "name": "conflicting edit keeps the typed text and explains",
       "ok": true,
-      "detail": "My own typed description | This episode was changed elsewhere while you were editing. Your text is kept below; check it against the latest version and save again."
+      "detail": "My own typed description | This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again."
     },
     {
       "name": "the description can be cleared",
@@ -345,6 +345,16 @@
       "name": "Library keeps unsaved filter values after Assign",
       "ok": true,
       "detail": "{\"q\":\"synth\",\"m\":\"calm\"}"
+    },
+    {
+      "name": "Library keeps per-row chosen episode across sibling Assign, Filter, and refusal, and assigns to the right episode",
+      "ok": true,
+      "detail": "{\"h03SelAfterOtherAssign\":\"ep18\",\"h03SelAfterFilter\":\"ep18\",\"fastSelAfterRefusal\":\"ep19\",\"ep18Track\":\"bgm-h03\"}"
+    },
+    {
+      "name": "Details conflict retry keeps edited title and preserves untouched external description",
+      "ok": true,
+      "detail": "{\"ep16ConflictForm\":{\"t\":\"Local Ep16 Title\",\"d\":\"External fresh ep16 description\",\"b\":\"This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again.\"},\"saved\":{\"t\":\"Local Ep16 Title\",\"d\":\"External fresh ep16 description\"}}"
     },
     {
       "name": "no console errors",

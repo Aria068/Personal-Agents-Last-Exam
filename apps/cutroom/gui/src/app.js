@@ -35,6 +35,7 @@ const state = {
   detailsDraft: null,
   noteDraft: null,
   libFilterDraft: null,
+  libAssignByTrack: new Map(),
   routeSeq: 0,
 };
 
@@ -253,6 +254,7 @@ function navigate(path) {
     state.detailsDraft = null;
     state.noteDraft = null;
     state.libFilterDraft = null;
+    state.libAssignByTrack.clear();
     window.history.pushState({}, '', path);
   }
   window.scrollTo(0, 0);
@@ -790,12 +792,19 @@ async function renderDetailsView(id) {
         state.banner = { type: 'ok', text: 'Video details saved.' };
         showToast('Video details saved');
       } else if (res.status === 'stale_version') {
-        captureDetailsDraft();
-        state.detailsDraft = { ...(state.detailsDraft || { id }), id, title, description };
-        state.banner = { type: 'error', text: 'This episode was changed elsewhere while you were editing. Your text is kept below; check it against the latest version and save again.' };
+        // Keep only fields the user actually edited; untouched fields will show the latest saved values.
+        captureDetailsDraft('meta');
+        const nextDraft = { ...(state.detailsDraft || { id }), id };
+        if (patch.title !== undefined) nextDraft.title = title;
+        if (patch.description !== undefined) nextDraft.description = description;
+        state.detailsDraft = nextDraft;
+        state.banner = { type: 'error', text: 'This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again.' };
       } else {
-        captureDetailsDraft();
-        state.detailsDraft = { ...(state.detailsDraft || { id }), id, title, description };
+        captureDetailsDraft('meta');
+        const nextDraft = { ...(state.detailsDraft || { id }), id };
+        if (patch.title !== undefined) nextDraft.title = title;
+        if (patch.description !== undefined) nextDraft.description = description;
+        state.detailsDraft = nextDraft;
         state.banner = { type: 'error', text: friendlyError(res, 'Video details could not be saved.', ctx) };
       }
       await renderDetailsView(id);
@@ -804,9 +813,9 @@ async function renderDetailsView(id) {
 
   mainEl.querySelectorAll('[data-select-thumb]').forEach(btn => {
     btn.addEventListener('click', () => whileBusy(btn, async () => {
-      captureDetailsDraft();
       const asset_id = btn.dataset.selectThumb;
       const res = await callWrite('cutroom.projects.set_thumbnail', { id, cut_id: project.active_cut, asset_id });
+      if (onPage('details', id)) captureDetailsDraft();
       if (res.status === 'committed') {
         state.banner = { type: 'ok', text: `${candidateLabel(cut, asset_id)} is now the active thumbnail.` };
         showToast('Thumbnail updated');
@@ -1140,10 +1149,10 @@ async function renderReviewView(id) {
 
   mainEl.querySelectorAll('[data-resolve-note]').forEach(btn => {
     btn.addEventListener('click', () => whileBusy(btn, async () => {
-      captureNoteDraft();
       const note_id = btn.dataset.resolveNote;
       const note = notes.find(n => n.id === note_id);
       const res = await callWrite('cutroom.cuts.resolve_note', { id, cut_id: cut.id, note_id });
+      if (onPage('review', id)) captureNoteDraft();
       if (res.status === 'committed') {
         state.banner = { type: 'ok', text: `Resolved the note at ${note ? note.timecode : 'that timecode'}.` };
         showToast('Review note resolved');
@@ -1196,14 +1205,14 @@ async function renderLibraryView() {
   if (movedOn(token)) return;
   setTitle('Audio & Media Library');
   const f = state.libFilters;
-  const fIn = state.libFilterDraft || f;
-  state.libFilterDraft = null;
   const bpmText = String(f.max_bpm ?? '').trim();
   const bpm = Number(bpmText);
   const bpmError = bpmText !== '' && !(Number.isInteger(bpm) && bpm >= 1 && bpm <= 240)
     ? 'Max BPM must be a whole number from 1 to 240.' : '';
   const items = bpmError ? state.library : await searchLibrary(f);
   if (movedOn(token)) return;
+  const fIn = state.libFilterDraft || f;
+  state.libFilterDraft = null;
   // Episodes a track can be assigned to: unreleased ones first, then the rest by date, by title.
   const assignable = state.projects.slice().sort((a, b) => {
     const rank = p => (p.published_at ? 1 : 0);
@@ -1239,7 +1248,7 @@ async function renderLibraryView() {
         <div class="field-row justify-end">
           ${t.kind === 'bgm' ? `
             <select class="assign-proj-select" data-assign-proj="${esc(t.id)}" aria-label="Episode to use ${esc(t.title)} in">
-              ${assignable.map(p => `<option value="${esc(p.id)}">${esc(p.title)} (${esc(stateWord(p))})</option>`).join('')}
+              ${assignable.map(p => `<option value="${esc(p.id)}" ${state.libAssignByTrack.get(t.id) === p.id ? 'selected' : ''}>${esc(p.title)} (${esc(stateWord(p))})</option>`).join('')}
             </select>
             <button type="button" class="btn btn-sm btn-primary" data-assign-bgm="${esc(t.id)}">Assign</button>
           ` : '<span class="col-sub">Reference media</span>'}
@@ -1322,16 +1331,24 @@ async function renderLibraryView() {
     renderLibraryView();
   });
 
+  mainEl.querySelectorAll('[data-assign-proj]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      state.libAssignByTrack.set(sel.dataset.assignProj, sel.value);
+    });
+  });
+
   mainEl.querySelectorAll('[data-assign-bgm]').forEach(btn => {
     btn.addEventListener('click', () => whileBusy(btn, async () => {
-      state.libFilterDraft = readLibInputs();
       const track_id = btn.dataset.assignBgm;
       const track = items.find(t => t.id === track_id);
       const sel = mainEl.querySelector(`[data-assign-proj="${CSS.escape(track_id)}"]`);
-      const projectId = sel ? sel.value : assignable[0]?.id;
+      const projectId = sel ? sel.value : (state.libAssignByTrack.get(track_id) || assignable[0]?.id);
+      if (projectId) state.libAssignByTrack.set(track_id, projectId);
       const res = await callWrite('cutroom.projects.assign_track', { id: projectId, track_id });
+      if (onPage('library')) state.libFilterDraft = readLibInputs();
       const name = track ? track.title : 'The track';
       if (res.status === 'committed') {
+        state.libAssignByTrack.delete(track_id);
         state.banner = { type: 'ok', text: `"${name}" is now the music for "${projectTitle(projectId)}".` };
         showToast('Music assigned');
       } else {
@@ -1370,6 +1387,7 @@ window.addEventListener('popstate', () => {
   state.detailsDraft = null;
   state.noteDraft = null;
   state.libFilterDraft = null;
+  state.libAssignByTrack.clear();
   render();
 });
 
