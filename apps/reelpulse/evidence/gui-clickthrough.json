@@ -1,6 +1,6 @@
 {
   "app": "reelpulse",
-  "tested_at": "2026-12-26T23:21:50Z",
+  "tested_at": "2026-12-27T10:29:38Z",
   "dataset": "datasets/history/seed.json",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,8 +8,8 @@
     "390x844"
   ],
   "script": "apps/reelpulse/scripts/gui-clickthrough.cjs",
-  "passed": 67,
-  "total": 67,
+  "passed": 69,
+  "total": 69,
   "checks": [
     {
       "name": "history seed loads",
@@ -285,6 +285,16 @@
       "name": "Unpublish -> Publish Now preserves Close friends audience in dialog",
       "ok": true,
       "detail": "dialog=close_friends"
+    },
+    {
+      "name": "Edit Draft conflict retry keeps user title and preserves untouched external caption/tags/paid",
+      "ok": true,
+      "detail": "{\"dialogVals\":{\"title\":\"Local edited storage title\",\"cap\":\"External fresh caption\",\"tags\":\"#new\",\"paid\":true},\"afterRetry\":{\"t\":\"Local edited storage title\",\"c\":\"External fresh caption\",\"tags\":[\"#new\"],\"paid\":true}}"
+    },
+    {
+      "name": "cross-route search after selecting Carousels tab resets to Posts and finds matching Reel",
+      "ok": true,
+      "detail": "@averybrew Creator Studio + New Post Planner 59posts 220.9Kviews 3.0%avg save rate  Avery Vale  Home coffee brewing, bur"
     },
     {
       "name": "not-found page for /zzz/unknown",

@@ -354,6 +354,7 @@ function runSearch(text) {
   const url = new URL(targetPath, location.origin);
   if (state.query) url.searchParams.set('q', state.query);
   if (targetPath !== location.pathname) {
+    state.gridFilter = 'all';
     state.slideIndex = 0;
     state.circleDrafts.clear();
     history.pushState(null, '', url.pathname + url.search);
@@ -578,6 +579,9 @@ function renderProfile(main) {
     .slice()
     .sort((a, b) => Date.parse(b.published_at || 0) - Date.parse(a.published_at || 0));
 
+  const scopeWord = state.gridFilter === 'reel' ? ['reel', 'reels']
+    : state.gridFilter === 'carousel' ? ['carousel', 'carousels']
+    : ['post', 'posts'];
   const tabs = el(
     'div',
     { class: 'grid-tabs' },
@@ -602,13 +606,13 @@ function renderProfile(main) {
       )
     ),
     el('small', { class: 'u3' }, state.query
-      ? `${filtered.length} published ${filtered.length === 1 ? 'post matches' : 'posts match'} "${state.query}"`
-      : `${filtered.length} published ${filtered.length === 1 ? 'post' : 'posts'}`)
+      ? `${filtered.length} published ${filtered.length === 1 ? scopeWord[0] + ' matches' : scopeWord[1] + ' match'} "${state.query}"`
+      : `${filtered.length} published ${filtered.length === 1 ? scopeWord[0] : scopeWord[1]}`)
   );
 
   const grid = filtered.length
     ? el('div', { class: 'ig-grid' }, ...filtered.map(p => gridTile(p)))
-    : el('div', { class: 'empty-box' }, state.query ? `No published posts match "${state.query}".` : 'No published posts in this view yet.');
+    : el('div', { class: 'empty-box' }, state.query ? `No published ${scopeWord[1]} match "${state.query}".` : `No published ${scopeWord[1]} in this view yet.`);
 
   main.replaceChildren(header, tabs, grid);
 }
@@ -1341,8 +1345,13 @@ function openEditDraftDialog(post) {
       const fresh = (await callTool(TOOLS.postsGet, { id: post.id })).item;
       const untouched = Object.keys(patch).every(k => JSON.stringify(fresh[k] ?? null) === JSON.stringify(base[k] ?? null));
       if (!untouched || fresh.status !== 'draft') {
+        // Refresh fields the user did not edit to the latest values so a second Save never overwrites them.
+        if (patch.title === undefined) titleIn.value = fresh.title || '';
+        if (patch.caption === undefined) capIn.value = fresh.caption || '';
+        if (patch.tags === undefined) tagsIn.value = (fresh.tags || []).join(', ');
+        if (patch.paid_partnership === undefined) paidIn.checked = !!fresh.paid_partnership;
         base = fresh;
-        throw Object.assign(new Error('This draft was changed elsewhere while you were editing. Your text is kept here; check it and save again.'), { code: 'kept' });
+        throw Object.assign(new Error('This draft was changed elsewhere while you were editing. Untouched fields now show the latest values; your edits are kept here—check them and save again.'), { code: 'kept' });
       }
       await callTool(TOOLS.updateDraft, { id: post.id, ...patch }, { noRetry: true });
     }

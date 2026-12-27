@@ -321,6 +321,30 @@ async function cdp(wsUrl) {
       const pubAud = await page.ev(`document.querySelector('dialog select')?.value`);
       await page.ev(`document.querySelector('dialog button[type="button"]').click()`); await sleep(150);
       check('Unpublish -> Publish Now preserves Close friends audience in dialog', pubAud === 'close_friends', `dialog=${pubAud}`);
+
+      // 20. Round-2 regression checks:
+      // (a) Edit Draft conflict retry refreshes untouched fields instead of overwriting external edits
+      const sid = 'post-draft-storage';
+      await load('/posts/' + sid);
+      await page.ev(`[...document.querySelectorAll('.post-actions-bar button')].find(b=>b.innerText==='Edit Draft').click()`); await sleep(300);
+      await page.ev(`document.querySelector('dialog input[type="text"]').value='Local edited storage title'`);
+      const sv = (await agent.call('reelpulse.posts.list', {})).version;
+      await agent.call('reelpulse.posts.update_draft', { id: sid, title: 'External title', caption: 'External fresh caption', tags: ['#new'], paid_partnership: true, expected_version: sv, request_id: 'ct-r2-conf' });
+      await submitDialog();
+      const keptNotice = await dialogErr();
+      const dialogVals = await page.ev(`(()=>{const d=document.querySelector('dialog');return {title:d.querySelector('input[type="text"]').value,cap:d.querySelector('textarea').value,tags:d.querySelectorAll('input[type="text"]')[1].value,paid:d.querySelector('input[type="checkbox"]').checked}})()`);
+      await submitDialog();
+      const afterRetry = (await agent.call('reelpulse.posts.get', { id: sid })).item;
+      check('Edit Draft conflict retry keeps user title and preserves untouched external caption/tags/paid', /changed elsewhere/.test(keptNotice) && dialogVals.title === 'Local edited storage title' && dialogVals.cap === 'External fresh caption' && dialogVals.tags === '#new' && dialogVals.paid === true && afterRetry.title === 'Local edited storage title' && afterRetry.caption === 'External fresh caption' && afterRetry.tags.includes('#new') && afterRetry.paid_partnership === true, JSON.stringify({ dialogVals, afterRetry: { t: afterRetry.title, c: afterRetry.caption, tags: afterRetry.tags, paid: afterRetry.paid_partnership } }));
+
+      // (b) Cross-route search after switching Profile tab to Carousels resets to All and finds matching Reels
+      await load('/');
+      await page.ev(`[...document.querySelectorAll('.tab-pill')].find(b=>b.innerText==='Carousels').click()`); await sleep(200);
+      await clickNav('/insights');
+      await page.ev(`(()=>{const inp=document.querySelector('.rp-search');inp.value='syphondialin';inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))})()`);
+      await sleep(400); await ready();
+      const crossTabTxt = await text();
+      check('cross-route search after selecting Carousels tab resets to Posts and finds matching Reel', (await page.ev('location.pathname + location.search')) === '/?q=syphondialin' && /1 published post matches "syphondialin"/.test(crossTabTxt), crossTabTxt.slice(0, 120).replace(/\n/g, ' '));
     }
 
     // 11. not-found routes and a missing post
