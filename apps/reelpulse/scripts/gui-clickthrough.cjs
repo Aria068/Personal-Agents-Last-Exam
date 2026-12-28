@@ -345,6 +345,106 @@ async function cdp(wsUrl) {
       await sleep(400); await ready();
       const crossTabTxt = await text();
       check('cross-route search after selecting Carousels tab resets to Posts and finds matching Reel', (await page.ev('location.pathname + location.search')) === '/?q=syphondialin' && /1 published post matches "syphondialin"/.test(crossTabTxt), crossTabTxt.slice(0, 120).replace(/\n/g, ' '));
+
+      // 21. Round-3 full-sweep regression checks (2026-12-28):
+      // (a) Replies render directly under their parent comment (17/43 previously misplaced in history seed)
+      await load('/posts/post-h-2026-10b-cafe');
+      const cafeOrder = await page.ev(`[...document.querySelectorAll('.comment-item')].map(e=>({author:e.querySelector('.comment-author')?.innerText||'',txt:e.querySelector('.comment-text')?.innerText||'',reply:e.classList.contains('is-reply')}))`);
+      const taraIdx = cafeOrder.findIndex(c => /Tara/i.test(c.author));
+      const taraReplyIdx = cafeOrder.findIndex(c => /sign up a day ahead/i.test(c.txt));
+      check('replies render directly beneath their parent comment', taraIdx >= 0 && taraReplyIdx === taraIdx + 1, JSON.stringify({ taraIdx, taraReplyIdx, around: cafeOrder.slice(Math.max(0, taraIdx), taraIdx + 3) }));
+
+      // (b) Pressing Reply twice preserves typed reply text, and >2000 char reply names limit
+      await page.ev(`document.querySelector('.comment-item button')?.closest('.comment-item')?.querySelectorAll('button').forEach(b=>{if(b.innerText==='Reply')b.click()})`); await sleep(150);
+      await page.ev(`(()=>{const i=document.querySelector('.inline-reply-form input');i.value='Kept reply draft';i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+      await page.ev(`document.querySelector('.comment-item')?.querySelectorAll('button').forEach(b=>{if(b.innerText==='Reply')b.click()})`); await sleep(100);
+      await page.ev(`document.querySelector('.comment-item')?.querySelectorAll('button').forEach(b=>{if(b.innerText==='Reply')b.click()})`); await sleep(100);
+      const replyKept = await page.ev(`document.querySelector('.inline-reply-form input')?.value||''`);
+      await page.ev(`(()=>{const i=document.querySelector('.inline-reply-form input');i.value='x'.repeat(2005);i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.inline-reply-form').requestSubmit()})()`); await sleep(150);
+      const replyOverErr = await page.ev(`document.querySelector('.comment-item .form-error')?.innerText||''`);
+      check('pressing Reply twice keeps typed text and >2000 char reply names limit', replyKept === 'Kept reply draft' && /2000/.test(replyOverErr), `${replyKept} | ${replyOverErr}`);
+
+      // (c) Comment filter tab resets when moving to another post, and comment actions preserve desktop scroll & focus
+      await page.ev(`window.scrollTo(0, 350)`); await sleep(100);
+      await page.ev(`[...document.querySelectorAll('.comments-head .tab-pill')].find(b=>b.innerText.startsWith('Hidden')).click()`); await sleep(300); await ready();
+      const scrollAfterTab = await page.ev('Math.round(window.scrollY)');
+      const focusAfterTab = await page.ev(`document.activeElement?.innerText||''`);
+      await page.ev(`document.querySelector('.more-posts-section a.ig-tile')?.click()`); await sleep(450); await ready();
+      const nextPostTab = await page.ev(`document.querySelector('.comments-head .tab-pill.active')?.innerText||''`);
+      check('comment tab keeps scroll/focus on same post and resets to All on next post', scrollAfterTab >= 250 && /^Hidden/.test(focusAfterTab) && /^All/.test(nextPostTab), `y=${scrollAfterTab} focus=${focusAfterTab} next=${nextPostTab}`);
+
+      // (d) Profile scroll restored on Back and forward nav scrolls to top
+      await load('/');
+      await page.ev(`window.scrollTo(0, 1400)`); await sleep(150);
+      await page.ev(`document.querySelectorAll('.ig-tile')[20]?.click()`); await sleep(450); await ready();
+      const postOpenY = await page.ev('Math.round(window.scrollY)');
+      await page.ev(`history.back()`); await sleep(450); await ready();
+      const profBackY = await page.ev('Math.round(window.scrollY)');
+      check('opening post starts at top and Back restores Profile scroll position', postOpenY === 0 && profBackY >= 1100, `openY=${postOpenY} backY=${profBackY}`);
+
+      // (e) Double click on Unpublish does not pass through to confirm newly opened dialog
+      await load('/posts/post-pub-sun-canister-1');
+      await page.ev(`(()=>{const b=[...document.querySelectorAll('.post-actions-bar button')].find(x=>x.innerText==='Unpublish');const r=b.getBoundingClientRect();window.__tapPt={x:r.left+r.width/2,y:r.top+r.height/2};b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:window.__tapPt.x,clientY:window.__tapPt.y}));b.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:window.__tapPt.x,clientY:window.__tapPt.y}))})()`);
+      await sleep(120);
+      await page.ev(`(()=>{const sub=document.querySelector('dialog[open] button[type="submit"]');if(!sub)return;sub.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:window.__tapPt.x,clientY:window.__tapPt.y}))})()`);
+      await sleep(250);
+      const unpubStillOpen = await page.ev(`Boolean(document.querySelector('dialog[open]'))`);
+      const sunStatus = (await agent.call('reelpulse.posts.get', { id: 'post-pub-sun-canister-1' })).item.status;
+      await page.ev(`document.querySelector('dialog[open] button[type="button"]')?.click()`); await sleep(150);
+      check('double click on Unpublish does not confirm newly opened dialog', unpubStillOpen && sunStatus === 'published', `open=${unpubStillOpen} status=${sunStatus}`);
+
+      // (f) Lost save response retry uses same request_id and creates only one draft
+      await load('/planner');
+      const draftsBeforeDrop = (await agent.call('reelpulse.posts.list', {})).items.filter(p => p.title === 'Idempotent Drop Test').length;
+      await page.ev(`[...document.querySelectorAll('.rp-header button')].find(b=>b.innerText.includes('Create')).click()`); await sleep(200);
+      await page.ev(`document.querySelector('dialog input[type="text"]').value='Idempotent Drop Test'`);
+      await page.ev(`(()=>{const orig=window.fetch;let dropped=false;window.fetch=async(...a)=>{if(!dropped&&String(a[1]?.body||'').includes('create_draft')){dropped=true;await orig(...a);window.fetch=orig;throw new TypeError('Failed to fetch');}return orig(...a)}})()`);
+      await submitDialog();
+      const dropErr = await dialogErr();
+      await submitDialog();
+      const draftsAfterRetry = (await agent.call('reelpulse.posts.list', {})).items.filter(p => p.title === 'Idempotent Drop Test').length;
+      check('lost create_draft response retries with same request_id and creates only one draft', /Cannot connect to ReelPulse/.test(dropErr) && draftsAfterRetry - draftsBeforeDrop === 1, `err=${dropErr} created=${draftsAfterRetry - draftsBeforeDrop}`);
+
+      // (g) Five-digit year in Schedule gives year error (not clock-change), and Back closes open dialog
+      await load('/posts/post-draft-storage');
+      await page.ev(`[...document.querySelectorAll('.post-actions-bar button')].find(b=>b.innerText==='Schedule').click()`); await sleep(200);
+      await page.ev(`document.querySelector('dialog input[type="datetime-local"]').value='12026-05-01T10:00'`);
+      await submitDialog();
+      const fiveDigitErr = await dialogErr();
+      await page.ev(`history.back()`); await sleep(350);
+      const dialogClosedOnBack = await page.ev(`!document.querySelector('dialog[open]')`);
+      check('5-digit Schedule year names 4-digit year (not clock change) and Back closes dialog', /4-digit year/.test(fiveDigitErr) && !/clock change/.test(fiveDigitErr) && dialogClosedOnBack, `${fiveDigitErr} | closed=${dialogClosedOnBack}`);
+
+      // (h) Offline nav keeps address matching page, and unsaved Circles choices survive navigation
+      await load('/circles');
+      const keptCircleVal = await page.ev(`(()=>{const s=document.querySelector('.info-card select');const alt=[...s.options].find(o=>o.value!==s.value).value;s.value=alt;s.dispatchEvent(new Event('change',{bubbles:true}));return alt})()`);
+      await clickNav('/insights');
+      await clickNav('/circles');
+      const restoredCircleVal = await page.ev(`document.querySelector('.info-card select')?.value||''`);
+      await page.ev(`(()=>{window.__origFetch=window.fetch;window.fetch=()=>Promise.reject(new TypeError('Failed to fetch'))})()`);
+      await page.ev(`document.querySelector('.rp-nav a[href="/insights"]')?.click()`); await sleep(250);
+      const offPath = await page.ev('location.pathname'), offStatus = await status();
+      await page.ev(`(()=>{if(window.__origFetch){window.fetch=window.__origFetch;delete window.__origFetch}})()`);
+      check('Circles keeps unsaved choice across navigation and offline link keeps address matching page', restoredCircleVal === keptCircleVal && offPath === '/circles' && /Cannot connect to ReelPulse/.test(offStatus) && !/Failed to fetch/.test(offStatus), `circle=${restoredCircleVal}/${keptCircleVal} path=${offPath} status=${offStatus}`);
+
+      // (i) Critic R4 parity checks: pinning a reply floats thread first, desktop scrolled Hide is viewport-visible,
+      //     double-click Hide under Visible filter hides only 1 comment, and Refresh keeps keyboard focus.
+      await load('/posts/post-h-2026-10b-cafe');
+      const replyPinBtn = await page.ev(`(()=>{const r=[...document.querySelectorAll('.comment-item.is-reply')].find(e=>[...e.querySelectorAll('button')].some(b=>b.innerText==='Pin'));if(!r)return null;const b=[...r.querySelectorAll('button')].find(x=>x.innerText==='Pin');b.click();return r.dataset.commentId})()`);
+      await sleep(400); await ready();
+      const firstAfterReplyPin = await page.ev(`[...document.querySelectorAll('.comment-item')].slice(0,2).map(e=>e.dataset.commentId)`);
+      await page.ev(`window.scrollTo(0, 420)`); await sleep(100);
+      await page.ev(`[...document.querySelectorAll('.comments-head .tab-pill')].find(b=>b.innerText.startsWith('Visible')).click()`); await sleep(300); await ready();
+      const visBeforeHideDbl = await page.ev(`document.querySelectorAll('.comment-item').length`);
+      await page.ev(`(()=>{const b=[...document.querySelectorAll('.comment-item button')].find(x=>x.innerText==='Hide');const r=b.getBoundingClientRect();window.__hdPt={x:r.left+r.width/2,y:r.top+r.height/2};b.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:window.__hdPt.x,clientY:window.__hdPt.y}))})()`);
+      await sleep(350);
+      await page.ev(`(()=>{const el=document.elementFromPoint(window.__hdPt.x,window.__hdPt.y);el?.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:window.__hdPt.x,clientY:window.__hdPt.y}))})()`);
+      await sleep(400); await ready();
+      const visAfterHideDbl = await page.ev(`document.querySelectorAll('.comment-item').length`);
+      const desktopStatusVis = await page.ev(`(()=>{const s=document.getElementById('rp-status');const r=s.getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=innerHeight&&/Comment hidden/.test(s.innerText)})()`);
+      await page.ev(`(()=>{const b=document.querySelector('[data-focus-key="rp-refresh"]');b.focus();b.click()})()`); await sleep(400); await ready();
+      const refreshFocusKept = await page.ev(`document.activeElement?.dataset?.focusKey==='rp-refresh'`);
+      check('pinning reply floats thread first, Hide double-click hides once with visible desktop status, and Refresh keeps focus', firstAfterReplyPin.includes(replyPinBtn) && visBeforeHideDbl - visAfterHideDbl === 1 && desktopStatusVis && refreshFocusKept, JSON.stringify({ replyPinBtn, firstAfterReplyPin, vis: `${visBeforeHideDbl}->${visAfterHideDbl}`, desktopStatusVis, refreshFocusKept }));
     }
 
     // 11. not-found routes and a missing post

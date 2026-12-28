@@ -69,8 +69,18 @@ function commentAvatar(c) {
   return avatar(c.author_role === 'sponsor' ? brandPicture(c.author) : '/default-avatar.svg');
 }
 
+function isNetworkError(err) {
+  return Boolean(err && (err.code === 'network_error' || err instanceof TypeError || /failed to fetch|networkerror|load failed|fetch failed/i.test(String(err.message || ''))));
+}
+
+function friendlyErrorText(err) {
+  if (isNetworkError(err)) return 'Cannot connect to ReelPulse. Check your connection and try again.';
+  return err?.message || String(err);
+}
+
 // Plain sentences for service errors, by code. Service and schema text is never shown.
 function friendlyMessage(code, rawMessage = '') {
+  if (code === 'network_error') return 'Cannot connect to ReelPulse. Check your connection and try again.';
   if (code === 'stale_version') return 'This account was changed in another tab or by the assistant. The page now shows the latest data; check it and try again.';
   if (code === 'invalid_time') return 'The scheduled time must be in the future.';
   if (code === 'not_found') return /comment|member/i.test(rawMessage) ? 'That item no longer exists. The page now shows the latest data.' : 'This post does not exist or was deleted.';
@@ -95,7 +105,13 @@ function friendlyMessage(code, rawMessage = '') {
     return rawMessage || 'This post does not meet the sponsorship rules yet.';
   }
   if (code === 'duplicate_id') return 'That item already exists. Refresh and try again.';
-  if (code === 'invalid_arguments') return 'Some of the values entered are not valid. Check them and try again.';
+  if (code === 'invalid_arguments') {
+    if (/text/i.test(rawMessage) && /2000|maxLength/i.test(rawMessage)) return 'Reply text must be 2000 characters or fewer.';
+    if (/title/i.test(rawMessage) && /200|maxLength/i.test(rawMessage)) return 'Title must be 200 characters or fewer.';
+    if (/caption/i.test(rawMessage) && /5000|maxLength/i.test(rawMessage)) return 'Caption must be 5000 characters or fewer.';
+    if (/topic_angle/i.test(rawMessage) && /120|maxLength/i.test(rawMessage)) return 'Topic must be 120 characters or fewer.';
+    return 'Some of the values entered are not valid. Check them and try again.';
+  }
   return 'The action could not be completed. Try again.';
 }
 
@@ -106,10 +122,18 @@ function zonedParts(date) {
   const get = t => Number(parts.find(p => p.type === t).value);
   return { y: get('year'), mo: get('month'), d: get('day'), h: get('hour'), mi: get('minute'), s: get('second') };
 }
-function ptLocalToUtc(value) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value || ''));
-  if (!m) return null;
+function parsePtLocal(value) {
+  const m = /^(\d+)-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value || '').trim());
+  if (!m) return { error: 'Enter a valid date and time.' };
+  const yStr = m[1];
   const [y, mo, d, h, mi] = m.slice(1).map(Number);
+  if (yStr.length !== 4 || y < 1970 || y > 9998) {
+    return { error: 'Publish date must have a valid 4-digit year (1970–9998).' };
+  }
+  const probe = new Date(Date.UTC(y, mo - 1, d, h, mi));
+  if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== mo - 1 || probe.getUTCDate() !== d || h > 23 || mi > 59) {
+    return { error: 'Enter a valid date and time.' };
+  }
   const wall = Date.UTC(y, mo - 1, d, h, mi);
   let guess = wall;
   for (let i = 0; i < 3; i++) {
@@ -117,8 +141,14 @@ function ptLocalToUtc(value) {
     guess += wall - Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s);
   }
   const c = zonedParts(new Date(guess));
-  if (c.y !== y || c.mo !== mo || c.d !== d || c.h !== h || c.mi !== mi) return null;
-  return new Date(guess).toISOString().replace('.000Z', 'Z');
+  if (c.y !== y || c.mo !== mo || c.d !== d || c.h !== h || c.mi !== mi) {
+    return { error: 'That time does not exist in Pacific Time (clock change). Pick another time.' };
+  }
+  const iso = new Date(guess).toISOString().replace('.000Z', 'Z');
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(iso)) {
+    return { error: 'Publish date must have a valid 4-digit year (1970–9998).' };
+  }
+  return { iso };
 }
 function utcToPtLocal(iso) {
   const t = Date.parse(iso || '');
@@ -163,13 +193,24 @@ const state = {
 const hasTool = name => state.tools.some(t => t.name === name);
 
 async function request(url, method = 'GET', bodyObj) {
-  const res = await fetch(url, {
-    method,
-    headers: method === 'POST' ? { 'Content-Type': 'application/json', 'X-Pale-CSRF': state.csrf } : {},
-    ...(method === 'POST' ? { body: JSON.stringify(bodyObj) } : {}),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Request failed');
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: method === 'POST' ? { 'Content-Type': 'application/json', 'X-Pale-CSRF': state.csrf } : {},
+      ...(method === 'POST' ? { body: JSON.stringify(bodyObj) } : {}),
+    });
+  } catch (_) {
+    throw Object.assign(new Error('Cannot connect to ReelPulse. Check your connection and try again.'), { code: 'network_error' });
+  }
+  let data;
+  try {
+    data = await res.json();
+  } catch (_) {
+    if (!res.ok) throw Object.assign(new Error('ReelPulse could not complete the request.'), { code: 'http_' + res.status });
+    throw Object.assign(new Error('ReelPulse returned an unreadable response.'), { code: 'invalid_response' });
+  }
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Request failed'), { code: 'http_' + res.status });
   return data;
 }
 
@@ -260,16 +301,91 @@ function parseRoute() {
   return { view: views[p] || 'not_found' };
 }
 
-// Every navigation re-reads the account, so a change made elsewhere (another tab, the assistant)
-// shows on the next page without a manual refresh.
-function navigate(path) {
-  const target = path + (state.query && !path.startsWith('/posts/') ? '?q=' + encodeURIComponent(state.query) : '');
-  if (location.pathname + location.search !== target) {
-    history.pushState(null, '', target);
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+let navIdSeq = 0;
+function currentNavState() {
+  const st = history.state && typeof history.state === 'object' ? history.state : {};
+  return { navId: st.navId || ++navIdSeq, scrollY: Number.isFinite(st.scrollY) ? st.scrollY : 0 };
+}
+function saveNavState(patch = {}) {
+  const next = { ...currentNavState(), ...patch };
+  try { history.replaceState(next, '', location.pathname + location.search + location.hash); } catch (_) {}
+  return next;
+}
+saveNavState({ scrollY: window.scrollY });
+let scrollSaveTimer = null;
+let suppressScrollSaveUntil = 0;
+window.addEventListener('scroll', () => {
+  if (performance.now() < suppressScrollSaveUntil) return;
+  clearTimeout(scrollSaveTimer);
+  scrollSaveTimer = setTimeout(() => {
+    if (performance.now() < suppressScrollSaveUntil) return;
+    saveNavState({ scrollY: window.scrollY });
+  }, 80);
+}, { passive: true });
+
+// Guard against double-click / double-tap landing on a newly opened dialog, on underlying links/buttons
+// right after closing, or on the next shifted comment's Hide button under the Visible filter.
+let lastPointer = { x: -1, y: -1, t: 0 };
+let modalClosePos = null;
+let hideActionGuard = null;
+const nearPoint = (ev, pt, radius = 64) => pt && pt.x >= 0 && Math.hypot((ev.clientX || 0) - pt.x, (ev.clientY || 0) - pt.y) < radius;
+const isPointerClick = ev => ev.detail > 0 || Boolean(ev.isTrusted && ev.pointerType);
+document.addEventListener('pointerdown', ev => {
+  lastPointer = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+}, true);
+document.addEventListener('mousedown', ev => {
+  lastPointer = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+}, true);
+document.addEventListener('touchstart', ev => {
+  const t = ev.touches?.[0];
+  if (t) lastPointer = { x: t.clientX, y: t.clientY, t: performance.now() };
+}, { capture: true, passive: true });
+document.addEventListener('click', ev => {
+  if (isPointerClick(ev) && !ev.target.closest('dialog')) {
+    const now = performance.now();
+    if (modalClosePos && now - modalClosePos.t < 800 && nearPoint(ev, modalClosePos)) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
   }
-  state.slideIndex = 0;
-  state.circleDrafts.clear();
-  reloadAll();
+}, true);
+
+// Every navigation re-reads the account, so a change made elsewhere (another tab, the assistant)
+// shows on the next page without a manual refresh. If offline, keep the address matching the shown page.
+async function navigate(path) {
+  const target = path + (state.query && !path.startsWith('/posts/') ? '?q=' + encodeURIComponent(state.query) : '');
+  const prevUrl = location.pathname + location.search;
+  const targetRoute = (() => {
+    const u = new URL(target, location.origin);
+    const p = u.pathname.replace(/\/+$/, '') || '/';
+    const m = /^\/posts\/([^/]+)$/.exec(p);
+    if (m) { try { return { view: 'post', id: decodeURIComponent(m[1]) }; } catch { return { view: 'not_found' }; } }
+    const views = { '/': 'profile', '/planner': 'planner', '/sponsors': 'sponsors', '/insights': 'insights', '/circles': 'circles' };
+    return { view: views[p] || 'not_found' };
+  })();
+  const prevRoute = parseRoute();
+  const seq = ++reloadSeq;
+  try {
+    setStatus('Syncing...');
+    await refreshCore();
+    if (seq !== reloadSeq) return;
+    clearTimeout(scrollSaveTimer);
+    if (prevUrl !== target) {
+      saveNavState({ scrollY: window.scrollY });
+      suppressScrollSaveUntil = performance.now() + 300;
+      history.pushState({ navId: ++navIdSeq, scrollY: 0 }, '', target);
+    }
+    if (prevRoute.view !== targetRoute.view || prevRoute.id !== targetRoute.id) {
+      state.slideIndex = 0;
+      state.commentFilter = 'all';
+    }
+    setStatus(IDLE_STATUS);
+    await renderCurrent({ scrollY: 0 });
+  } catch (err) {
+    if (seq !== reloadSeq) return;
+    setError(err);
+  }
 }
 
 function renderNotFound(main, what = 'page') {
@@ -302,7 +418,7 @@ function setStatus(msg, isErr = false) {
 }
 
 function setError(err) {
-  setStatus(err?.message || String(err), true);
+  setStatus(friendlyErrorText(err), true);
 }
 
 // These errors mean the page is showing old data: read it again, then show the error.
@@ -346,23 +462,34 @@ async function refreshCore() {
   state.circles = circRes.circles || null;
 }
 
-function runSearch(text) {
-  state.query = String(text || '').trim();
+async function runSearch(text) {
+  const nextQuery = String(text || '').trim();
   const route = parseRoute();
   const searchable = route.view === 'profile' || route.view === 'planner';
-  const targetPath = !searchable && state.query ? '/' : location.pathname;
+  const targetPath = !searchable && nextQuery ? '/' : location.pathname;
   const url = new URL(targetPath, location.origin);
-  if (state.query) url.searchParams.set('q', state.query);
+  if (nextQuery) url.searchParams.set('q', nextQuery);
   if (targetPath !== location.pathname) {
-    state.gridFilter = 'all';
-    state.slideIndex = 0;
-    state.circleDrafts.clear();
-    history.pushState(null, '', url.pathname + url.search);
-    window.scrollTo(0, 0);
-    reloadAll();
+    const seq = ++reloadSeq;
+    try {
+      setStatus('Syncing...');
+      await refreshCore();
+      if (seq !== reloadSeq) return;
+      saveNavState({ scrollY: window.scrollY });
+      state.query = nextQuery;
+      state.gridFilter = 'all';
+      state.slideIndex = 0;
+      state.commentFilter = 'all';
+      history.pushState({ navId: ++navIdSeq, scrollY: 0 }, '', url.pathname + url.search);
+      setStatus(IDLE_STATUS);
+      await renderCurrent({ scrollY: 0 });
+    } catch (err) {
+      if (seq === reloadSeq) setError(err);
+    }
     return;
   }
-  history.replaceState(null, '', url.pathname + url.search);
+  state.query = nextQuery;
+  history.replaceState(currentNavState(), '', url.pathname + url.search);
   renderCurrent().catch(setError);
 }
 
@@ -435,7 +562,7 @@ function buildShell(route) {
         hasTool(TOOLS.createDraft)
           ? el('button', { type: 'button', class: 'btn primary small', onclick: () => openCreateDialog() }, '+ Create')
           : null,
-        el('button', { type: 'button', class: 'btn small', onclick: () => reloadAll() }, 'Refresh')
+        el('button', { type: 'button', class: 'btn small', 'data-focus-key': 'rp-refresh', onclick: () => reloadAll(undefined, { focusKey: 'rp-refresh' }) }, 'Refresh')
       )
     )
   );
@@ -477,7 +604,7 @@ function buildShell(route) {
         hasTool(TOOLS.createDraft)
           ? el('button', { type: 'button', class: 'btn primary small', onclick: () => openCreateDialog() }, '+ Create')
           : null,
-        el('button', { type: 'button', class: 'btn small', onclick: () => reloadAll() }, 'Refresh')
+        el('button', { type: 'button', class: 'btn small', 'data-focus-key': 'rp-mobile-refresh', onclick: () => reloadAll(undefined, { focusKey: 'rp-mobile-refresh' }) }, 'Refresh')
       )
     ),
     el(
@@ -594,11 +721,12 @@ function renderProfile(main) {
           {
             type: 'button',
             role: 'tab',
+            'data-focus-key': 'gfilter-' + key,
             'aria-selected': state.gridFilter === key ? 'true' : 'false',
             class: 'tab-pill' + (state.gridFilter === key ? ' active' : ''),
             onclick: () => {
               state.gridFilter = key;
-              renderCurrent().catch(setError);
+              renderCurrent({ focusKey: 'gfilter-' + key }).catch(setError);
             },
           },
           text
@@ -624,7 +752,7 @@ async function renderPostDetail(main, postId, ticket) {
   } catch (err) {
     if (ticket !== state.ticket) return;
     if (err.code === 'not_found' || err.code === 'invalid_arguments') { renderNotFound(main, 'post'); return; }
-    main.replaceChildren(el('div', { class: 'empty-box' }, 'This post could not be loaded. ' + err.message));
+    main.replaceChildren(el('div', { class: 'empty-box' }, 'This post could not be loaded. ' + friendlyErrorText(err)));
     return;
   }
   if (ticket !== state.ticket) return;
@@ -685,10 +813,11 @@ async function renderPostDetail(main, postId, ticket) {
         ? el('button', {
             type: 'button',
             class: 'carousel-nav prev',
+            'data-focus-key': 'carousel-prev',
             'aria-label': 'Previous slide',
             onclick: () => {
               state.slideIndex = (state.slideIndex - 1 + assetMetas.length) % assetMetas.length;
-              renderCurrent().catch(setError);
+              renderCurrent({ focusKey: 'carousel-prev' }).catch(setError);
             },
           }, '‹')
         : null,
@@ -696,10 +825,11 @@ async function renderPostDetail(main, postId, ticket) {
         ? el('button', {
             type: 'button',
             class: 'carousel-nav next',
+            'data-focus-key': 'carousel-next',
             'aria-label': 'Next slide',
             onclick: () => {
               state.slideIndex = (state.slideIndex + 1) % assetMetas.length;
-              renderCurrent().catch(setError);
+              renderCurrent({ focusKey: 'carousel-next' }).catch(setError);
             },
           }, '›')
         : null
@@ -715,10 +845,11 @@ async function renderPostDetail(main, postId, ticket) {
               el('button', {
                 type: 'button',
                 class: 'slide-dot' + (idx === state.slideIndex ? ' active' : ''),
+                'data-focus-key': `slide-dot-${idx}`,
                 'aria-label': `Slide ${idx + 1}`,
                 onclick: () => {
                   state.slideIndex = idx;
-                  renderCurrent().catch(setError);
+                  renderCurrent({ focusKey: `slide-dot-${idx}` }).catch(setError);
                 },
               })
             ),
@@ -756,22 +887,58 @@ async function renderPostDetail(main, postId, ticket) {
     ['hidden', `Hidden (${comments.filter(c => c.hidden).length})`],
     ['replies', `Replies (${comments.filter(c => c.author_role === 'creator').length})`],
   ];
-  const shownComments = comments.filter(c => {
+  const filteredComments = comments.filter(c => {
     if (state.commentFilter === 'visible') return !c.hidden;
     if (state.commentFilter === 'hidden') return !!c.hidden;
     if (state.commentFilter === 'replies') return c.author_role === 'creator';
     return true;
-  }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)); // the pinned comment comes first, as on Instagram
+  });
+  // Group replies directly under their parent comment instead of interleaving by timestamp.
+  const shownById = new Map(filteredComments.map(c => [c.id, c]));
+  const childrenByParent = new Map();
+  const topLevel = [];
+  for (const c of filteredComments) {
+    if (c.parent_comment_id && shownById.has(c.parent_comment_id)) {
+      if (!childrenByParent.has(c.parent_comment_id)) childrenByParent.set(c.parent_comment_id, []);
+      childrenByParent.get(c.parent_comment_id).push(c);
+    } else {
+      topLevel.push(c);
+    }
+  }
+  const hasPinned = (c, seen = new Set()) => {
+    if (seen.has(c.id)) return false;
+    seen.add(c.id);
+    if (c.pinned) return true;
+    return (childrenByParent.get(c.id) || []).some(child => hasPinned(child, seen));
+  };
+  topLevel.sort((a, b) => (hasPinned(b) ? 1 : 0) - (hasPinned(a) ? 1 : 0)); // pinned comment/thread first, as on Instagram
+  const shownComments = [];
+  const appendThread = (c, visited) => {
+    if (visited.has(c.id)) return;
+    visited.add(c.id);
+    shownComments.push(c);
+    for (const child of childrenByParent.get(c.id) || []) appendThread(child, visited);
+  };
+  const visitedComments = new Set();
+  for (const root of topLevel) appendThread(root, visitedComments);
+  for (const c of filteredComments) appendThread(c, visitedComments);
 
   const commentNodes = shownComments.length
     ? shownComments.map(c => {
         const replyBox = el('div', {});
-        // The typed reply is kept in state, so a reload (also after an error) does not lose it.
+        // The typed reply and pending idempotent request_id are kept in state across reloads and retries.
         const draftKey = `${post.id}/${c.id}`;
         const openReply = () => {
-          const draft = state.replyDrafts.get(draftKey) || { text: '', error: '' };
+          const draft = state.replyDrafts.get(draftKey) || { text: '', error: '', open: true, pending: null };
+          draft.open = true;
           state.replyDrafts.set(draftKey, draft);
-          const inp = el('input', { type: 'text', placeholder: 'Write a creator reply...', 'aria-label': 'Reply text', oninput: () => { draft.text = inp.value; } });
+          const inp = el('input', {
+            type: 'text',
+            maxlength: 2000,
+            placeholder: 'Write a creator reply...',
+            'aria-label': 'Reply text',
+            oninput: () => { draft.text = inp.value; draft.pending = null; },
+          });
           inp.value = draft.text;
           const errEl = el('p', { class: 'form-error u1', role: 'alert' }, draft.error);
           draft.error = '';
@@ -788,17 +955,35 @@ async function renderPostDetail(main, postId, ticket) {
                   errEl.textContent = 'Reply text cannot be empty.';
                   return;
                 }
+                if (txt.length > 2000) {
+                  errEl.textContent = 'Reply text must be 2000 characters or fewer.';
+                  return;
+                }
                 sendBtn.disabled = true;
                 try {
-                  await callTool(TOOLS.commentReply, { post_id: post.id, parent_comment_id: c.id, text: txt });
+                  if (!draft.pending || draft.pending.text !== txt) {
+                    draft.pending = {
+                      text: txt,
+                      request_id: 'web-' + crypto.randomUUID(),
+                      expected_version: structuredClone(state.version),
+                    };
+                  }
+                  await callTool(TOOLS.commentReply, {
+                    post_id: post.id,
+                    parent_comment_id: c.id,
+                    text: txt,
+                    request_id: draft.pending.request_id,
+                    expected_version: draft.pending.expected_version,
+                  });
                   state.replyDrafts.delete(draftKey);
-                  await reloadAll('Reply posted.');
+                  await reloadAll('Reply posted.', { focusKey: `comment-${c.id}` });
                 } catch (err) {
+                  if (!isNetworkError(err)) draft.pending = null;
                   if (OUTDATED_CODES.has(err.code)) {
-                    draft.error = err.message;
+                    draft.error = friendlyErrorText(err);
                     await reloadAfterError(err);
                   } else {
-                    errEl.textContent = err.message;
+                    errEl.textContent = friendlyErrorText(err);
                   }
                 } finally {
                   sendBtn.disabled = false;
@@ -811,12 +996,14 @@ async function renderPostDetail(main, postId, ticket) {
           replyBox.replaceChildren(frm, errEl);
           return inp;
         };
-        if (state.replyDrafts.has(draftKey)) openReply();
+        if (state.replyDrafts.get(draftKey)?.open) openReply();
         return el(
           'div',
           {
             class: 'comment-item' + (c.hidden ? ' is-hidden' : '') + (c.pinned ? ' is-pinned' : '') + (c.parent_comment_id ? ' is-reply' : ''),
             'data-comment-id': c.id,
+            'data-focus-key': `comment-${c.id}`,
+            tabindex: '-1',
           },
           el(
             'div',
@@ -839,10 +1026,21 @@ async function renderPostDetail(main, postId, ticket) {
               ? el('button', {
                   type: 'button',
                   class: 'btn small',
-                  onclick: runOnce(async () => {
-                    await callTool(TOOLS.commentHide, { post_id: post.id, comment_id: c.id });
-                    await reloadAll('Comment hidden.');
-                  }),
+                  onclick: async ev => {
+                    if (isPointerClick(ev) && hideActionGuard && performance.now() < hideActionGuard.until && nearPoint(ev, hideActionGuard, 40)) {
+                      ev.preventDefault();
+                      ev.stopPropagation();
+                      return;
+                    }
+                    if (isPointerClick(ev)) {
+                      hideActionGuard = { x: ev.clientX || 0, y: ev.clientY || 0, until: performance.now() + 1000 };
+                    }
+                    await runOnce(async () => {
+                      await callTool(TOOLS.commentHide, { post_id: post.id, comment_id: c.id });
+                      if (hideActionGuard) hideActionGuard.until = Math.max(hideActionGuard.until, performance.now() + 950);
+                      await reloadAll('Comment hidden.', { focusKey: `comment-${c.id}`, fallbackFocusKey: 'cfilter-' + state.commentFilter });
+                    })(ev);
+                  },
                 }, 'Hide')
               : null,
             !c.hidden && !c.pinned && post.status === 'published' && hasTool(TOOLS.commentPin)
@@ -851,7 +1049,7 @@ async function renderPostDetail(main, postId, ticket) {
                   class: 'btn small',
                   onclick: runOnce(async () => {
                     await callTool(TOOLS.commentPin, { post_id: post.id, comment_id: c.id });
-                    await reloadAll('Comment pinned. It now shows first.');
+                    await reloadAll('Comment pinned. It now shows first.', { focusKey: `comment-${c.id}`, fallbackFocusKey: 'cfilter-' + state.commentFilter });
                   }),
                 }, 'Pin')
               : null,
@@ -862,7 +1060,13 @@ async function renderPostDetail(main, postId, ticket) {
                   onclick: ev => {
                     if (ev.detail > 1) return; // a double click opens the form, it does not close it again
                     if (replyBox.children.length) {
-                      state.replyDrafts.delete(draftKey);
+                      const existingDraft = state.replyDrafts.get(draftKey);
+                      if (existingDraft && existingDraft.text.trim()) {
+                        // Keep the typed reply intact when toggling closed so re-opening restores it.
+                        existingDraft.open = false;
+                      } else {
+                        state.replyDrafts.delete(draftKey);
+                      }
                       replyBox.replaceChildren();
                       return;
                     }
@@ -941,10 +1145,11 @@ async function renderPostDetail(main, postId, ticket) {
               'button',
               {
                 type: 'button',
+                'data-focus-key': 'cfilter-' + key,
                 class: 'tab-pill pill-small' + (state.commentFilter === key ? ' active' : ''),
                 onclick: () => {
                   state.commentFilter = key;
-                  renderCurrent().catch(setError);
+                  renderCurrent({ focusKey: 'cfilter-' + key }).catch(setError);
                 },
               },
               label
@@ -1222,12 +1427,35 @@ function renderCircles(main) {
   main.replaceChildren(head, cards);
 }
 
-// A dialog whose submit button is disabled while the request runs (a double click sends once).
-// onSubmit returns the confirmation to show after the reload; it throws to keep the dialog open.
+// A dialog whose submit button is disabled while the request runs (a double click sends once),
+// ignores pass-through clicks right after opening or closing, and reuses request_id/expected_version
+// across network-error retries so lost responses never create duplicate records.
 function showModal(title, fieldsNode, onSubmit, submitLabel = 'Save', opts = {}) {
+  if (document.querySelector('dialog[open]')) return;
   const errEl = el('p', { class: 'form-error', role: 'alert' });
   const dlg = el('dialog', { 'aria-label': title });
   const submitBtn = el('button', { type: 'submit', class: 'btn ' + (opts.danger ? 'danger' : 'primary') }, submitLabel);
+  let pendingReq = null;
+  const getIdempotency = sig => {
+    if (!pendingReq || pendingReq.sig !== sig) {
+      pendingReq = {
+        sig,
+        request_id: 'web-' + crypto.randomUUID(),
+        expected_version: structuredClone(state.version),
+      };
+    }
+    return { request_id: pendingReq.request_id, expected_version: pendingReq.expected_version };
+  };
+  const closeDlgSafely = (tapPos = null) => {
+    const now = performance.now();
+    const pos = tapPos || (lastPointer.x >= 0 ? lastPointer : null);
+    modalClosePos = pos ? { x: pos.x, y: pos.y, t: now } : null;
+    if (dlg.open) dlg.close();
+  };
+  let modalInteracted = false;
+  dlg.addEventListener('input', () => { modalInteracted = true; }, true);
+  dlg.addEventListener('change', () => { modalInteracted = true; }, true);
+  dlg.addEventListener('keydown', () => { modalInteracted = true; }, true);
   const form = el(
     'form',
     {
@@ -1236,15 +1464,20 @@ function showModal(title, fieldsNode, onSubmit, submitLabel = 'Save', opts = {})
       onsubmit: async ev => {
         ev.preventDefault();
         if (submitBtn.disabled) return;
+        const submitTapPos = lastPointer.x >= 0 ? { ...lastPointer } : null;
         errEl.textContent = '';
         submitBtn.disabled = true;
         submitBtn.setAttribute('aria-busy', 'true');
         try {
-          const message = await onSubmit(errEl);
-          dlg.close();
-          await reloadAll(message);
+          const result = await onSubmit(errEl, getIdempotency);
+          pendingReq = null;
+          const message = typeof result === 'string' ? result : result?.message;
+          const scrollY = typeof result === 'object' && result && result.scrollY !== undefined ? result.scrollY : undefined;
+          await reloadAll(message, { scrollY });
+          closeDlgSafely(submitTapPos);
         } catch (err) {
-          errEl.textContent = err.message || String(err);
+          if (!isNetworkError(err)) pendingReq = null;
+          errEl.textContent = friendlyErrorText(err);
           if (OUTDATED_CODES.has(err.code)) refreshCore().then(() => renderCurrent()).catch(() => {});
         } finally {
           submitBtn.disabled = false;
@@ -1258,12 +1491,29 @@ function showModal(title, fieldsNode, onSubmit, submitLabel = 'Save', opts = {})
     el(
       'div',
       { class: 'dialog-actions' },
-      el('button', { type: 'button', class: 'btn', onclick: () => dlg.close() }, 'Cancel'),
+      el('button', { type: 'button', class: 'btn', onclick: () => closeDlgSafely() }, 'Cancel'),
       submitBtn
     )
   );
   dlg.append(form);
-  dlg.addEventListener('close', () => dlg.remove());
+  const openNow = performance.now();
+  const openPos = lastPointer.x >= 0 ? { ...lastPointer, t: openNow } : null;
+  dlg.addEventListener('click', ev => {
+    if (isPointerClick(ev)) {
+      const now = performance.now();
+      if (!modalInteracted && openPos && now - openPos.t < 650 && nearPoint(ev, openPos)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    }
+  }, true);
+  dlg.addEventListener('close', () => {
+    const now = performance.now();
+    if (!modalClosePos || now - modalClosePos.t > 200) {
+      modalClosePos = lastPointer.x >= 0 ? { x: lastPointer.x, y: lastPointer.y, t: now } : null;
+    }
+    dlg.remove();
+  });
   document.body.append(dlg);
   dlg.showModal();
 }
@@ -1292,21 +1542,32 @@ function openCreateDialog() {
       el('small', { id: 'tags-help', class: 'field-help' }, 'Separate with commas or spaces. Letters, numbers and underscores only.')),
     el('label', { class: 'field-check' }, paidIn, el('span', {}, 'Paid partnership disclosure'))
   );
-  showModal('Create New Draft', body, async () => {
+  showModal('Create New Draft', body, async (_errEl, getIdempotency) => {
     const title = titleIn.value.trim();
     if (!title) throw new Error('Title is required.');
+    if (title.length > 200) throw new Error('Title must be 200 characters or fewer.');
+    const topicVal = topicIn.value.trim();
+    if (topicVal.length > 120) throw new Error('Topic must be 120 characters or fewer.');
+    const capVal = capIn.value.trim();
+    if (capVal.length > 5000) throw new Error('Caption must be 5000 characters or fewer.');
     const { tags, bad } = parseTags(tagsIn.value);
     if (bad.length) throw new Error(tagError(bad));
-    const res = await callTool(TOOLS.createDraft, {
+    const fields = {
       title,
       format: fmtIn.value,
-      topic_angle: topicIn.value.trim() || title.slice(0, 120).replace(/[\uD800-\uDBFF]$/, '').trim(),
-      caption: capIn.value.trim(),
+      topic_angle: topicVal || title.slice(0, 120).replace(/[\uD800-\uDBFF]$/, '').trim(),
+      caption: capVal,
       tags,
       paid_partnership: paidIn.checked,
-    });
-    if (res.item?.id) history.pushState(null, '', '/posts/' + encodeURIComponent(res.item.id));
-    return `Draft "${title}" created. It is in the Planner until you schedule or publish it.`;
+    };
+    const res = await callTool(TOOLS.createDraft, { ...fields, ...getIdempotency(JSON.stringify(fields)) });
+    if (res.item?.id) {
+      saveNavState({ scrollY: window.scrollY });
+      history.pushState({ navId: ++navIdSeq, scrollY: 0 }, '', '/posts/' + encodeURIComponent(res.item.id));
+      state.slideIndex = 0;
+      state.commentFilter = 'all';
+    }
+    return { message: `Draft "${title}" created. It is in the Planner until you schedule or publish it.`, scrollY: 0 };
   }, 'Create Draft');
 }
 
@@ -1325,20 +1586,23 @@ function openEditDraftDialog(post) {
     el('label', { class: 'field-check' }, paidIn, el('span', {}, 'Paid partnership disclosure'))
   );
   let base = post;
-  showModal('Edit Draft', body, async () => {
+  showModal('Edit Draft', body, async (_errEl, getIdempotency) => {
     const title = titleIn.value.trim();
     if (!title) throw new Error('Title cannot be empty.');
+    if (title.length > 200) throw new Error('Title must be 200 characters or fewer.');
+    const capVal = capIn.value.trim();
+    if (capVal.length > 5000) throw new Error('Caption must be 5000 characters or fewer.');
     const { tags, bad } = parseTags(tagsIn.value);
     if (bad.length) throw new Error(tagError(bad));
     // Send only the fields that changed, so an edit never overwrites a field changed elsewhere.
     const patch = {};
     if (title !== base.title) patch.title = title;
-    if (capIn.value.trim() !== (base.caption || '')) patch.caption = capIn.value.trim();
+    if (capVal !== (base.caption || '')) patch.caption = capVal;
     if (JSON.stringify(tags) !== JSON.stringify(base.tags || [])) patch.tags = tags;
     if (paidIn.checked !== !!base.paid_partnership) patch.paid_partnership = paidIn.checked;
     if (!Object.keys(patch).length) return 'No changes to save.';
     try {
-      await callTool(TOOLS.updateDraft, { id: post.id, ...patch }, { noRetry: true });
+      await callTool(TOOLS.updateDraft, { id: post.id, ...patch, ...getIdempotency(JSON.stringify(patch)) }, { noRetry: true });
     } catch (err) {
       if (err.code !== 'stale_version') throw err;
       // Changed elsewhere: if none of the fields being saved changed there, save again.
@@ -1369,28 +1633,32 @@ function openScheduleDialog(post) {
       el('small', { id: 'sched-help', class: 'field-help' }, 'Pacific Time (the account time zone).')),
     el('label', { class: 'field' }, el('span', {}, 'Audience'), audIn)
   );
-  showModal(`Schedule "${post.title}"`, body, async () => {
+  showModal(`Schedule "${post.title}"`, body, async (_errEl, getIdempotency) => {
     if (!atIn.value) throw new Error('Pick a date and time.');
-    const at = ptLocalToUtc(atIn.value);
-    if (!at) throw new Error('That time does not exist in Pacific Time (clock change). Pick another time.');
-    await callTool(TOOLS.schedule, { id: post.id, audience: audIn.value, at });
+    const parsed = parsePtLocal(atIn.value);
+    if (parsed.error) throw new Error(parsed.error);
+    const at = parsed.iso;
+    const fields = { id: post.id, audience: audIn.value, at };
+    await callTool(TOOLS.schedule, { ...fields, ...getIdempotency(JSON.stringify(fields)) });
     return `Scheduled for ${fmtDate(at)} PT, audience ${label(AUDIENCE_LABEL, audIn.value).toLowerCase()}.`;
   }, 'Schedule Post');
 }
 
 function openPublishDialog(post) {
   const audIn = audienceSelect(previousAudience(post));
-  showModal(`Publish "${post.title}"`, el('label', { class: 'field' }, el('span', {}, 'Audience'), audIn), async () => {
-    await callTool(TOOLS.publish, { id: post.id, audience: audIn.value });
+  showModal(`Publish "${post.title}"`, el('label', { class: 'field' }, el('span', {}, 'Audience'), audIn), async (_errEl, getIdempotency) => {
+    const fields = { id: post.id, audience: audIn.value };
+    await callTool(TOOLS.publish, { ...fields, ...getIdempotency(JSON.stringify(fields)) });
     return `Published to ${label(AUDIENCE_LABEL, audIn.value).toLowerCase()}.`;
   }, 'Publish Now');
 }
 
 function openVisibilityDialog(post) {
   const audIn = audienceSelect(post.audience);
-  showModal('Update Post Audience', el('label', { class: 'field' }, el('span', {}, 'Audience'), audIn), async () => {
+  showModal('Update Post Audience', el('label', { class: 'field' }, el('span', {}, 'Audience'), audIn), async (_errEl, getIdempotency) => {
     if (audIn.value === post.audience) return 'No changes to save.';
-    await callTool(TOOLS.setVisibility, { id: post.id, audience: audIn.value });
+    const fields = { id: post.id, audience: audIn.value };
+    await callTool(TOOLS.setVisibility, { ...fields, ...getIdempotency(JSON.stringify(fields)) });
     return `Audience changed to ${label(AUDIENCE_LABEL, audIn.value).toLowerCase()}.`;
   }, 'Update Audience');
 }
@@ -1398,19 +1666,20 @@ function openVisibilityDialog(post) {
 // Ask before taking a post down, as Instagram does before archiving or deleting.
 function openUnpublishDialog(post) {
   const what = post.status === 'scheduled' ? 'cancels the scheduled time and moves the post back to Drafts.' : 'removes the post from your profile and moves it back to Drafts. Its comments and insights are kept.';
-  showModal(`Unpublish "${post.title}"?`, el('p', { class: 'u10' }, `This ${what}`), async () => {
-    await callTool(TOOLS.unpublish, { id: post.id });
+  showModal(`Unpublish "${post.title}"?`, el('p', { class: 'u10' }, `This ${what}`), async (_errEl, getIdempotency) => {
+    const fields = { id: post.id };
+    await callTool(TOOLS.unpublish, { ...fields, ...getIdempotency(JSON.stringify(fields)) });
     return 'Post moved back to drafts.';
   }, 'Unpublish', { danger: true });
 }
 
-async function renderCurrent() {
+async function renderCurrent({ scrollY, focusKey, fallbackFocusKey } = {}) {
   const ticket = ++state.ticket;
   const route = parseRoute();
   const { shell, main } = buildShell(route);
-  document.getElementById('app').replaceChildren(shell);
   if (route.view === 'post') {
     await renderPostDetail(main, route.id, ticket);
+    if (ticket !== state.ticket) return;
   } else if (route.view === 'planner') {
     renderPlanner(main);
   } else if (route.view === 'sponsors') {
@@ -1424,28 +1693,53 @@ async function renderCurrent() {
   } else {
     renderNotFound(main);
   }
+  const targetY = scrollY !== undefined ? scrollY : window.scrollY;
+  const stEl = shell.querySelector('#rp-status');
+  if (stEl) {
+    stEl.textContent = state.statusText || IDLE_STATUS;
+    stEl.dataset.error = state.statusError ? 'true' : 'false';
+    stEl.dataset.idle = isIdle(state.statusText) ? 'true' : 'false';
+  }
+  document.getElementById('app').replaceChildren(shell);
+  window.scrollTo(0, targetY);
+  requestAnimationFrame(() => { if (ticket === state.ticket) window.scrollTo(0, targetY); });
+  if (focusKey || fallbackFocusKey) {
+    const pick = k => (k ? document.querySelector(`[data-focus-key="${CSS.escape(k)}"]`) : null);
+    const elFocus = pick(focusKey) || pick(fallbackFocusKey);
+    if (elFocus) elFocus.focus({ preventScroll: true });
+  }
 }
 
 // Re-reads the account and redraws. A confirmation passed in stays visible after the redraw.
 let reloadSeq = 0;
-async function reloadAll(message) {
+async function reloadAll(message, opts = {}) {
   const seq = ++reloadSeq;
   try {
     if (!message) setStatus('Syncing...');
     await refreshCore();
     if (seq !== reloadSeq) return; // a newer navigation or action has taken over
     setStatus(message || IDLE_STATUS);
-    await renderCurrent();
+    await renderCurrent(opts);
   } catch (err) {
+    if (seq !== reloadSeq) return;
+    if (opts.onPopstate && state.posts.length) {
+      setError(err);
+      await renderCurrent(opts).catch(() => {});
+      return;
+    }
     setError(err);
   }
 }
 
 window.addEventListener('popstate', () => {
+  clearTimeout(scrollSaveTimer);
+  suppressScrollSaveUntil = performance.now() + 450;
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
   state.slideIndex = 0;
-  state.circleDrafts.clear();
+  state.commentFilter = 'all';
   state.query = new URLSearchParams(location.search).get('q') || '';
-  reloadAll();
+  const st = currentNavState();
+  reloadAll(undefined, { scrollY: st.scrollY, onPopstate: true });
 });
 
 (async () => {

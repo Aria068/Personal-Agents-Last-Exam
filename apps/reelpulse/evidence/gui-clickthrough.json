@@ -1,6 +1,6 @@
 {
   "app": "reelpulse",
-  "tested_at": "2026-12-27T10:29:38Z",
+  "tested_at": "2026-12-28T21:03:43Z",
   "dataset": "datasets/history/seed.json",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,8 +8,8 @@
     "390x844"
   ],
   "script": "apps/reelpulse/scripts/gui-clickthrough.cjs",
-  "passed": 69,
-  "total": 69,
+  "passed": 78,
+  "total": 78,
   "checks": [
     {
       "name": "history seed loads",
@@ -295,6 +295,51 @@
       "name": "cross-route search after selecting Carousels tab resets to Posts and finds matching Reel",
       "ok": true,
       "detail": "@averybrew Creator Studio + New Post Planner 59posts 220.9Kviews 3.0%avg save rate  Avery Vale  Home coffee brewing, bur"
+    },
+    {
+      "name": "replies render directly beneath their parent comment",
+      "ok": true,
+      "detail": "{\"taraIdx\":0,\"taraReplyIdx\":1,\"around\":[{\"author\":\"Tara\",\"txt\":\"Can anyone join?\",\"reply\":false},{\"author\":\"@averybrew (Creator)\",\"txt\":\"Yes, they ask you to sign up a day ahead.\",\"reply\":true},{\"author\":\"Kat\",\"txt\":\"Want to try this.\",\"reply\":false}]}"
+    },
+    {
+      "name": "pressing Reply twice keeps typed text and >2000 char reply names limit",
+      "ok": true,
+      "detail": "Kept reply draft | Reply text must be 2000 characters or fewer."
+    },
+    {
+      "name": "comment tab keeps scroll/focus on same post and resets to All on next post",
+      "ok": true,
+      "detail": "y=350 focus=Hidden (0) next=All (6)"
+    },
+    {
+      "name": "opening post starts at top and Back restores Profile scroll position",
+      "ok": true,
+      "detail": "openY=0 backY=1400"
+    },
+    {
+      "name": "double click on Unpublish does not confirm newly opened dialog",
+      "ok": true,
+      "detail": "open=true status=published"
+    },
+    {
+      "name": "lost create_draft response retries with same request_id and creates only one draft",
+      "ok": true,
+      "detail": "err=Cannot connect to ReelPulse. Check your connection and try again. created=1"
+    },
+    {
+      "name": "5-digit Schedule year names 4-digit year (not clock change) and Back closes dialog",
+      "ok": true,
+      "detail": "Publish date must have a valid 4-digit year (1970–9998). | closed=true"
+    },
+    {
+      "name": "Circles keeps unsaved choice across navigation and offline link keeps address matching page",
+      "ok": true,
+      "detail": "circle=close_friends/close_friends path=/circles status=Cannot connect to ReelPulse. Check your connection and try again."
+    },
+    {
+      "name": "pinning reply floats thread first, Hide double-click hides once with visible desktop status, and Refresh keeps focus",
+      "ok": true,
+      "detail": "{\"replyPinBtn\":\"r-h-2026-10b-2\",\"firstAfterReplyPin\":[\"c-h-2026-10b-2\",\"r-h-2026-10b-2\"],\"vis\":\"4->3\",\"desktopStatusVis\":true,\"refreshFocusKept\":true}"
     },
     {
       "name": "not-found page for /zzz/unknown",

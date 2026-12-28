@@ -161,14 +161,33 @@ button, input, select, textarea { font: inherit; color: inherit; }
   color: var(--muted);
   margin: 0;
 }
+.rp-status[data-idle="false"] {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  max-width: min(520px, calc(100vw - 40px));
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
 .rp-status[data-error="true"] {
   color: var(--danger);
   font-weight: 600;
 }
+.rp-status[data-idle="false"][data-error="true"] {
+  background: var(--danger);
+  color: #ffffff;
+}
 .rp-main {
   max-width: 975px;
   margin: 0 auto;
-  padding: 16px 20px 56px;
+  padding: 16px 20px 80px;
 }
 
 /* ─── Buttons & Badges ──────────────────────────────────────────────────── */
