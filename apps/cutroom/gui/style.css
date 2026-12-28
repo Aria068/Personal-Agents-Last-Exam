@@ -597,6 +597,53 @@ button, input, select, textarea {
   margin-bottom: 12px;
 }
 
+.alert-floating-wrap {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: min(540px, calc(100vw - 24px));
+}
+
+.alert-floating-wrap .alert-floating {
+  position: static;
+  margin: 0;
+  flex: 1 1 auto;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  font-weight: 500;
+}
+
+.alert-close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: #ffffff;
+  color: #3f3f46;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.alert-close:hover { background: #f4f4f5; }
+
+#app {
+  padding-bottom: 88px;
+}
+
+@media (max-width: 640px) {
+  .alert-floating-wrap {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+  }
+}
+
 .alert-error {
   background: var(--danger-soft);
   color: var(--danger);
@@ -1013,6 +1060,7 @@ button, input, select, textarea {
   right: 20px;
   bottom: 20px;
   z-index: 60;
+  max-width: min(520px, calc(100vw - 24px));
   background: #18181b;
   color: #fff;
   padding: 10px 16px;
@@ -1020,6 +1068,11 @@ button, input, select, textarea {
   font-size: 13px;
   font-weight: 500;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.toast.toast-error {
+  background: #991b1b;
+  color: #fff;
 }
 
 /* Responsive mobile (390px) - zero overflow, header <= 104px */

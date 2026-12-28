@@ -51,11 +51,19 @@ function zonedParts(date) {
   return { y: get('year'), mo: get('month'), d: get('day'), h: get('hour'), mi: get('minute'), s: get('second') };
 }
 
-// 'YYYY-MM-DDTHH:MM' (a datetime-local value) in the channel's zone -> ISO UTC, or null.
-export function channelLocalToUtc(value) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value || ''));
-  if (!m) return null;
+// Parse a datetime-local value in the channel's zone -> { iso } or { error }.
+export function parseChannelLocal(value) {
+  const m = /^(\d+)-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value || '').trim());
+  if (!m) return { error: 'Enter a valid release date and time.' };
+  const yStr = m[1];
   const [y, mo, d, h, mi] = m.slice(1).map(Number);
+  if (yStr.length !== 4 || y < 1970 || y > 9998) {
+    return { error: 'Release date must have a valid 4-digit year (1970–9998).' };
+  }
+  const probe = new Date(Date.UTC(y, mo - 1, d, h, mi));
+  if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== mo - 1 || probe.getUTCDate() !== d || h > 23 || mi > 59) {
+    return { error: 'Enter a valid release date and time.' };
+  }
   const wall = Date.UTC(y, mo - 1, d, h, mi);
   let guess = wall;
   for (let i = 0; i < 3; i++) {
@@ -64,8 +72,19 @@ export function channelLocalToUtc(value) {
     guess += wall - shown;
   }
   const check = zonedParts(new Date(guess));
-  if (check.y !== y || check.mo !== mo || check.d !== d || check.h !== h || check.mi !== mi) return null;
-  return new Date(guess).toISOString().replace('.000Z', 'Z');
+  if (check.y !== y || check.mo !== mo || check.d !== d || check.h !== h || check.mi !== mi) {
+    return { error: 'That time does not exist in the channel time zone (clock change). Pick another time.' };
+  }
+  const iso = new Date(guess).toISOString().replace('.000Z', 'Z');
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(iso)) {
+    return { error: 'Release date must have a valid 4-digit year (1970–9998).' };
+  }
+  return { iso };
+}
+
+// 'YYYY-MM-DDTHH:MM' (a datetime-local value) in the channel's zone -> ISO UTC, or null.
+export function channelLocalToUtc(value) {
+  return parseChannelLocal(value).iso || null;
 }
 
 // ISO UTC -> 'YYYY-MM-DDTHH:MM' in the channel's zone, for a datetime-local input.
@@ -217,6 +236,12 @@ export function friendlyError(res, fallback = 'Action could not be completed.', 
   }
   // Never show validation or schema text from the service.
   if (res.status === 'invalid_arguments' || /schema|argument/i.test(res.message || '')) {
+    const raw = String(res.message || '');
+    if (/text/i.test(raw) && /2000|maxLength/i.test(raw)) return 'Comment text must be 2000 characters or fewer.';
+    if (/title/i.test(raw) && /200|maxLength/i.test(raw)) return 'Title must be 200 characters or fewer.';
+    if (/description/i.test(raw) && /2000|maxLength/i.test(raw)) return 'Description must be 2000 characters or fewer.';
+    if (/query/i.test(raw) && /200|maxLength/i.test(raw)) return 'Search query must be 200 characters or fewer.';
+    if (/date-time|schedule|\bat\b/i.test(raw)) return 'Release date must have a valid 4-digit year (1970–9998).';
     return 'Some of the values entered are not valid. Check them and try again.';
   }
   return fallback;

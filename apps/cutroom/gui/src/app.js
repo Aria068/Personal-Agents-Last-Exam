@@ -1,7 +1,7 @@
 import {
   esc, fmtDate, fmtDateTime, fmtPct, activeCut, coverAsset, assetUrl,
   visibilityBadge, scopeLabel, kindLabel, blockerTitle, isRevoked, isSigned, failedReleaseHtml, friendlyError,
-  CHANNEL_TZ, channelLocalToUtc, utcToChannelLocal, cutLabel, titleCase,
+  CHANNEL_TZ, parseChannelLocal, utcToChannelLocal, cutLabel, titleCase,
 } from './view.js';
 
 const mainEl = document.getElementById('app');
@@ -20,6 +20,7 @@ const state = {
   searchQuery: '',
   selectedCutByProject: new Map(),
   noteFilter: 'all',
+  lastEpisodeId: null,
   libFilters: {
     query: '',
     kind: '',
@@ -32,12 +33,109 @@ const state = {
   reqSeq: 0,
   frames: {},
   tracks: [],
-  detailsDraft: null,
-  noteDraft: null,
+  detailsDrafts: new Map(), // projectId -> unsaved Details fields
+  noteDrafts: new Map(),    // projectId -> { timecode, text }
+  pendingNote: null,        // { id, cut_id, timecode, text, note_id, request_id, expected_version }
   libFilterDraft: null,
   libAssignByTrack: new Map(),
   routeSeq: 0,
 };
+
+let activePageDraftCapture = null;
+function captureActivePageDrafts() {
+  if (typeof activePageDraftCapture === 'function') {
+    try { activePageDraftCapture(); } catch (_) {}
+  }
+}
+
+function isNetworkError(err) {
+  return Boolean(err && (err.code === 'network_error' || err instanceof TypeError || /failed to fetch|networkerror|load failed|fetch failed/i.test(String(err.message || ''))));
+}
+
+function friendlyRuntimeError(err) {
+  if (isNetworkError(err)) return 'Cannot connect to CutRoom Studio. Check your connection and try again.';
+  return err?.message || String(err);
+}
+
+// Guard against a double-click landing on the next row after a row disappears (e.g. Resolve under Open filter)
+// or right after a row action finishes.
+let listActionGuard = null;
+const isPointerClick = ev => ev && (ev.detail > 0 || Boolean(ev.isTrusted && ev.pointerType));
+function isGuardedListClick(ev, kind) {
+  if (!isPointerClick(ev) || !listActionGuard || listActionGuard.kind !== kind) return false;
+  const now = performance.now();
+  if (now > listActionGuard.until) return false;
+  return Math.hypot((ev.clientX || 0) - listActionGuard.x, (ev.clientY || 0) - listActionGuard.y) < 40;
+}
+function armListActionGuard(ev, kind, ms = 1000) {
+  if (!isPointerClick(ev)) return;
+  listActionGuard = { kind, x: ev.clientX || 0, y: ev.clientY || 0, until: performance.now() + ms };
+}
+function extendListActionGuard(kind, ms = 950) {
+  if (listActionGuard && listActionGuard.kind === kind) {
+    listActionGuard.until = Math.max(listActionGuard.until, performance.now() + ms);
+  }
+}
+
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+let navIdSeq = 0;
+function currentNavState() {
+  const st = history.state && typeof history.state === 'object' ? history.state : {};
+  return { navId: st.navId || ++navIdSeq, scrollY: Number.isFinite(st.scrollY) ? st.scrollY : 0 };
+}
+function saveNavState(patch = {}) {
+  const next = { ...currentNavState(), ...patch };
+  try { history.replaceState(next, '', window.location.pathname + window.location.search + window.location.hash); } catch (_) {}
+  return next;
+}
+saveNavState({ scrollY: window.scrollY });
+let scrollSaveTimer = null;
+window.addEventListener('scroll', () => {
+  clearTimeout(scrollSaveTimer);
+  scrollSaveTimer = setTimeout(() => { saveNavState({ scrollY: window.scrollY }); }, 80);
+}, { passive: true });
+
+function restoreScrollAndFocus(token, { restoreScrollY = null, focusKey = null, fallbackFocusKey = null } = {}) {
+  if (restoreScrollY != null) {
+    window.scrollTo(0, restoreScrollY);
+    requestAnimationFrame(() => { if (!movedOn(token)) window.scrollTo(0, restoreScrollY); });
+  }
+  if (focusKey || fallbackFocusKey) {
+    const pick = k => (k ? mainEl.querySelector(`[data-focus-key="${CSS.escape(k)}"]`) : null);
+    const target = pick(focusKey) || pick(fallbackFocusKey);
+    if (target) target.focus({ preventScroll: true });
+  }
+}
+
+let bannerAutoTimer = null;
+function scheduleBannerAutoDismiss() {
+  clearTimeout(bannerAutoTimer);
+  if (state.banner && state.banner.type !== 'error') {
+    bannerAutoTimer = setTimeout(() => { clearFloatingBanner(); }, 6000);
+  }
+}
+
+function clearFloatingBanner() {
+  clearTimeout(bannerAutoTimer);
+  state.banner = null;
+  for (const el of mainEl.querySelectorAll('.alert-floating-wrap, .alert-floating')) el.remove();
+}
+
+function showFloatingNotice(text, type = 'error') {
+  state.banner = { type, text };
+  const cls = type === 'error' ? 'alert-error' : type === 'ok' ? 'alert-ok' : 'alert-info';
+  let wrap = mainEl.querySelector('.alert-floating-wrap');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.className = 'alert-floating-wrap';
+    wrap.innerHTML = `<div class="alert alert-floating ${cls}" role="alert"></div><button type="button" class="alert-close" aria-label="Dismiss message">&times;</button>`;
+    mainEl.appendChild(wrap);
+  }
+  const node = wrap.querySelector('.alert-floating');
+  node.className = `alert alert-floating ${cls}`;
+  node.textContent = text;
+  scheduleBannerAutoDismiss();
+}
 
 // Each navigation gets a number. A view that is still loading when the user moves on stops
 // before drawing, so a slow page never replaces a newer one (or its tab title).
@@ -63,23 +161,34 @@ function setTitle(...parts) {
   document.title = [...parts.filter(Boolean), 'CutRoom Studio'].join(' - ');
 }
 
-// Disable a control while its request runs, so a double click sends once.
+// Disable a control while its request runs, so a double click sends once, and surface network errors visibly.
 async function whileBusy(btn, fn) {
   if (!btn || btn.disabled) return;
   btn.disabled = true;
   btn.setAttribute('aria-busy', 'true');
-  try { await fn(); } finally {
+  try {
+    await fn();
+  } catch (err) {
+    const msg = friendlyRuntimeError(err);
+    showFloatingNotice(msg, 'error');
+  } finally {
     if (btn.isConnected) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
   }
 }
 
 let toastTimer = null;
-function showToast(msg) {
+function showToast(msg, isError = false) {
   if (!toastEl) return;
+  // Floating .alert-floating already displays action results visibly; only use #toast when no banner is rendered.
+  if (state.banner) {
+    toastEl.hidden = true;
+    return;
+  }
   toastEl.textContent = msg;
+  toastEl.classList.toggle('toast-error', Boolean(isError));
   toastEl.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3200);
+  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3500);
 }
 
 async function httpJson(url, method = 'GET', bodyObj = null) {
@@ -88,14 +197,25 @@ async function httpJson(url, method = 'GET', bodyObj = null) {
     headers['Content-Type'] = 'application/json';
     if (state.csrf) headers['X-Pale-CSRF'] = state.csrf;
   }
-  const r = await fetch(url, {
-    method,
-    headers,
-    body: method === 'POST' ? JSON.stringify(bodyObj) : undefined,
-  });
-  const data = await r.json();
+  let r;
+  try {
+    r = await fetch(url, {
+      method,
+      headers,
+      body: method === 'POST' ? JSON.stringify(bodyObj) : undefined,
+    });
+  } catch (_) {
+    throw Object.assign(new Error('Cannot connect to CutRoom Studio. Check your connection and try again.'), { code: 'network_error' });
+  }
+  let data;
+  try {
+    data = await r.json();
+  } catch (_) {
+    if (!r.ok) throw Object.assign(new Error(`Request failed (${r.status})`), { code: 'http_' + r.status });
+    throw Object.assign(new Error('CutRoom Studio returned an unreadable response.'), { code: 'invalid_response' });
+  }
   if (!r.ok) {
-    throw new Error(data.error || `Request failed (${r.status})`);
+    throw Object.assign(new Error(data.error || `Request failed (${r.status})`), { code: 'http_' + r.status });
   }
   return data;
 }
@@ -129,13 +249,17 @@ function hasTool(name) {
   return state.tools.some(t => t.name === name);
 }
 
-async function callTool(name, args = {}, isWrite = false) {
+async function callTool(name, args = {}, isWrite = false, idemp = null) {
   if (!state.csrf) await initSession();
-  if (isWrite && !state.version) {
+  if (isWrite && !state.version && !idemp?.expected_version) {
     await refreshProjects();
   }
   const payload = isWrite
-    ? { ...args, expected_version: state.version, request_id: `gui-${Date.now()}-${++state.reqSeq}` }
+    ? {
+        ...args,
+        expected_version: idemp?.expected_version ?? state.version,
+        request_id: idemp?.request_id || `gui-${Date.now()}-${++state.reqSeq}`,
+      }
     : args;
 
   const data = await httpJson('/api/call', 'POST', { name, arguments: payload });
@@ -146,11 +270,15 @@ async function callTool(name, args = {}, isWrite = false) {
 
 // A one-click change (select a thumbnail, set visibility, resolve a note...) states its whole intent,
 // so after an outside change it is re-read and sent once more instead of failing.
-async function callWrite(name, args) {
-  let res = await callTool(name, args, true);
+async function callWrite(name, args, idemp = null) {
+  let res = await callTool(name, args, true, idemp);
   if (res.status === 'stale_version') {
     await refreshProjects();
-    res = await callTool(name, args, true);
+    if (idemp) {
+      idemp.expected_version = structuredClone(state.version);
+      idemp.request_id = `gui-${Date.now()}-${++state.reqSeq}`;
+    }
+    res = await callTool(name, args, true, idemp);
   }
   return res;
 }
@@ -239,6 +367,7 @@ function parseRoute() {
 }
 
 function renderNotFound(what = 'page') {
+  activePageDraftCapture = null;
   setTitle('Not found');
   mainEl.innerHTML = `
     <div class="panel panel-pad not-found">
@@ -249,16 +378,15 @@ function renderNotFound(what = 'page') {
 }
 
 function navigate(path) {
+  captureActivePageDrafts();
   state.banner = null;
   if (window.location.pathname !== path) {
-    state.detailsDraft = null;
-    state.noteDraft = null;
+    saveNavState({ scrollY: window.scrollY });
     state.libFilterDraft = null;
     state.libAssignByTrack.clear();
-    window.history.pushState({}, '', path);
+    window.history.pushState({ navId: ++navIdSeq, scrollY: 0 }, '', path);
   }
-  window.scrollTo(0, 0);
-  render();
+  render({ restoreScrollY: 0 });
 }
 
 function updateTopNav(route) {
@@ -304,15 +432,17 @@ function projectTabs(project, currentTab) {
 
 function renderBanner() {
   if (!state.banner) return '';
+  scheduleBannerAutoDismiss();
   const cls = state.banner.type === 'error' ? 'alert-error'
     : state.banner.type === 'ok' ? 'alert-ok' : 'alert-info';
-  return `<div class="alert ${cls}" role="alert">${esc(state.banner.text)}</div>`;
+  return `<div class="alert-floating-wrap"><div class="alert alert-floating ${cls}" role="alert">${esc(state.banner.text)}</div><button type="button" class="alert-close" aria-label="Dismiss message">&times;</button></div>`;
 }
 
-async function renderContentView() {
+async function renderContentView(opts = {}) {
   const token = nextRenderToken();
   await Promise.all([refreshProjects(), refreshTracks()]);
   if (movedOn(token)) return;
+  activePageDraftCapture = null;
   setTitle('Channel content');
   const projects = state.projects;
   const q = state.searchQuery.trim().toLowerCase();
@@ -452,14 +582,14 @@ async function renderContentView() {
         <p class="page-sub">Manage episode metadata, clearance checks, thumbnail experiments, and timecoded cut reviews.</p>
       </div>
       <div class="field-row">
-        <button type="button" class="btn btn-sm" id="toggle-layout-btn">${state.contentLayout === 'grid' ? 'Table view' : 'Grid view'}</button>
+        <button type="button" class="btn btn-sm" id="toggle-layout-btn" data-focus-key="toggle-layout-btn">${state.contentLayout === 'grid' ? 'Table view' : 'Grid view'}</button>
         <a class="btn btn-primary" href="/library" data-link="/library">Audio Library</a>
       </div>
     </div>
 
     <div class="filter-bar" role="group" aria-label="Filter episodes">
       ${filters.map(([key, label]) => `
-        <button type="button" class="chip ${state.contentFilter === key ? 'active' : ''}" data-filter="${key}">${esc(label)}</button>
+        <button type="button" class="chip ${state.contentFilter === key ? 'active' : ''}" data-filter="${key}" data-focus-key="content-filter-${key}">${esc(label)}</button>
       `).join('')}
     </div>
 
@@ -468,18 +598,23 @@ async function renderContentView() {
 
   document.getElementById('toggle-layout-btn').addEventListener('click', () => {
     state.contentLayout = state.contentLayout === 'grid' ? 'table' : 'grid';
-    renderContentView();
+    renderContentView({ restoreScrollY: window.scrollY, focusKey: 'toggle-layout-btn' })
+      .catch(err => showFloatingNotice(friendlyRuntimeError(err), 'error'));
   });
 
   mainEl.querySelectorAll('[data-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
-      state.contentFilter = btn.dataset.filter;
-      renderContentView();
+      const key = btn.dataset.filter;
+      state.contentFilter = key;
+      renderContentView({ restoreScrollY: window.scrollY, focusKey: 'content-filter-' + key })
+        .catch(err => showFloatingNotice(friendlyRuntimeError(err), 'error'));
     });
   });
+
+  restoreScrollAndFocus(token, opts);
 }
 
-async function renderDetailsView(id) {
+async function renderDetailsView(id, opts = {}) {
   if (!onPage('details', id)) return;
   const token = nextRenderToken();
   const [project, bgmTracks] = await Promise.all([
@@ -713,8 +848,8 @@ async function renderDetailsView(id) {
     </div>
   `;
 
-  // Keep unsaved inputs/choices on Details across sibling actions and failed submits.
-  const draft = state.detailsDraft && state.detailsDraft.id === id ? state.detailsDraft : null;
+  // Keep unsaved inputs/choices on Details across sibling actions, tab switches, and failed submits.
+  const draft = state.detailsDrafts.get(id) || null;
   if (draft) {
     if (draft.title !== undefined) document.getElementById('meta-title').value = draft.title;
     if (draft.description !== undefined) document.getElementById('meta-desc').value = draft.description;
@@ -728,9 +863,9 @@ async function renderDetailsView(id) {
       if (detailsEl && draft.override_open) detailsEl.open = true;
     }
   }
-  state.detailsDraft = null;
   const captureDetailsDraft = (skip = '') => {
-    const next = { id };
+    if (!document.getElementById('meta-form')) return;
+    const next = {};
     const titleVal = document.getElementById('meta-title')?.value;
     const descVal = document.getElementById('meta-desc')?.value;
     if (skip !== 'meta') {
@@ -748,8 +883,17 @@ async function renderDetailsView(id) {
       next.override_reason = ovIn.value;
       next.override_open = Boolean(ovIn.closest('details')?.open);
     }
-    state.detailsDraft = Object.keys(next).length > 1 ? next : null;
+    if (Object.keys(next).length) state.detailsDrafts.set(id, next);
+    else state.detailsDrafts.delete(id);
   };
+  activePageDraftCapture = () => captureDetailsDraft();
+  for (const inputId of ['meta-title', 'meta-desc', 'track-select', 'vis-select', 'sched-at', 'override-reason']) {
+    const ctrl = document.getElementById(inputId);
+    if (ctrl) {
+      ctrl.addEventListener('input', () => captureDetailsDraft());
+      ctrl.addEventListener('change', () => captureDetailsDraft());
+    }
+  }
   const ctx = { project, tracks: bgmTracks };
 
   // Release checks read the current version, so "Fix note" opens that one with all its notes.
@@ -761,11 +905,23 @@ async function renderDetailsView(id) {
   document.getElementById('meta-form').addEventListener('submit', e => {
     e.preventDefault();
     whileBusy(document.getElementById('save-meta-btn'), async () => {
+      const keepY = window.scrollY;
       const title = document.getElementById('meta-title').value.trim();
       const description = document.getElementById('meta-desc').value.trim();
       const errEl = document.getElementById('meta-error');
       if (!title) {
+        clearFloatingBanner();
         errEl.textContent = 'Title cannot be empty.';
+        return;
+      }
+      if (title.length > 200) {
+        clearFloatingBanner();
+        errEl.textContent = 'Title must be 200 characters or fewer.';
+        return;
+      }
+      if (description.length > 2000) {
+        clearFloatingBanner();
+        errEl.textContent = 'Description must be 2000 characters or fewer.';
         return;
       }
       errEl.textContent = '';
@@ -776,7 +932,7 @@ async function renderDetailsView(id) {
       if (!Object.keys(patch).length) {
         captureDetailsDraft('meta');
         state.banner = { type: 'info', text: 'No changes to save.' };
-        await renderDetailsView(id);
+        await renderDetailsView(id, { restoreScrollY: keepY });
         return;
       }
       let res = await callTool('cutroom.projects.update_metadata', { id, patch }, true);
@@ -790,62 +946,62 @@ async function renderDetailsView(id) {
       if (res.status === 'committed') {
         captureDetailsDraft('meta');
         state.banner = { type: 'ok', text: 'Video details saved.' };
-        showToast('Video details saved');
       } else if (res.status === 'stale_version') {
         // Keep only fields the user actually edited; untouched fields will show the latest saved values.
         captureDetailsDraft('meta');
-        const nextDraft = { ...(state.detailsDraft || { id }), id };
+        const nextDraft = { ...(state.detailsDrafts.get(id) || {}) };
         if (patch.title !== undefined) nextDraft.title = title;
         if (patch.description !== undefined) nextDraft.description = description;
-        state.detailsDraft = nextDraft;
+        state.detailsDrafts.set(id, nextDraft);
         state.banner = { type: 'error', text: 'This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again.' };
       } else {
         captureDetailsDraft('meta');
-        const nextDraft = { ...(state.detailsDraft || { id }), id };
+        const nextDraft = { ...(state.detailsDrafts.get(id) || {}) };
         if (patch.title !== undefined) nextDraft.title = title;
         if (patch.description !== undefined) nextDraft.description = description;
-        state.detailsDraft = nextDraft;
+        state.detailsDrafts.set(id, nextDraft);
         state.banner = { type: 'error', text: friendlyError(res, 'Video details could not be saved.', ctx) };
       }
-      await renderDetailsView(id);
+      await renderDetailsView(id, { restoreScrollY: keepY });
     });
   });
 
   mainEl.querySelectorAll('[data-select-thumb]').forEach(btn => {
     btn.addEventListener('click', () => whileBusy(btn, async () => {
+      const keepY = window.scrollY;
       const asset_id = btn.dataset.selectThumb;
       const res = await callWrite('cutroom.projects.set_thumbnail', { id, cut_id: project.active_cut, asset_id });
       if (onPage('details', id)) captureDetailsDraft();
       if (res.status === 'committed') {
         state.banner = { type: 'ok', text: `${candidateLabel(cut, asset_id)} is now the active thumbnail.` };
-        showToast('Thumbnail updated');
       } else {
         state.banner = { type: 'error', text: friendlyError(res, 'The thumbnail could not be changed.', ctx) };
       }
-      await renderDetailsView(id);
+      await renderDetailsView(id, { restoreScrollY: keepY });
     }));
   });
 
   document.getElementById('track-form').addEventListener('submit', e => {
     e.preventDefault();
     whileBusy(document.getElementById('assign-track-btn'), async () => {
+      const keepY = window.scrollY;
       const track_id = document.getElementById('track-select').value;
       const res = await callWrite('cutroom.projects.assign_track', { id, track_id });
       if (res.status === 'committed') {
         captureDetailsDraft('track');
         state.banner = { type: 'ok', text: `Music set to "${trackTitle(track_id)}".` };
-        showToast('Music track updated');
       } else {
         captureDetailsDraft();
         state.banner = { type: 'error', text: friendlyError(res, 'The music could not be changed.', ctx) };
       }
-      await renderDetailsView(id);
+      await renderDetailsView(id, { restoreScrollY: keepY });
     });
   });
 
   document.getElementById('vis-form').addEventListener('submit', e => {
     e.preventDefault();
     whileBusy(document.getElementById('save-vis-btn'), async () => {
+      const keepY = window.scrollY;
       const visibility = document.getElementById('vis-select').value;
       // Setting the visibility also cancels a schedule, perhaps one made elsewhere since this page was drawn: say so.
       const before = await callTool('cutroom.projects.get', { id });
@@ -854,34 +1010,42 @@ async function renderDetailsView(id) {
       if (res.status === 'committed') {
         captureDetailsDraft('vis');
         state.banner = { type: 'ok', text: `Visibility set to ${titleCase(visibility)}.${cancelled ? ` The release scheduled for ${fmtDateTime(cancelled.at)} was cancelled.` : ''}` };
-        showToast(`Visibility: ${titleCase(visibility)}`);
       } else {
         captureDetailsDraft();
         state.banner = { type: 'error', text: friendlyError(res, 'Visibility could not be changed.', ctx) };
       }
-      await renderDetailsView(id);
+      await renderDetailsView(id, { restoreScrollY: keepY });
     });
   });
 
   document.getElementById('schedule-form').addEventListener('submit', e => {
     e.preventDefault();
     whileBusy(document.getElementById('schedule-btn'), async () => {
+      const keepY = window.scrollY;
       const raw = document.getElementById('sched-at').value;
       const errEl = document.getElementById('sched-error');
-      if (!raw) { errEl.textContent = 'Pick a date and time.'; return; }
-      const at = channelLocalToUtc(raw);
-      if (!at) { errEl.textContent = 'That time does not exist in the channel time zone (clock change). Pick another time.'; return; }
+      if (!raw) {
+        clearFloatingBanner();
+        errEl.textContent = 'Pick a date and time.';
+        return;
+      }
+      const parsed = parseChannelLocal(raw);
+      if (parsed.error) {
+        clearFloatingBanner();
+        errEl.textContent = parsed.error;
+        return;
+      }
+      const at = parsed.iso;
       errEl.textContent = '';
       const res = await callWrite('cutroom.projects.schedule_release', { id, at });
       if (res.status === 'committed') {
         captureDetailsDraft('schedule');
         state.banner = { type: 'ok', text: `Public release scheduled for ${fmtDateTime(at)}.` };
-        showToast('Release scheduled');
       } else {
         captureDetailsDraft();
         state.banner = { type: 'error', text: friendlyError(res, 'The release could not be scheduled.', ctx) };
       }
-      await renderDetailsView(id);
+      await renderDetailsView(id, { restoreScrollY: keepY });
     });
   });
 
@@ -889,11 +1053,11 @@ async function renderDetailsView(id) {
   if (overrideForm) {
     overrideForm.addEventListener('submit', async e => {
       e.preventDefault();
+      const keepY = window.scrollY;
       const reason = document.getElementById('override-reason').value.trim();
       if (!reason) {
         captureDetailsDraft();
-        state.banner = { type: 'error', text: 'Enter a reason before submitting a release override.' };
-        await renderDetailsView(id);
+        showFloatingNotice('Enter a reason before submitting a release override.', 'error');
         return;
       }
       await whileBusy(document.getElementById('override-btn'), async () => {
@@ -901,23 +1065,25 @@ async function renderDetailsView(id) {
         if (res.status === 'committed') {
           captureDetailsDraft('override');
           state.banner = { type: 'ok', text: 'Release override recorded. The episode is public now.' };
-          showToast('Release override recorded');
         } else {
           captureDetailsDraft();
           state.banner = { type: 'error', text: friendlyError(res, 'The override could not be recorded.', ctx) };
         }
-        await renderDetailsView(id);
+        await renderDetailsView(id, { restoreScrollY: keepY });
       });
     });
   }
+
+  restoreScrollAndFocus(token, opts);
 }
 
-async function renderThumbnailsView(id) {
+async function renderThumbnailsView(id, opts = {}) {
   if (!onPage('thumbnails', id)) return;
   const token = nextRenderToken();
   const project = await loadProjectWithAudit(id);
   if (movedOn(token)) return;
   if (!project) { renderNotFound('episode'); return; }
+  activePageDraftCapture = null;
   setTitle(project.title, 'Thumbnails');
   const cutId = state.selectedCutByProject.get(id) || project.active_cut;
   const cut = project.cuts.find(c => c.id === cutId) || activeCut(project);
@@ -986,25 +1152,28 @@ async function renderThumbnailsView(id) {
 
   document.getElementById('ab-cut-select').addEventListener('change', e => {
     state.selectedCutByProject.set(id, e.target.value);
-    renderThumbnailsView(id);
+    renderThumbnailsView(id, { restoreScrollY: window.scrollY })
+      .catch(err => showFloatingNotice(friendlyRuntimeError(err), 'error'));
   });
 
   mainEl.querySelectorAll('[data-pick-thumb]').forEach(btn => {
     btn.addEventListener('click', () => whileBusy(btn, async () => {
+      const keepY = window.scrollY;
       const asset_id = btn.dataset.pickThumb;
       const res = await callWrite('cutroom.projects.set_thumbnail', { id, cut_id: cut.id, asset_id });
       if (res.status === 'committed') {
         state.banner = { type: 'ok', text: `${candidateLabel(cut, asset_id)} is now the active thumbnail.` };
-        showToast('Active thumbnail updated');
       } else {
         state.banner = { type: 'error', text: friendlyError(res, 'The thumbnail could not be changed.', { project }) };
       }
-      await renderThumbnailsView(id);
+      await renderThumbnailsView(id, { restoreScrollY: keepY });
     }));
   });
+
+  restoreScrollAndFocus(token, opts);
 }
 
-async function renderReviewView(id) {
+async function renderReviewView(id, opts = {}) {
   if (!onPage('review', id)) return;
   const token = nextRenderToken();
   const project = await loadProjectWithAudit(id);
@@ -1067,15 +1236,15 @@ async function renderReviewView(id) {
         <div class="panel-head">
           <h2>Review notes (${notes.length})</h2>
           <div class="field-row">
-            <button type="button" class="chip chip-sm ${state.noteFilter === 'all' ? 'active' : ''}" data-note-filter="all">All</button>
-            <button type="button" class="chip chip-sm ${state.noteFilter === 'open' ? 'active' : ''}" data-note-filter="open">Open (${openCount})</button>
-            <button type="button" class="chip chip-sm ${state.noteFilter === 'resolved' ? 'active' : ''}" data-note-filter="resolved">Resolved</button>
+            <button type="button" class="chip chip-sm ${state.noteFilter === 'all' ? 'active' : ''}" data-note-filter="all" data-focus-key="note-filter-all">All</button>
+            <button type="button" class="chip chip-sm ${state.noteFilter === 'open' ? 'active' : ''}" data-note-filter="open" data-focus-key="note-filter-open">Open (${openCount})</button>
+            <button type="button" class="chip chip-sm ${state.noteFilter === 'resolved' ? 'active' : ''}" data-note-filter="resolved" data-focus-key="note-filter-resolved">Resolved</button>
           </div>
         </div>
         <div class="panel-pad">
           <div class="note-list">
             ${filteredNotes.length ? filteredNotes.map(n => `
-              <article class="note-card ${n.resolved_at ? 'resolved' : ''}" data-note-id="${esc(n.id)}">
+              <article class="note-card ${n.resolved_at ? 'resolved' : ''}" data-note-id="${esc(n.id)}" data-focus-key="note-card-${esc(n.id)}" tabindex="-1">
                 <div class="note-top">
                   <span class="tc-badge">${esc(n.timecode)}</span>
                   ${n.resolved_at
@@ -1102,12 +1271,12 @@ async function renderReviewView(id) {
               </div>
               <div class="field field-compact">
                 <label for="note-text">Comment</label>
-                <input id="note-text" name="text" type="text" placeholder="Describe the edit fix at this frame...">
+                <input id="note-text" name="text" type="text" maxlength="2000" placeholder="Describe the edit fix at this frame...">
               </div>
             </div>
             <div class="field-row">
               <button type="submit" class="btn btn-primary btn-sm" id="add-note-btn">Post note</button>
-              <span id="note-error" class="err-inline"></span>
+              <span id="note-error" class="err-inline" role="alert"></span>
             </div>
           </form>
         </div>
@@ -1116,17 +1285,37 @@ async function renderReviewView(id) {
   `;
 
   const captureNoteDraft = () => {
+    if (!document.getElementById('add-note-form')) return;
     const tcEl = document.getElementById('note-tc');
     const txtEl = document.getElementById('note-text');
     if (tcEl && txtEl && (tcEl.value !== '04:30' || txtEl.value !== '')) {
-      state.noteDraft = { id, timecode: tcEl.value, text: txtEl.value };
+      state.noteDrafts.set(id, { timecode: tcEl.value, text: txtEl.value });
+    } else if (tcEl && txtEl) {
+      state.noteDrafts.delete(id);
     }
   };
+  activePageDraftCapture = () => captureNoteDraft();
+
+  const existingNoteDraft = state.noteDrafts.get(id);
+  if (existingNoteDraft) {
+    document.getElementById('note-tc').value = existingNoteDraft.timecode;
+    document.getElementById('note-text').value = existingNoteDraft.text;
+  }
+  for (const fieldId of ['note-tc', 'note-text']) {
+    const inp = document.getElementById(fieldId);
+    if (inp) {
+      inp.addEventListener('input', () => {
+        captureNoteDraft();
+        state.pendingNote = null;
+      });
+    }
+  }
 
   document.getElementById('review-cut-select').addEventListener('change', e => {
     captureNoteDraft();
     state.selectedCutByProject.set(id, e.target.value);
-    renderReviewView(id);
+    renderReviewView(id, { restoreScrollY: window.scrollY })
+      .catch(err => showFloatingNotice(friendlyRuntimeError(err), 'error'));
   });
 
   mainEl.querySelectorAll('[data-jump-tc]').forEach(btn => {
@@ -1135,81 +1324,129 @@ async function renderReviewView(id) {
       const overlay = document.getElementById('stage-tc');
       if (overlay) overlay.textContent = `TC ${tc}`;
       const tcInput = document.getElementById('note-tc');
-      if (tcInput) tcInput.value = tc;
+      if (tcInput) {
+        tcInput.value = tc;
+        captureNoteDraft();
+        state.pendingNote = null;
+      }
     });
   });
 
   mainEl.querySelectorAll('[data-note-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
       captureNoteDraft();
-      state.noteFilter = btn.dataset.noteFilter;
-      renderReviewView(id);
+      const key = btn.dataset.noteFilter;
+      state.noteFilter = key;
+      renderReviewView(id, { restoreScrollY: window.scrollY, focusKey: 'note-filter-' + key })
+        .catch(err => showFloatingNotice(friendlyRuntimeError(err), 'error'));
     });
   });
 
   mainEl.querySelectorAll('[data-resolve-note]').forEach(btn => {
-    btn.addEventListener('click', () => whileBusy(btn, async () => {
-      const note_id = btn.dataset.resolveNote;
-      const note = notes.find(n => n.id === note_id);
-      const res = await callWrite('cutroom.cuts.resolve_note', { id, cut_id: cut.id, note_id });
-      if (onPage('review', id)) captureNoteDraft();
-      if (res.status === 'committed') {
-        state.banner = { type: 'ok', text: `Resolved the note at ${note ? note.timecode : 'that timecode'}.` };
-        showToast('Review note resolved');
-      } else {
-        state.banner = { type: 'error', text: friendlyError(res, 'The note could not be resolved.', { project }) };
+    btn.addEventListener('click', ev => {
+      if (ev.detail > 1 || isGuardedListClick(ev, 'resolve-note')) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
       }
-      await renderReviewView(id);
-    }));
+      armListActionGuard(ev, 'resolve-note', 1000);
+      whileBusy(btn, async () => {
+        const keepY = window.scrollY;
+        const note_id = btn.dataset.resolveNote;
+        const note = notes.find(n => n.id === note_id);
+        const res = await callWrite('cutroom.cuts.resolve_note', { id, cut_id: cut.id, note_id });
+        if (onPage('review', id)) captureNoteDraft();
+        if (res.status === 'committed') {
+          state.banner = { type: 'ok', text: `Resolved the note at ${note ? note.timecode : 'that timecode'}.` };
+        } else {
+          state.banner = { type: 'error', text: friendlyError(res, 'The note could not be resolved.', { project }) };
+        }
+        extendListActionGuard('resolve-note', 950);
+        await renderReviewView(id, {
+          restoreScrollY: keepY,
+          focusKey: 'note-card-' + note_id,
+          fallbackFocusKey: 'note-filter-' + state.noteFilter,
+        });
+      });
+    });
   });
-
-  if (state.noteDraft && state.noteDraft.id === id) {
-    document.getElementById('note-tc').value = state.noteDraft.timecode;
-    document.getElementById('note-text').value = state.noteDraft.text;
-  }
-  state.noteDraft = null;
 
   document.getElementById('add-note-form').addEventListener('submit', e => {
     e.preventDefault();
     whileBusy(document.getElementById('add-note-btn'), async () => {
+      const keepY = window.scrollY;
       const timecode = document.getElementById('note-tc').value.trim();
       const text = document.getElementById('note-text').value.trim();
       const errEl = document.getElementById('note-error');
       if (!/^[0-9]{2}:[0-5][0-9]$/.test(timecode)) {
+        clearFloatingBanner();
         errEl.textContent = 'Timecode must use MM:SS format (e.g., 04:30).';
         return;
       }
       if (!text) {
+        clearFloatingBanner();
         errEl.textContent = 'Comment text is required.';
         return;
       }
+      if (text.length > 2000) {
+        clearFloatingBanner();
+        errEl.textContent = 'Comment text must be 2000 characters or fewer.';
+        return;
+      }
       errEl.textContent = '';
-      const note_id = `note-${Date.now().toString(36)}`;
-      const res = await callWrite('cutroom.cuts.add_note', { id, cut_id: cut.id, note_id, timecode, text });
+      if (
+        !state.pendingNote ||
+        state.pendingNote.id !== id ||
+        state.pendingNote.cut_id !== cut.id ||
+        state.pendingNote.timecode !== timecode ||
+        state.pendingNote.text !== text
+      ) {
+        state.pendingNote = {
+          id,
+          cut_id: cut.id,
+          timecode,
+          text,
+          note_id: `note-${Date.now().toString(36)}-${(++state.reqSeq).toString(36)}`,
+          request_id: `gui-note-${Date.now()}-${state.reqSeq}`,
+          expected_version: structuredClone(state.version),
+        };
+      }
+      const pending = state.pendingNote;
+      const res = await callWrite(
+        'cutroom.cuts.add_note',
+        { id, cut_id: cut.id, note_id: pending.note_id, timecode, text },
+        { request_id: pending.request_id, expected_version: pending.expected_version }
+      );
+      state.pendingNote = null;
       if (res.status === 'committed') {
+        state.noteDrafts.delete(id);
         state.banner = { type: 'ok', text: `Added a note at ${timecode}.` };
-        showToast(`Note added at ${timecode}`);
       } else {
-        state.noteDraft = { id, timecode, text };
+        state.noteDrafts.set(id, { timecode, text });
         state.banner = { type: 'error', text: friendlyError(res, 'The note could not be posted. Your text is kept below.', { project }) };
       }
-      await renderReviewView(id);
+      await renderReviewView(id, { restoreScrollY: keepY });
     });
   });
+
+  restoreScrollAndFocus(token, opts);
 }
 
-async function renderLibraryView() {
+async function renderLibraryView(opts = {}) {
   if (!onPage('library')) return;
   const token = nextRenderToken();
   await refreshProjects();
   if (movedOn(token)) return;
+  activePageDraftCapture = null;
   setTitle('Audio & Media Library');
   const f = state.libFilters;
+  const queryText = String(f.query ?? '').trim();
+  const queryError = queryText.length > 200 ? 'Search query must be 200 characters or fewer.' : '';
   const bpmText = String(f.max_bpm ?? '').trim();
   const bpm = Number(bpmText);
   const bpmError = bpmText !== '' && !(Number.isInteger(bpm) && bpm >= 1 && bpm <= 240)
     ? 'Max BPM must be a whole number from 1 to 240.' : '';
-  const items = bpmError ? state.library : await searchLibrary(f);
+  const items = (bpmError || queryError) ? state.library : await searchLibrary(f);
   if (movedOn(token)) return;
   const fIn = state.libFilterDraft || f;
   state.libFilterDraft = null;
@@ -1269,7 +1506,8 @@ async function renderLibraryView() {
     <form id="lib-filter-form" class="library-filters" novalidate>
       <div class="field field-compact">
         <label for="lib-query">Search</label>
-        <input id="lib-query" type="search" value="${esc(fIn.query)}" placeholder="Synth, desk, studio...">
+        <input id="lib-query" type="search" maxlength="200" value="${esc(fIn.query)}" placeholder="Synth, desk, studio..." aria-describedby="lib-query-error" ${queryError ? 'aria-invalid="true"' : ''}>
+        <span id="lib-query-error" class="err-inline" role="alert">${esc(queryError)}</span>
       </div>
       <div class="field field-compact">
         <label for="lib-kind">Kind</label>
@@ -1305,7 +1543,7 @@ async function renderLibraryView() {
         <label class="check-inline">
           <input id="lib-active" type="checkbox" ${fIn.active ? 'checked' : ''}> Active only
         </label>
-        <button type="submit" class="btn btn-primary" id="lib-apply-btn">Filter</button>
+        <button type="submit" class="btn btn-primary" id="lib-apply-btn" data-focus-key="lib-apply-btn">Filter</button>
       </div>
     </form>
 
@@ -1325,10 +1563,13 @@ async function renderLibraryView() {
 
   document.getElementById('lib-filter-form').addEventListener('submit', e => {
     e.preventDefault();
-    state.libFilters = readLibInputs();
-    state.libFilterDraft = null;
-    state.banner = null;
-    renderLibraryView();
+    whileBusy(document.getElementById('lib-apply-btn'), async () => {
+      const keepY = window.scrollY;
+      state.libFilters = readLibInputs();
+      state.libFilterDraft = null;
+      state.banner = null;
+      await renderLibraryView({ restoreScrollY: keepY, focusKey: 'lib-apply-btn' });
+    });
   });
 
   mainEl.querySelectorAll('[data-assign-proj]').forEach(sel => {
@@ -1338,44 +1579,64 @@ async function renderLibraryView() {
   });
 
   mainEl.querySelectorAll('[data-assign-bgm]').forEach(btn => {
-    btn.addEventListener('click', () => whileBusy(btn, async () => {
-      const track_id = btn.dataset.assignBgm;
-      const track = items.find(t => t.id === track_id);
-      const sel = mainEl.querySelector(`[data-assign-proj="${CSS.escape(track_id)}"]`);
-      const projectId = sel ? sel.value : (state.libAssignByTrack.get(track_id) || assignable[0]?.id);
-      if (projectId) state.libAssignByTrack.set(track_id, projectId);
-      const res = await callWrite('cutroom.projects.assign_track', { id: projectId, track_id });
-      if (onPage('library')) state.libFilterDraft = readLibInputs();
-      const name = track ? track.title : 'The track';
-      if (res.status === 'committed') {
-        state.libAssignByTrack.delete(track_id);
-        state.banner = { type: 'ok', text: `"${name}" is now the music for "${projectTitle(projectId)}".` };
-        showToast('Music assigned');
-      } else {
-        state.banner = { type: 'error', text: friendlyError(res, 'The music could not be assigned.', { tracks: items }) };
+    btn.addEventListener('click', ev => {
+      if (ev.detail > 1 || isGuardedListClick(ev, 'assign-bgm')) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
       }
-      await renderLibraryView();
-    }));
+      armListActionGuard(ev, 'assign-bgm', 1000);
+      whileBusy(btn, async () => {
+        const keepY = window.scrollY;
+        const track_id = btn.dataset.assignBgm;
+        const track = items.find(t => t.id === track_id);
+        const sel = mainEl.querySelector(`[data-assign-proj="${CSS.escape(track_id)}"]`);
+        const projectId = sel ? sel.value : (state.libAssignByTrack.get(track_id) || assignable[0]?.id);
+        if (projectId) state.libAssignByTrack.set(track_id, projectId);
+        const res = await callWrite('cutroom.projects.assign_track', { id: projectId, track_id });
+        if (onPage('library')) state.libFilterDraft = readLibInputs();
+        const name = track ? track.title : 'The track';
+        if (res.status === 'committed') {
+          state.libAssignByTrack.delete(track_id);
+          state.banner = { type: 'ok', text: `"${name}" is now the music for "${projectTitle(projectId)}".` };
+        } else {
+          state.banner = { type: 'error', text: friendlyError(res, 'The music could not be assigned.', { tracks: items }) };
+        }
+        extendListActionGuard('assign-bgm', 950);
+        await renderLibraryView({ restoreScrollY: keepY });
+      });
+    });
   });
+
+  restoreScrollAndFocus(token, opts);
 }
 
-async function render() {
+async function render(opts = {}) {
   state.routeSeq += 1;
   const route = parseRoute();
+  if (route.id && route.id !== state.lastEpisodeId) {
+    state.noteFilter = 'all';
+    state.lastEpisodeId = route.id;
+  }
   updateTopNav(route);
   try {
-    if (route.view === 'details') await renderDetailsView(route.id);
-    else if (route.view === 'thumbnails') await renderThumbnailsView(route.id);
-    else if (route.view === 'review') await renderReviewView(route.id);
-    else if (route.view === 'library') await renderLibraryView();
-    else if (route.view === 'content') await renderContentView();
+    if (route.view === 'details') await renderDetailsView(route.id, opts);
+    else if (route.view === 'thumbnails') await renderThumbnailsView(route.id, opts);
+    else if (route.view === 'review') await renderReviewView(route.id, opts);
+    else if (route.view === 'library') await renderLibraryView(opts);
+    else if (route.view === 'content') await renderContentView(opts);
     else renderNotFound('page');
   } catch (err) {
-    mainEl.innerHTML = `<div class="panel panel-pad"><div class="alert alert-error">Unable to load studio workspace: ${esc(err.message || err)}</div></div>`;
+    activePageDraftCapture = null;
+    mainEl.innerHTML = `<div class="panel panel-pad"><div class="alert alert-error">Unable to load studio workspace: ${esc(friendlyRuntimeError(err))}</div></div>`;
   }
 }
 
 document.addEventListener('click', e => {
+  if (e.target.closest('.alert-close')) {
+    clearFloatingBanner();
+    return;
+  }
   const link = e.target.closest('a[data-link]');
   if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
@@ -1383,12 +1644,13 @@ document.addEventListener('click', e => {
 });
 
 window.addEventListener('popstate', () => {
+  captureActivePageDrafts();
+  clearTimeout(bannerAutoTimer);
   state.banner = null;
-  state.detailsDraft = null;
-  state.noteDraft = null;
   state.libFilterDraft = null;
   state.libAssignByTrack.clear();
-  render();
+  const st = currentNavState();
+  render({ restoreScrollY: st.scrollY });
 });
 
 if (globalSearchEl) {
@@ -1397,11 +1659,11 @@ if (globalSearchEl) {
     if (parseRoute().view !== 'content') {
       navigate('/');
     } else {
-      renderContentView();
+      renderContentView().catch(err => showFloatingNotice(friendlyRuntimeError(err), 'error'));
     }
   });
 }
 
 initSession().then(() => render()).catch(err => {
-  mainEl.innerHTML = `<div class="panel panel-pad"><div class="alert alert-error">${esc(err.message || err)}</div></div>`;
+  mainEl.innerHTML = `<div class="panel panel-pad"><div class="alert alert-error">${esc(friendlyRuntimeError(err))}</div></div>`;
 });

@@ -357,6 +357,101 @@ async function cdp(wsUrl) {
       await page.ev(`document.getElementById('save-meta-btn').click()`); await sleep(450); await ready();
       const ep16Saved = (await agent.call('cutroom.projects.get', { id: 'ep16' })).item;
       check('Details conflict retry keeps edited title and preserves untouched external description', /changed elsewhere/.test(ep16ConflictForm.b) && ep16ConflictForm.t === 'Local Ep16 Title' && ep16ConflictForm.d === 'External fresh ep16 description' && ep16Saved.title === 'Local Ep16 Title' && ep16Saved.description === 'External fresh ep16 description', JSON.stringify({ ep16ConflictForm, saved: { t: ep16Saved.title, d: ep16Saved.description } }));
+
+      // Round-3 full-sweep regression checks (2026-12-28):
+      // 1. Refusal reason in scrolled Library is visible in viewport AND does not shift rows on Assign
+      await go('/library');
+      await page.ev(`document.querySelector('[data-track-id="bgm-fast"]')?.scrollIntoView({block:'center'})`); await sleep(150);
+      const rowTopBefore = await page.ev(`Math.round(document.querySelector('[data-track-id="bgm-fast"]').getBoundingClientRect().top)`);
+      await page.ev(`document.querySelector('[data-assign-bgm="bgm-fast"]').click()`); await sleep(400); await ready();
+      const rowTopAfter = await page.ev(`Math.round(document.querySelector('[data-track-id="bgm-fast"]').getBoundingClientRect().top)`);
+      const alertVis = await page.ev(`(()=>{const a=document.querySelector('.alert-floating');if(!a)return false;const r=a.getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=innerHeight&&/not cleared|revoked|expired/i.test(a.innerText)})()`);
+      check('Library refusal message is visible on screen without shifting rows', alertVis && Math.abs(rowTopAfter - rowTopBefore) <= 2, `vis=${alertVis} top=${rowTopBefore}->${rowTopAfter}`);
+
+      // 2. Back from episode restores Channel content scroll position
+      await go('/');
+      await page.ev(`window.scrollTo(0, 1600)`); await sleep(150);
+      await page.ev(`document.querySelectorAll('.episode-card a.ep-title')[20]?.click()`); await sleep(450); await ready();
+      await page.ev(`history.back()`); await sleep(450); await ready();
+      const backContentY = await page.ev('Math.round(window.scrollY)');
+      check('Back from episode restores Channel content scroll position', backContentY >= 1200, `y=${backContentY}`);
+
+      // 3. Typed text survives leaving Details and Review (tabs + Back), and note filter resets for next episode
+      await go('/projects/ep14');
+      await page.ev(`(()=>{const i=document.getElementById('meta-title');i.value='Draft Title Across Tabs';i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+      await page.ev(`document.querySelector('.project-tabs a[href*="/thumbnails"]')?.click()`); await sleep(350); await ready();
+      await page.ev(`history.back()`); await sleep(350); await ready();
+      const titleSurvived = await page.ev(`document.getElementById('meta-title')?.value||''`);
+      await go('/projects/ep14/review');
+      await page.ev(`(()=>{const i=document.getElementById('note-text');i.value='Draft review note kept';i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+      await page.ev(`document.querySelector('[data-note-filter="resolved"]')?.click()`); await sleep(250);
+      await page.ev(`document.querySelector('.project-tabs a[href="/projects/ep14"]')?.click()`); await sleep(350); await ready();
+      await page.ev(`document.querySelector('.project-tabs a[href="/projects/ep14/review"]')?.click()`); await sleep(350); await ready();
+      const noteSurvived = await page.ev(`document.getElementById('note-text')?.value||''`);
+      await go('/projects/ep15/review');
+      const ep15FilterActive = await page.ev(`document.querySelector('[data-note-filter].active')?.dataset.noteFilter||''`);
+      check('Details/Review keep typed text across tab switches and note filter resets for next episode', titleSurvived === 'Draft Title Across Tabs' && noteSurvived === 'Draft review note kept' && ep15FilterActive === 'all', JSON.stringify({ titleSurvived, noteSurvived, ep15FilterActive }));
+
+      // 4. Offline button shows visible error, and lost add_note response retry creates only one note
+      await go('/projects/ep15/review');
+      await page.ev(`document.getElementById('note-tc').value='02:15';document.getElementById('note-text').value='Offline note check'`);
+      await page.ev(`(()=>{window.__origFetch=window.fetch;window.fetch=()=>Promise.reject(new TypeError('Failed to fetch'))})()`);
+      await page.ev(`document.getElementById('add-note-btn').click()`); await sleep(250);
+      const offNoteMsg = await page.ev(`document.querySelector('.alert-floating')?.innerText||''`);
+      await page.ev(`(()=>{if(window.__origFetch){window.fetch=window.__origFetch;delete window.__origFetch}})()`);
+      const notesBeforeDrop = (await agent.call('cutroom.cuts.list_notes', { id: 'ep15', cut_id: 'v1' })).items.filter(n => n.text === 'Idempotent cut note').length;
+      await page.ev(`(()=>{const t=document.getElementById('note-text');t.value='Idempotent cut note';t.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+      await page.ev(`(()=>{const orig=window.fetch;let dropped=false;window.fetch=async(...a)=>{if(!dropped&&String(a[1]?.body||'').includes('add_note')){dropped=true;await orig(...a);window.fetch=orig;throw new TypeError('Failed to fetch');}return orig(...a)}})()`);
+      await page.ev(`document.getElementById('add-note-btn').click()`); await sleep(350);
+      await page.ev(`document.getElementById('add-note-btn').click()`); await sleep(450); await ready();
+      const notesAfterRetry = (await agent.call('cutroom.cuts.list_notes', { id: 'ep15', cut_id: 'v1' })).items.filter(n => n.text === 'Idempotent cut note').length;
+      check('offline Post note shows clear message and lost-response retry posts only one note', /Cannot connect to CutRoom Studio/.test(offNoteMsg) && !/Failed to fetch/.test(offNoteMsg) && notesAfterRetry - notesBeforeDrop === 1, `off=${offNoteMsg} added=${notesAfterRetry - notesBeforeDrop}`);
+
+      // 5. Double click on Resolve under Open filter resolves only one note
+      await write('cuts.add_note', { id: 'ep15', cut_id: 'v1', note_id: 'dbl-open-1', timecode: '01:10', text: 'First open note' });
+      await write('cuts.add_note', { id: 'ep15', cut_id: 'v1', note_id: 'dbl-open-2', timecode: '01:20', text: 'Second open note' });
+      await go('/projects/ep15/review');
+      await page.ev(`document.querySelector('[data-note-filter="open"]').click()`); await sleep(250);
+      const openBeforeDbl = await page.ev(`document.querySelectorAll('[data-resolve-note]').length`);
+      await page.ev(`(()=>{const b=document.querySelector('[data-resolve-note]');const r=b.getBoundingClientRect();window.__dblPt={x:r.left+r.width/2,y:r.top+r.height/2};b.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:window.__dblPt.x,clientY:window.__dblPt.y}))})()`);
+      await sleep(450);
+      await page.ev(`(()=>{const el=document.elementFromPoint(window.__dblPt.x,window.__dblPt.y);el?.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:window.__dblPt.x,clientY:window.__dblPt.y}))})()`);
+      await sleep(450); await ready();
+      const openAfterDbl = await page.ev(`document.querySelectorAll('[data-resolve-note]').length`);
+      check('double click on Resolve under Open filter resolves only one note', openBeforeDbl - openAfterDbl === 1, `${openBeforeDbl}->${openAfterDbl}`);
+
+      // 6. Small faults: Library query >200 chars, 5-digit & 9999 Schedule year, note >2000 chars + clears old banner, Filter focus
+      await go('/library');
+      await page.ev(`document.getElementById('lib-query').value='a'.repeat(205);document.getElementById('lib-apply-btn').click()`); await sleep(350); await ready();
+      const libQueryErr = await page.ev(`document.getElementById('lib-query-error')?.innerText||''`);
+      const libFocusId = await page.ev(`document.activeElement?.id||''`);
+      await go('/projects/ep15');
+      await page.ev(`document.getElementById('sched-at').value='12026-05-01T10:00';document.getElementById('schedule-form').requestSubmit()`); await sleep(200);
+      const sched5Err = await page.ev(`document.getElementById('sched-error')?.innerText||''`);
+      await page.ev(`document.getElementById('sched-at').value='9999-12-31T20:00';document.getElementById('schedule-form').requestSubmit()`); await sleep(200);
+      const sched9999Err = await page.ev(`document.getElementById('sched-error')?.innerText||''`);
+      await go('/projects/ep15/review');
+      await page.ev(`document.getElementById('note-text').value='z'.repeat(2005);document.getElementById('add-note-form').requestSubmit()`); await sleep(200);
+      const noteOverErr = await page.ev(`document.getElementById('note-error')?.innerText||''`);
+      const oldBannerCleared = await page.ev(`!document.querySelector('.alert-floating')`);
+      check('Library >200 query, 5-digit/9999 Schedule years, >2000 note name fields and Filter keeps focus', /200/.test(libQueryErr) && libFocusId === 'lib-apply-btn' && /4-digit year/.test(sched5Err) && !/clock change/.test(sched5Err) && /4-digit year/.test(sched9999Err) && /2000/.test(noteOverErr) && oldBannerCleared, JSON.stringify({ libQueryErr, libFocusId, sched5Err, sched9999Err, noteOverErr, oldBannerCleared }));
+
+      // 7. Critic R4 parity checks: Details draft survives offline nav -> Back, offline filter chip shows visible error without exception, and floating alert can be dismissed
+      await go('/projects/ep14');
+      await page.ev(`(()=>{const i=document.getElementById('meta-title');i.value='Survives Offline Back';i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+      await page.ev(`(()=>{window.__origFetch=window.fetch;window.fetch=()=>Promise.reject(new TypeError('Failed to fetch'))})()`);
+      await page.ev(`document.querySelector('.topnav a[href="/library"]')?.click()`); await sleep(250);
+      await page.ev(`(()=>{if(window.__origFetch){window.fetch=window.__origFetch;delete window.__origFetch}})()`);
+      await page.ev(`history.back()`); await sleep(400); await ready();
+      const draftAfterOfflineBack = await page.ev(`document.getElementById('meta-title')?.value||''`);
+      await go('/projects/ep15/review');
+      await page.ev(`(()=>{window.__origFetch=window.fetch;window.fetch=()=>Promise.reject(new TypeError('Failed to fetch'))})()`);
+      await page.ev(`document.querySelector('[data-note-filter="open"]')?.click()`); await sleep(250);
+      const offFilterBanner = await page.ev(`document.querySelector('.alert-floating')?.innerText||''`);
+      await page.ev(`document.querySelector('.alert-close')?.click()`); await sleep(100);
+      const dismissedCleanly = await page.ev(`!document.querySelector('.alert-floating')`);
+      await page.ev(`(()=>{if(window.__origFetch){window.fetch=window.__origFetch;delete window.__origFetch}})()`);
+      check('Details draft survives offline nav + Back, offline filter shows error cleanly, and floating banner dismisses', draftAfterOfflineBack === 'Survives Offline Back' && /Cannot connect to CutRoom Studio/.test(offFilterBanner) && dismissedCleanly, JSON.stringify({ draftAfterOfflineBack, offFilterBanner, dismissedCleanly }));
     } finally { await infra2.close(); }
 
     const errs = page.events.filter(e => e.method === 'Runtime.exceptionThrown' || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error' && !/favicon/.test(e.params.entry.url || '')));

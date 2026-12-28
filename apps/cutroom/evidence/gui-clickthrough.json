@@ -1,6 +1,6 @@
 {
   "app": "cutroom",
-  "tested_at": "2026-12-27T10:51:57Z",
+  "tested_at": "2026-12-28T21:06:33Z",
   "dataset": "datasets/history/seed.json (51 projects, 39 library items)",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,8 +8,8 @@
     "390x844"
   ],
   "script": "apps/cutroom/scripts/gui-clickthrough.cjs",
-  "passed": 70,
-  "total": 70,
+  "passed": 77,
+  "total": 77,
   "checks": [
     {
       "name": "history seed loads",
@@ -24,7 +24,7 @@
     {
       "name": "Content opens with one episode list call, not one release check per episode",
       "ok": true,
-      "detail": "2 API calls, 51 cards after 406 ms"
+      "detail": "2 API calls, 51 cards after 548 ms"
     },
     {
       "name": "every Content tile has a picture",
@@ -44,7 +44,7 @@
     {
       "name": "a filter chip makes at most two API calls (episodes and tracks)",
       "ok": true,
-      "detail": "4 calls for 2 clicks, 51 cards again after 253 ms"
+      "detail": "4 calls for 2 clicks, 51 cards again after 423 ms"
     },
     {
       "name": "every filter chip count equals the episodes it shows",
@@ -355,6 +355,41 @@
       "name": "Details conflict retry keeps edited title and preserves untouched external description",
       "ok": true,
       "detail": "{\"ep16ConflictForm\":{\"t\":\"Local Ep16 Title\",\"d\":\"External fresh ep16 description\",\"b\":\"This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again.\"},\"saved\":{\"t\":\"Local Ep16 Title\",\"d\":\"External fresh ep16 description\"}}"
+    },
+    {
+      "name": "Library refusal message is visible on screen without shifting rows",
+      "ok": true,
+      "detail": "vis=true top=321->321"
+    },
+    {
+      "name": "Back from episode restores Channel content scroll position",
+      "ok": true,
+      "detail": "y=1600"
+    },
+    {
+      "name": "Details/Review keep typed text across tab switches and note filter resets for next episode",
+      "ok": true,
+      "detail": "{\"titleSurvived\":\"Draft Title Across Tabs\",\"noteSurvived\":\"Draft review note kept\",\"ep15FilterActive\":\"all\"}"
+    },
+    {
+      "name": "offline Post note shows clear message and lost-response retry posts only one note",
+      "ok": true,
+      "detail": "off=Cannot connect to CutRoom Studio. Check your connection and try again. added=1"
+    },
+    {
+      "name": "double click on Resolve under Open filter resolves only one note",
+      "ok": true,
+      "detail": "3->2"
+    },
+    {
+      "name": "Library >200 query, 5-digit/9999 Schedule years, >2000 note name fields and Filter keeps focus",
+      "ok": true,
+      "detail": "{\"libQueryErr\":\"Search query must be 200 characters or fewer.\",\"libFocusId\":\"lib-apply-btn\",\"sched5Err\":\"Release date must have a valid 4-digit year (1970–9998).\",\"sched9999Err\":\"Release date must have a valid 4-digit year (1970–9998).\",\"noteOverErr\":\"Comment text must be 2000 characters or fewer.\",\"oldBannerCleared\":true}"
+    },
+    {
+      "name": "Details draft survives offline nav + Back, offline filter shows error cleanly, and floating banner dismisses",
+      "ok": true,
+      "detail": "{\"draftAfterOfflineBack\":\"Survives Offline Back\",\"offFilterBanner\":\"Cannot connect to CutRoom Studio. Check your connection and try again.\",\"dismissedCleanly\":true}"
     },
     {
       "name": "no console errors",
