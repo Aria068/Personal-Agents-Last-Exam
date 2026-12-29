@@ -1,6 +1,6 @@
 {
   "app": "cutroom",
-  "tested_at": "2026-12-28T21:06:33Z",
+  "tested_at": "2026-12-29T07:17:10Z",
   "dataset": "datasets/history/seed.json (51 projects, 39 library items)",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,8 +8,8 @@
     "390x844"
   ],
   "script": "apps/cutroom/scripts/gui-clickthrough.cjs",
-  "passed": 77,
-  "total": 77,
+  "passed": 81,
+  "total": 81,
   "checks": [
     {
       "name": "history seed loads",
@@ -24,7 +24,7 @@
     {
       "name": "Content opens with one episode list call, not one release check per episode",
       "ok": true,
-      "detail": "2 API calls, 51 cards after 548 ms"
+      "detail": "2 API calls, 51 cards after 435 ms"
     },
     {
       "name": "every Content tile has a picture",
@@ -44,7 +44,7 @@
     {
       "name": "a filter chip makes at most two API calls (episodes and tracks)",
       "ok": true,
-      "detail": "4 calls for 2 clicks, 51 cards again after 423 ms"
+      "detail": "4 calls for 2 clicks, 51 cards again after 263 ms"
     },
     {
       "name": "every filter chip count equals the episodes it shows",
@@ -390,6 +390,26 @@
       "name": "Details draft survives offline nav + Back, offline filter shows error cleanly, and floating banner dismisses",
       "ok": true,
       "detail": "{\"draftAfterOfflineBack\":\"Survives Offline Back\",\"offFilterBanner\":\"Cannot connect to CutRoom Studio. Check your connection and try again.\",\"dismissedCleanly\":true}"
+    },
+    {
+      "name": "1280px: kept description draft across Review tab warns on outside change instead of overwriting",
+      "ok": true,
+      "detail": "{\"descBanner\":\"This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again.\",\"descServerAfter1\":\"Outside Desc 1280px\",\"descInputAfter1\":\"Local Desc Kept 1280px\",\"descServerAfter2\":\"Local Desc Kept 1280px\"}"
+    },
+    {
+      "name": "1280px: kept title draft across Review tab warns on outside change instead of overwriting",
+      "ok": true,
+      "detail": "{\"titleBanner\":\"This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again.\",\"titleServerAfter1\":\"Outside Title 1280px\",\"titleInputAfter1\":\"Local Title Kept 1280px\",\"titleServerAfter2\":\"Local Title Kept 1280px\"}"
+    },
+    {
+      "name": "390px: kept description draft across Review tab warns on outside change instead of overwriting",
+      "ok": true,
+      "detail": "{\"descBanner\":\"This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again.\",\"descServerAfter1\":\"Outside Desc 390px\",\"descInputAfter1\":\"Local Desc Kept 390px\",\"descServerAfter2\":\"Local Desc Kept 390px\"}"
+    },
+    {
+      "name": "390px: kept title draft across Review tab warns on outside change instead of overwriting",
+      "ok": true,
+      "detail": "{\"titleBanner\":\"This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again.\",\"titleServerAfter1\":\"Outside Title 390px\",\"titleInputAfter1\":\"Local Title Kept 390px\",\"titleServerAfter2\":\"Local Title Kept 390px\"}"
     },
     {
       "name": "no console errors",

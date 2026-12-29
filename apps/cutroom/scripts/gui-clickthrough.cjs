@@ -452,6 +452,52 @@ async function cdp(wsUrl) {
       const dismissedCleanly = await page.ev(`!document.querySelector('.alert-floating')`);
       await page.ev(`(()=>{if(window.__origFetch){window.fetch=window.__origFetch;delete window.__origFetch}})()`);
       check('Details draft survives offline nav + Back, offline filter shows error cleanly, and floating banner dismisses', draftAfterOfflineBack === 'Survives Offline Back' && /Cannot connect to CutRoom Studio/.test(offFilterBanner) && dismissedCleanly, JSON.stringify({ draftAfterOfflineBack, offFilterBanner, dismissedCleanly }));
+
+      // 8. Round-4 kept-draft conflict checks (both 1280px and 390px, description + title across Review tab)
+      for (const [vpLabel, vw, vh] of [['1280px', 1280, 900], ['390px', 390, 844]]) {
+        await page.send('Emulation.setDeviceMetricsOverride', { width: vw, height: vh, deviceScaleFactor: 1, mobile: vw < 500 });
+        await go('/projects/ep14');
+        // Description kept draft across Review tab
+        const descDraftVal = `Local Desc Kept ${vpLabel}`;
+        const descOutVal = `Outside Desc ${vpLabel}`;
+        await page.ev(`(()=>{const d=document.getElementById('meta-desc');d.value=${JSON.stringify(descDraftVal)};d.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+        await page.ev(`document.querySelector('.project-tabs a[href="/projects/ep14/review"]')?.click()`); await sleep(350); await ready();
+        await write('projects.update_metadata', { id: 'ep14', patch: { description: descOutVal } });
+        await page.ev(`document.querySelector('.project-tabs a[href="/projects/ep14"]')?.click()`); await sleep(350); await ready();
+        await page.ev(`document.getElementById('save-meta-btn').click()`); await sleep(400); await ready();
+        const descBanner = await page.ev(`document.querySelector('.alert')?.innerText||''`);
+        const descServerAfter1 = (await agent.call('cutroom.projects.get', { id: 'ep14' })).item.description;
+        const descInputAfter1 = await page.ev(`document.getElementById('meta-desc').value`);
+        await page.ev(`document.getElementById('save-meta-btn').click()`); await sleep(400); await ready();
+        const descServerAfter2 = (await agent.call('cutroom.projects.get', { id: 'ep14' })).item.description;
+        check(`${vpLabel}: kept description draft across Review tab warns on outside change instead of overwriting`,
+          /This episode was changed elsewhere while you were editing/.test(descBanner) &&
+          descServerAfter1 === descOutVal &&
+          descInputAfter1 === descDraftVal &&
+          descServerAfter2 === descDraftVal,
+          JSON.stringify({ descBanner, descServerAfter1, descInputAfter1, descServerAfter2 }));
+
+        // Title kept draft across Review tab
+        const titleDraftVal = `Local Title Kept ${vpLabel}`;
+        const titleOutVal = `Outside Title ${vpLabel}`;
+        await page.ev(`(()=>{const t=document.getElementById('meta-title');t.value=${JSON.stringify(titleDraftVal)};t.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+        await page.ev(`document.querySelector('.project-tabs a[href="/projects/ep14/review"]')?.click()`); await sleep(350); await ready();
+        await write('projects.update_metadata', { id: 'ep14', patch: { title: titleOutVal } });
+        await page.ev(`document.querySelector('.project-tabs a[href="/projects/ep14"]')?.click()`); await sleep(350); await ready();
+        await page.ev(`document.getElementById('save-meta-btn').click()`); await sleep(400); await ready();
+        const titleBanner = await page.ev(`document.querySelector('.alert')?.innerText||''`);
+        const titleServerAfter1 = (await agent.call('cutroom.projects.get', { id: 'ep14' })).item.title;
+        const titleInputAfter1 = await page.ev(`document.getElementById('meta-title').value`);
+        await page.ev(`document.getElementById('save-meta-btn').click()`); await sleep(400); await ready();
+        const titleServerAfter2 = (await agent.call('cutroom.projects.get', { id: 'ep14' })).item.title;
+        check(`${vpLabel}: kept title draft across Review tab warns on outside change instead of overwriting`,
+          /This episode was changed elsewhere while you were editing/.test(titleBanner) &&
+          titleServerAfter1 === titleOutVal &&
+          titleInputAfter1 === titleDraftVal &&
+          titleServerAfter2 === titleDraftVal,
+          JSON.stringify({ titleBanner, titleServerAfter1, titleInputAfter1, titleServerAfter2 }));
+      }
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
     } finally { await infra2.close(); }
 
     const errs = page.events.filter(e => e.method === 'Runtime.exceptionThrown' || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error' && !/favicon/.test(e.params.entry.url || '')));

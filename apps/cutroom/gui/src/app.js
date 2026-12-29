@@ -849,6 +849,8 @@ async function renderDetailsView(id, opts = {}) {
   `;
 
   // Keep unsaved inputs/choices on Details across sibling actions, tab switches, and failed submits.
+  // Store the baseline server value for kept title/description drafts so an outside change across tabs
+  // is never silently overwritten without showing the conflict warning.
   const draft = state.detailsDrafts.get(id) || null;
   if (draft) {
     if (draft.title !== undefined) document.getElementById('meta-title').value = draft.title;
@@ -865,12 +867,21 @@ async function renderDetailsView(id, opts = {}) {
   }
   const captureDetailsDraft = (skip = '') => {
     if (!document.getElementById('meta-form')) return;
+    const prev = state.detailsDrafts.get(id) || {};
     const next = {};
     const titleVal = document.getElementById('meta-title')?.value;
     const descVal = document.getElementById('meta-desc')?.value;
     if (skip !== 'meta') {
-      if (titleVal !== undefined && titleVal !== project.title) next.title = titleVal;
-      if (descVal !== undefined && descVal !== project.description) next.description = descVal;
+      const titleBase = prev.title_base !== undefined ? prev.title_base : project.title;
+      const descBase = prev.description_base !== undefined ? prev.description_base : project.description;
+      if (titleVal !== undefined && (titleVal !== project.title || (prev.title !== undefined && titleVal !== titleBase))) {
+        next.title = titleVal;
+        next.title_base = titleBase;
+      }
+      if (descVal !== undefined && (descVal !== project.description || (prev.description !== undefined && descVal !== descBase))) {
+        next.description = descVal;
+        next.description_base = descBase;
+      }
     }
     const trackVal = document.getElementById('track-select')?.value;
     if (skip !== 'track' && trackVal !== undefined && trackVal !== (project.track_id || '')) next.track_id = trackVal;
@@ -925,40 +936,79 @@ async function renderDetailsView(id, opts = {}) {
         return;
       }
       errEl.textContent = '';
-      // Send only what changed, so a save never overwrites a field someone else edited.
+      // Send only what changed against the field's starting baseline, so a save (even from a kept draft)
+      // never silently overwrites a field someone else edited while the user was away or editing.
+      const savedDraft = state.detailsDrafts.get(id) || {};
+      const baseTitle = savedDraft.title_base !== undefined ? savedDraft.title_base : project.title;
+      const baseDesc = savedDraft.description_base !== undefined ? savedDraft.description_base : project.description;
       const patch = {};
-      if (title !== project.title) patch.title = title;
-      if (description !== project.description) patch.description = description;
+      if (title !== baseTitle) patch.title = title;
+      if (description !== baseDesc) patch.description = description;
       if (!Object.keys(patch).length) {
         captureDetailsDraft('meta');
         state.banner = { type: 'info', text: 'No changes to save.' };
         await renderDetailsView(id, { restoreScrollY: keepY });
         return;
       }
+      const changedSinceDraft = Object.keys(patch).some(k => {
+        const baseVal = k === 'title' ? baseTitle : baseDesc;
+        return project[k] !== baseVal && project[k] !== patch[k];
+      });
+      if (changedSinceDraft) {
+        captureDetailsDraft('meta');
+        const nextDraft = { ...(state.detailsDrafts.get(id) || {}) };
+        if (patch.title !== undefined) {
+          nextDraft.title = title;
+          nextDraft.title_base = project.title;
+        }
+        if (patch.description !== undefined) {
+          nextDraft.description = description;
+          nextDraft.description_base = project.description;
+        }
+        state.detailsDrafts.set(id, nextDraft);
+        state.banner = { type: 'error', text: 'This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again.' };
+        await renderDetailsView(id, { restoreScrollY: keepY });
+        return;
+      }
       let res = await callTool('cutroom.projects.update_metadata', { id, patch }, true);
+      let latestItem = project;
       if (res.status === 'stale_version') {
         // Someone else changed the episode. Re-read it; if the fields being saved were not
         // touched there, apply the same edit again; otherwise keep the typed text and ask.
         const fresh = await callTool('cutroom.projects.get', { id });
-        const untouched = fresh.status === 'ok' && Object.keys(patch).every(k => fresh.item[k] === project[k]);
+        if (fresh.status === 'ok') latestItem = fresh.item;
+        const untouched = fresh.status === 'ok' && Object.keys(patch).every(k => fresh.item[k] === (k === 'title' ? baseTitle : baseDesc));
         if (untouched) res = await callTool('cutroom.projects.update_metadata', { id, patch }, true);
       }
       if (res.status === 'committed') {
         captureDetailsDraft('meta');
         state.banner = { type: 'ok', text: 'Video details saved.' };
       } else if (res.status === 'stale_version') {
-        // Keep only fields the user actually edited; untouched fields will show the latest saved values.
+        // Keep only fields the user actually edited (rebased to the latest server value so a second save works);
+        // untouched fields will show the latest saved values.
         captureDetailsDraft('meta');
         const nextDraft = { ...(state.detailsDrafts.get(id) || {}) };
-        if (patch.title !== undefined) nextDraft.title = title;
-        if (patch.description !== undefined) nextDraft.description = description;
+        if (patch.title !== undefined) {
+          nextDraft.title = title;
+          nextDraft.title_base = latestItem.title;
+        }
+        if (patch.description !== undefined) {
+          nextDraft.description = description;
+          nextDraft.description_base = latestItem.description;
+        }
         state.detailsDrafts.set(id, nextDraft);
         state.banner = { type: 'error', text: 'This episode was changed elsewhere while you were editing. Your edits are kept below and untouched fields show the latest version; check them and save again.' };
       } else {
         captureDetailsDraft('meta');
         const nextDraft = { ...(state.detailsDrafts.get(id) || {}) };
-        if (patch.title !== undefined) nextDraft.title = title;
-        if (patch.description !== undefined) nextDraft.description = description;
+        if (patch.title !== undefined) {
+          nextDraft.title = title;
+          nextDraft.title_base = baseTitle;
+        }
+        if (patch.description !== undefined) {
+          nextDraft.description = description;
+          nextDraft.description_base = baseDesc;
+        }
         state.detailsDrafts.set(id, nextDraft);
         state.banner = { type: 'error', text: friendlyError(res, 'Video details could not be saved.', ctx) };
       }
