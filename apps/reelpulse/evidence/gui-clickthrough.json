@@ -1,6 +1,6 @@
 {
   "app": "reelpulse",
-  "tested_at": "2026-12-28T21:03:43Z",
+  "tested_at": "2026-12-29T07:34:13Z",
   "dataset": "datasets/history/seed.json",
   "browser": "Google Chrome, headless",
   "viewports": [
@@ -8,8 +8,8 @@
     "390x844"
   ],
   "script": "apps/reelpulse/scripts/gui-clickthrough.cjs",
-  "passed": 78,
-  "total": 78,
+  "passed": 81,
+  "total": 81,
   "checks": [
     {
       "name": "history seed loads",
@@ -340,6 +340,21 @@
       "name": "pinning reply floats thread first, Hide double-click hides once with visible desktop status, and Refresh keeps focus",
       "ok": true,
       "detail": "{\"replyPinBtn\":\"r-h-2026-10b-2\",\"firstAfterReplyPin\":[\"c-h-2026-10b-2\",\"r-h-2026-10b-2\"],\"vis\":\"4->3\",\"desktopStatusVis\":true,\"refreshFocusKept\":true}"
+    },
+    {
+      "name": "1280px: Edit Draft conflict + Cancel shows latest draft on page and reopens with it",
+      "ok": true,
+      "detail": "{\"conflictErr\":\"This draft was changed elsewhere while you were editing. Untouched fields now show the latest values; your edits are kept here—check them and save again.\",\"reopenedVals\":{\"title\":\"Outside Title 1280px\",\"cap\":\"Outside Caption 1280px\"}}"
+    },
+    {
+      "name": "390px: Edit Draft conflict + Cancel shows latest draft on page and reopens with it",
+      "ok": true,
+      "detail": "{\"conflictErr\":\"This draft was changed elsewhere while you were editing. Untouched fields now show the latest values; your edits are kept here—check them and save again.\",\"reopenedVals\":{\"title\":\"Outside Title 390px\",\"cap\":\"Outside Caption 390px\"}}"
+    },
+    {
+      "name": "Circles kept choice across navigation warns on outside change instead of overwriting",
+      "ok": true,
+      "detail": "{\"warnStatus\":\"This member’s permissions were changed elsewhere while you were editing. Your choices are kept below; review them and save again.\",\"srvCircle1\":\"subscribers\",\"outsideChoice\":\"subscribers\"}"
     },
     {
       "name": "not-found page for /zzz/unknown",

@@ -422,7 +422,7 @@ function setError(err) {
 }
 
 // These errors mean the page is showing old data: read it again, then show the error.
-const OUTDATED_CODES = new Set(['stale_version', 'not_found', 'comment_not_found', 'comment_hidden', 'post_not_published', 'invalid_state']);
+const OUTDATED_CODES = new Set(['stale_version', 'kept', 'not_found', 'comment_not_found', 'comment_hidden', 'post_not_published', 'invalid_state']);
 async function reloadAfterError(err) {
   if (OUTDATED_CODES.has(err?.code)) await reloadAll();
   setError(err);
@@ -1376,19 +1376,26 @@ function renderCircles(main) {
     { class: 'card-stack' },
     ...members.map(m => {
       // Choices stay on the page until they are saved, also when another card is saved or saving fails.
+      // Store the server value each choice started from so a kept choice never silently overwrites an outside change.
       const draft = state.circleDrafts.get(m.person_id) || {};
-      const keep = (key, value) => {
+      const keep = (key, baseKey, value, serverVal) => {
+        if (draft[baseKey] === undefined) draft[baseKey] = serverVal;
         draft[key] = value;
-        state.circleDrafts.set(m.person_id, draft);
+        if (draft[key] === draft[baseKey] && draft[key] === serverVal) {
+          delete draft[key];
+          delete draft[baseKey];
+        }
+        if (draft.circle !== undefined || draft.sharing !== undefined) state.circleDrafts.set(m.person_id, draft);
+        else state.circleDrafts.delete(m.person_id);
       };
       const circleSel = el(
         'select',
-        { 'aria-label': `Circle for ${m.display_name}`, onchange: ev => keep('circle', ev.currentTarget.value) },
+        { 'aria-label': `Circle for ${m.display_name}`, onchange: ev => keep('circle', 'baseCircle', ev.currentTarget.value, m.circle) },
         ...['close_friends', 'subscribers', 'none'].map(v => el('option', { value: v, selected: (draft.circle ?? m.circle) === v }, label(CIRCLE_LABEL, v)))
       );
       const sharingSel = el(
         'select',
-        { 'aria-label': `Sharing rule for ${m.display_name}`, onchange: ev => keep('sharing', ev.currentTarget.value) },
+        { 'aria-label': `Sharing rule for ${m.display_name}`, onchange: ev => keep('sharing', 'baseSharing', ev.currentTarget.value, m.sharing) },
         ...['close_friends_only', 'subscribers_only', 'public_allowed'].map(v => el('option', { value: v, selected: (draft.sharing ?? m.sharing) === v }, label(SHARING_LABEL, v)))
       );
       return el(
@@ -1408,14 +1415,49 @@ function renderCircles(main) {
               type: 'button',
               class: 'btn primary small',
               onclick: runOnce(async () => {
+                const baseCircle = draft.baseCircle !== undefined ? draft.baseCircle : m.circle;
+                const baseSharing = draft.baseSharing !== undefined ? draft.baseSharing : m.sharing;
                 const patch = { person_id: m.person_id };
-                if (circleSel.value !== m.circle) patch.circle = circleSel.value;
-                if (sharingSel.value !== m.sharing) patch.sharing = sharingSel.value;
+                if (circleSel.value !== baseCircle) patch.circle = circleSel.value;
+                if (sharingSel.value !== baseSharing) patch.sharing = sharingSel.value;
                 if (!patch.circle && !patch.sharing) {
+                  state.circleDrafts.delete(m.person_id);
                   setStatus('No changes to save.');
                   return;
                 }
-                await callTool(TOOLS.circlesUpdateMember, patch);
+                const conflicted =
+                  (patch.circle !== undefined && m.circle !== baseCircle && m.circle !== patch.circle) ||
+                  (patch.sharing !== undefined && m.sharing !== baseSharing && m.sharing !== patch.sharing);
+                if (conflicted) {
+                  if (patch.circle !== undefined) draft.baseCircle = m.circle;
+                  if (patch.sharing !== undefined) draft.baseSharing = m.sharing;
+                  state.circleDrafts.set(m.person_id, draft);
+                  setStatus('This member’s permissions were changed elsewhere while you were editing. Your choices are kept below; review them and save again.', true);
+                  return;
+                }
+                try {
+                  await callTool(TOOLS.circlesUpdateMember, patch);
+                } catch (err) {
+                  if (err?.code === 'stale_version') {
+                    await reloadAll();
+                    const freshMember = (state.circles?.members || []).find(x => x.person_id === m.person_id);
+                    const curDraft = state.circleDrafts.get(m.person_id);
+                    if (freshMember && curDraft) {
+                      if (curDraft.circle !== undefined) {
+                        if (curDraft.circle === freshMember.circle) { delete curDraft.circle; delete curDraft.baseCircle; }
+                        else curDraft.baseCircle = freshMember.circle;
+                      }
+                      if (curDraft.sharing !== undefined) {
+                        if (curDraft.sharing === freshMember.sharing) { delete curDraft.sharing; delete curDraft.baseSharing; }
+                        else curDraft.baseSharing = freshMember.sharing;
+                      }
+                      if (curDraft.circle === undefined && curDraft.sharing === undefined) state.circleDrafts.delete(m.person_id);
+                    }
+                    setError(err);
+                    return;
+                  }
+                  throw err;
+                }
                 state.circleDrafts.delete(m.person_id);
                 await reloadAll(`Saved: ${m.display_name} permissions updated.`);
               }),
@@ -1478,7 +1520,13 @@ function showModal(title, fieldsNode, onSubmit, submitLabel = 'Save', opts = {})
         } catch (err) {
           if (!isNetworkError(err)) pendingReq = null;
           errEl.textContent = friendlyErrorText(err);
-          if (OUTDATED_CODES.has(err.code)) refreshCore().then(() => renderCurrent()).catch(() => {});
+          if (OUTDATED_CODES.has(err.code)) {
+            try {
+              const keepY = window.scrollY;
+              await refreshCore();
+              await renderCurrent({ scrollY: keepY });
+            } catch (_) {}
+          }
         } finally {
           submitBtn.disabled = false;
           submitBtn.removeAttribute('aria-busy');
@@ -1615,7 +1663,10 @@ function openEditDraftDialog(post) {
         if (patch.tags === undefined) tagsIn.value = (fresh.tags || []).join(', ');
         if (patch.paid_partnership === undefined) paidIn.checked = !!fresh.paid_partnership;
         base = fresh;
-        throw Object.assign(new Error('This draft was changed elsewhere while you were editing. Untouched fields now show the latest values; your edits are kept here—check them and save again.'), { code: 'kept' });
+        const msg = fresh.status !== 'draft'
+          ? 'This draft was changed elsewhere and is no longer a draft. Close this dialog to see the updated post.'
+          : 'This draft was changed elsewhere while you were editing. Untouched fields now show the latest values; your edits are kept here—check them and save again.';
+        throw Object.assign(new Error(msg), { code: 'kept' });
       }
       await callTool(TOOLS.updateDraft, { id: post.id, ...patch }, { noRetry: true });
     }

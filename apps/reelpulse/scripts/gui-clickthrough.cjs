@@ -445,6 +445,54 @@ async function cdp(wsUrl) {
       await page.ev(`(()=>{const b=document.querySelector('[data-focus-key="rp-refresh"]');b.focus();b.click()})()`); await sleep(400); await ready();
       const refreshFocusKept = await page.ev(`document.activeElement?.dataset?.focusKey==='rp-refresh'`);
       check('pinning reply floats thread first, Hide double-click hides once with visible desktop status, and Refresh keeps focus', firstAfterReplyPin.includes(replyPinBtn) && visBeforeHideDbl - visAfterHideDbl === 1 && desktopStatusVis && refreshFocusKept, JSON.stringify({ replyPinBtn, firstAfterReplyPin, vis: `${visBeforeHideDbl}->${visAfterHideDbl}`, desktopStatusVis, refreshFocusKept }));
+
+      // (j) Round-4: Edit Draft conflict -> Cancel refreshes page AND reopening Edit Draft shows latest draft (1280px & 390px)
+      for (const [vpLabel, vw, vh] of [['1280px', 1280, 900], ['390px', 390, 844]]) {
+        await setSize(vw, vh);
+        const did = 'post-draft-storage';
+        await load('/posts/' + did);
+        await page.ev(`[...document.querySelectorAll('.post-actions-bar button')].find(b=>b.innerText==='Edit Draft').click()`); await sleep(250);
+        await page.ev(`document.querySelector('dialog textarea').value=${JSON.stringify(`Local Cap ${vpLabel}`)}`);
+        const verNow = (await agent.call('reelpulse.posts.list', {})).version;
+        const extTitle = `Outside Title ${vpLabel}`;
+        const extCap = `Outside Caption ${vpLabel}`;
+        await agent.call('reelpulse.posts.update_draft', { id: did, title: extTitle, caption: extCap, expected_version: verNow, request_id: `ct-r4-draft-${vpLabel}` });
+        await submitDialog();
+        const conflictErr = await dialogErr();
+        await page.ev(`document.querySelector('dialog button[type="button"]').click()`); await sleep(250); await ready();
+        const pageAfterCancel = await text();
+        await page.ev(`[...document.querySelectorAll('.post-actions-bar button')].find(b=>b.innerText==='Edit Draft').click()`); await sleep(250);
+        const reopenedVals = await page.ev(`(()=>{const d=document.querySelector('dialog');return {title:d.querySelector('input[type="text"]').value,cap:d.querySelector('textarea').value}})()`);
+        await page.ev(`document.querySelector('dialog button[type="button"]').click()`); await sleep(150);
+        check(`${vpLabel}: Edit Draft conflict + Cancel shows latest draft on page and reopens with it`,
+          /This draft was changed elsewhere/.test(conflictErr) &&
+          pageAfterCancel.includes(extTitle) &&
+          pageAfterCancel.includes(extCap) &&
+          reopenedVals.title === extTitle &&
+          reopenedVals.cap === extCap,
+          JSON.stringify({ conflictErr, reopenedVals }));
+      }
+      await setSize(1280, 900);
+
+      // (k) Round-4 sweep: Circles kept choice across navigation warns instead of silently overwriting outside change
+      {
+        await load('/circles');
+        const members = (await agent.call('reelpulse.circles.get', {})).circles.members;
+        const firstM = members[0];
+        const choices = ['close_friends', 'subscribers', 'none'].filter(v => v !== firstM.circle);
+        const localChoice = choices[0], outsideChoice = choices[1];
+        await page.ev(`(()=>{const s=document.querySelector('.info-card select');s.value=${JSON.stringify(localChoice)};s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+        await clickNav('/insights');
+        const cv = (await agent.call('reelpulse.posts.list', {})).version;
+        await agent.call('reelpulse.circles.update_member', { person_id: firstM.person_id, circle: outsideChoice, expected_version: cv, request_id: 'ct-r4-circle' });
+        await clickNav('/circles');
+        await page.ev(`document.querySelector('.info-card button')?.click()`); await sleep(300); await ready();
+        const warnStatus = await status();
+        const srvCircle1 = (await agent.call('reelpulse.circles.get', {})).circles.members.find(x => x.person_id === firstM.person_id).circle;
+        check('Circles kept choice across navigation warns on outside change instead of overwriting',
+          /changed elsewhere/.test(warnStatus) && srvCircle1 === outsideChoice,
+          JSON.stringify({ warnStatus, srvCircle1, outsideChoice }));
+      }
     }
 
     // 11. not-found routes and a missing post
